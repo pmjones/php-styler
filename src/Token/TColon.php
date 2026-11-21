@@ -14,9 +14,16 @@ class TColon extends AToken
         $nesting = $parser->getNesting();
 
         while (
-            $nesting === TTernaryColon::class || $nesting === TElvisColon::class
+            $nesting === TTernaryColon::class
+            || $nesting === TElvisColon::class
+            || $nesting === TFnDoubleArrow::class
         ) {
             $parser->popNesting($nesting);
+
+            if ($nesting === TFnDoubleArrow::class) {
+                $parser->popNesting(TFn::class);
+            }
+
             $nesting = $parser->getNesting();
         }
 

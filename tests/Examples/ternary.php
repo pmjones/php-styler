@@ -122,6 +122,12 @@ if (true) {
     }
 }
 
+// arrow function in the true branch
+$handler = $cond ? fn () => 1 : null;
+$handler = $cond ? static fn () : int => 1 : fn () : int => 2;
+$handler = $cond ? fn () => fn () => 1 : null;
+foo($cond ? fn ($x) => $x : null, $y);
+
 // static var initializer with ternary (AStatementNesting regression)
 function staticVarWithTernary()
 {
