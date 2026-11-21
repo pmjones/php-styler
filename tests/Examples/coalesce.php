@@ -26,3 +26,12 @@ class foo
             ?? null;
     }
 }
+
+// long arrow function after coalesce splits at the coalesce first
+$handler = $options['veryLongHandlerName']
+    ?? fn (VeryLongClassName $item) : string => $item->getVeryLongPropertyName();
+
+// too-long arrow function after coalesce splits at the arrow too
+$handler = $options['veryLongHandlerName']
+    ?? fn (VeryLongClassName $item) : string
+        => $item->getVeryLongPropertyName() . $item->getAnotherLongPropertyName();
