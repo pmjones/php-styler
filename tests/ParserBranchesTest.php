@@ -317,6 +317,73 @@ class ParserBranchesTest extends TestCase
 
                 EXPECT,
             ],
+            'if-braceless-arrow-fn-in-ternary-false-branch' => [
+                <<<'CODE'
+                <?php
+                if ($a) $f = $c ? null : fn () => 1;
+                $y = 2;
+                CODE,
+                <<<'EXPECT'
+                <?php
+                if ($a) {
+                    $f = $c ? null : fn () => 1;
+                }
+
+                $y = 2;
+
+                EXPECT,
+            ],
+            'if-braceless-arrow-fn-in-elvis' => [
+                <<<'CODE'
+                <?php
+                if ($a) $f = $c ?: fn () => 1;
+                $y = 2;
+                CODE,
+                <<<'EXPECT'
+                <?php
+                if ($a) {
+                    $f = $c ?: fn () => 1;
+                }
+
+                $y = 2;
+
+                EXPECT,
+            ],
+            'if-braceless-ternary-in-arrow-fn' => [
+                <<<'CODE'
+                <?php
+                if ($a) $f = fn () => $c ? 1 : 2;
+                $y = 2;
+                CODE,
+                <<<'EXPECT'
+                <?php
+                if ($a) {
+                    $f = fn () => $c ? 1 : 2;
+                }
+
+                $y = 2;
+
+                EXPECT,
+            ],
+            'if-else-braceless-arrow-fn-in-ternary-false-branch' => [
+                <<<'CODE'
+                <?php
+                if ($a) $f = $c ? null : fn () => 1;
+                else $g = 1;
+                $y = 2;
+                CODE,
+                <<<'EXPECT'
+                <?php
+                if ($a) {
+                    $f = $c ? null : fn () => 1;
+                } else {
+                    $g = 1;
+                }
+
+                $y = 2;
+
+                EXPECT,
+            ],
             'php-closing-tag-with-trailing-html' => [
                 <<<'CODE'
                 <?php

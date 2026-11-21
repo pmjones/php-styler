@@ -28,6 +28,26 @@ class TElvisEndSemicolonTest extends TTestCase
                     TElvisEndSemicolon::class,
                 ],
             ],
+            'in-arrow-function' => [
+                <<<'CODE'
+                <?php
+                $foo = fn () => $bar ?: 1;
+                CODE,
+                [
+                    TPhpOpeningTag::class,
+                    TVariable::class,
+                    TAssign::class,
+                    TFn::class,
+                    TParamsOpeningParen::class,
+                    TParamsClosingParen::class,
+                    TFnDoubleArrow::class,
+                    TVariable::class,
+                    TElvisQuestion::class,
+                    TElvisColon::class,
+                    TIntegerLiteral::class,
+                    TElvisEndSemicolon::class,
+                ],
+            ],
         ];
     }
 }

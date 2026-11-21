@@ -74,6 +74,7 @@ class TSemicolon extends AToken
 
         if ($parseClass !== null) {
             $parser->parse($source, $parseClass);
+            $parser->popTernaryNesting();
 
             // pop stacked statement-level nesting left after ternary/elvis
             // (e.g., echo $x ? "a" : "b"; leaves TEcho after TTernaryColon pops)
