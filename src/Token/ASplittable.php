@@ -19,6 +19,8 @@ interface ASplittable
 
     public const TERNARY = 70;
 
+    public const TERNARY_FN_ARROW = 75;
+
     public const COALESCE = 80;
 
     public const BRACKET = 90;

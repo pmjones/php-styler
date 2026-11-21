@@ -128,6 +128,49 @@ $handler = $cond ? static fn () : int => 1 : fn () : int => 2;
 $handler = $cond ? fn () => fn () => 1 : null;
 foo($cond ? fn ($x) => $x : null, $y);
 
+// long arrow function in the true branch splits at the ternary first
+$veryLongVariableName = $someVeryLongConditionName
+    ? fn (VeryLongClassName $item) : string => $item->getVeryLongPropertyName()
+    : null;
+
+// too-long arrow function in the true branch splits at the arrow too
+$veryLongVariableName = $someVeryLongConditionName
+    ? fn (VeryLongClassName $item) : string
+        => $item->getVeryLongPropertyName() . $item->getAnotherLongPropertyName()
+    : null;
+
+// long arrow function in the false branch splits at the ternary first
+$veryLongVariableName = $someVeryLongConditionName
+    ? null
+    : fn (VeryLongClassName $item) : string => $item->getVeryLongPropertyName();
+
+// too-long arrow function in the false branch splits at the arrow too
+$veryLongVariableName = $someVeryLongConditionName
+    ? null
+    : fn (VeryLongClassName $item) : string
+        => $item->getVeryLongPropertyName() . $item->getAnotherLongPropertyName();
+
+// too-long nested arrow functions in a ternary split at the ternary first
+$veryLongVariableName = $someVeryLongConditionName
+    ? fn (VeryLongClassName $item) : Closure
+        => fn ()
+        => $item->getVeryLongPropertyName() . $item->getAnotherLongPropertyName()
+    : null;
+
+// long arrow function after elvis splits at the elvis first
+$veryLongVariableName = $someVeryLongConditionName
+    ?: fn (VeryLongClassName $item) : string => $item->getVeryLongPropertyName();
+
+// long ternary in an arrow function splits at the arrow first
+$veryLongVariableName = fn (VeryLongClassName $item) : string
+    => $item->isSomething() ? $item->getVeryLongPropertyName() : null;
+
+// arrow function after an arrow function in a ternary
+$handler = $cond ? null : fn () => $x;
+
+$veryLongVariableName = fn (VeryLongClassName $item) : string
+    => $item->isSomething() ? $item->getVeryLongPropertyName() : null;
+
 // static var initializer with ternary (AStatementNesting regression)
 function staticVarWithTernary()
 {
