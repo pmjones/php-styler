@@ -46,7 +46,9 @@ abstract class AToken extends PhpToken
     }
 
     /**
-     * @param class-string<self> $tokenClass
+     * @template T of self
+     * @param class-string<T> $tokenClass
+     * @return T
      */
     public static function new(
         PhpToken $source,
@@ -54,7 +56,7 @@ abstract class AToken extends PhpToken
         Style $style,
     ) : self
     {
-        /** @var self $token */
+        /** @var T $token */
         $token = new $tokenClass(
             $source->id,
             $source->text,

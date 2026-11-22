@@ -35,3 +35,12 @@ $handler = $options['veryLongHandlerName']
 $handler = $options['veryLongHandlerName']
     ?? fn (VeryLongClassName $item) : string
         => $item->getVeryLongPropertyName() . $item->getAnotherLongPropertyName();
+
+// coalesce in an arrow function body stays with the arrow function
+$handler = $options['veryLongHandlerName']
+    ?? fn (VeryLongClassName $item) : string
+        => $item->getVeryLongPropertyName() ?? $item->getDefault();
+
+// static arrow function after coalesce splits at the coalesce first
+$handler = $options['veryLongHandlerName']
+    ?? static fn (VeryLongClassName $item) : string => $item->getName();

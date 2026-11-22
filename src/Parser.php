@@ -245,7 +245,9 @@ class Parser
     }
 
     /**
-     * @param class-string<AToken> $tokenClass
+     * @template T of AToken
+     * @param class-string<T> $tokenClass
+     * @return T
      */
     public function add(PhpToken $source, string $tokenClass) : AToken
     {
@@ -276,7 +278,9 @@ class Parser
     }
 
     /**
-     * @param class-string<AToken> $tokenClass
+     * @template T of AToken
+     * @param class-string<T> $tokenClass
+     * @return T
      */
     private function createToken(
         PhpToken $source,
@@ -330,6 +334,7 @@ class Parser
 
     public function addSplit(Token\TSplit $split) : void
     {
+        $split->depth = $this->nestingStack->getTernaryDepth();
         $this->lastSplitIndex = count($this->parsed);
         $this->emit($split);
         $this->lastSplit = $split;
@@ -371,6 +376,7 @@ class Parser
                 $replacement->chainPosition = $this->lastSplit->chainPosition;
             }
 
+            $replacement->depth = $this->lastSplit->depth;
             $this->parsed[$this->lastSplitIndex] = $replacement;
             $this->lastSplit = $replacement;
         }
@@ -605,7 +611,9 @@ class Parser
     }
 
     /**
-     * @param class-string<AToken> $tokenClass
+     * @template T of AToken
+     * @param class-string<T> $tokenClass
+     * @return T
      */
     public function addNesting(PhpToken $source, string $tokenClass) : AToken
     {

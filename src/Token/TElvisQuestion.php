@@ -10,6 +10,10 @@ class TElvisQuestion extends AToken implements ASplittableOperator, ATernaryNest
 {
     public static function parse(Parser $parser, PhpToken $source) : void
     {
+        if ($parser->getNesting() === TElvisColon::class) {
+            $parser->popNesting(TElvisColon::class);
+        }
+
         $parser->addNesting($source, self::class);
     }
 

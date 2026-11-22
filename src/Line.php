@@ -9,14 +9,10 @@ use PhpStyler\Token\ASplittable;
 use PhpStyler\Token\ASplittableComma;
 use PhpStyler\Token\AToken;
 use PhpStyler\Token\TBlankLine;
-use PhpStyler\Token\TFn;
 use PhpStyler\Token\TInlineHtml;
 use PhpStyler\Token\TSpace;
 use PhpStyler\Token\TSplit;
 use PhpStyler\Token\TSplitFluent;
-use PhpStyler\Token\TSplitFnDoubleArrow;
-use PhpStyler\Token\TSplitMatchDoubleArrow;
-use PhpStyler\Token\TSplitOperator;
 
 class Line
 {
@@ -527,28 +523,23 @@ class Line
 
         /** @var array<int, array{priority: int, positions: int[], continuation: bool}> $groups */
         $groups = [];
-        $afterOperator = false;
-        $fnAfterOperator = false;
+        $splits = [];
+        $depth = PHP_INT_MAX;
+        $last = array_key_last($tokens);
 
         foreach ($this->getTopLevelTokens() as $i => $token) {
-            if ($token instanceof TFn) {
-                $fnAfterOperator = $afterOperator;
-            }
+            if ($i > 0 && $token instanceof TSplit) {
+                $splits[$i] = $token;
 
-            if ($i === 0 || ! $token instanceof TSplit) {
+                if ($i !== $last) {
+                    $depth = min($depth, $token->depth);
+                }
+            }
+        }
+
+        foreach ($splits as $i => $token) {
+            if ($token->depth > $depth) {
                 continue;
-            }
-
-            if ($token instanceof TSplitFnDoubleArrow && $fnAfterOperator) {
-                continue;
-            }
-
-            if (
-                $token instanceof TSplitOperator
-                && ! $token instanceof TSplitFnDoubleArrow
-                && ! $token instanceof TSplitMatchDoubleArrow
-            ) {
-                $afterOperator = true;
             }
 
             $order = $token->splitPriority();

@@ -5,6 +5,8 @@ namespace PhpStyler\Token;
 
 abstract class TSplit extends AToken
 {
+    public int $depth = 0;
+
     public function isContent() : bool
     {
         return false;

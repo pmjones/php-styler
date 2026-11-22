@@ -31,3 +31,7 @@ if (true) {
 
 $longArrowFunctionName = fn (LongParam $longVar1, LongParam $longVar2) : ReturnType
     => foo('bar');
+
+// nested arrow functions split at the outer arrow first
+$veryLongVariableName = fn (VeryLongClassName $item) : Closure
+    => fn () => $item->getVeryLongPropertyName() . $item->getAnotherLongPropertyName();

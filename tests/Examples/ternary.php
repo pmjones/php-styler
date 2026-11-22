@@ -150,11 +150,17 @@ $veryLongVariableName = $someVeryLongConditionName
     : fn (VeryLongClassName $item) : string
         => $item->getVeryLongPropertyName() . $item->getAnotherLongPropertyName();
 
+// ternary in an arrow function body stays with the arrow function
+$veryLongVariableName = $someVeryLongConditionName
+    ? null
+    : fn (VeryLongClassName $item) : string
+        => $item->isSomething() ? $item->getVeryLongPropertyName() : null;
+
 // too-long nested arrow functions in a ternary split at the ternary first
 $veryLongVariableName = $someVeryLongConditionName
     ? fn (VeryLongClassName $item) : Closure
         => fn ()
-        => $item->getVeryLongPropertyName() . $item->getAnotherLongPropertyName()
+            => $item->getVeryLongPropertyName() . $item->getAnotherLongPropertyName()
     : null;
 
 // long arrow function after elvis splits at the elvis first
@@ -170,6 +176,20 @@ $handler = $cond ? null : fn () => $x;
 
 $veryLongVariableName = fn (VeryLongClassName $item) : string
     => $item->isSomething() ? $item->getVeryLongPropertyName() : null;
+
+// chained elvis stays flat
+$veryLongVariableName = $a['veryLongKeyName'] <=> $b['veryLongKeyName']
+    ?: $a['anotherLongKeyName'] <=> $b['anotherLongKeyName']
+    ?: $a['yetAnotherKeyName'] <=> $b['yetAnotherKeyName'];
+
+// chained elvis in an arrow function body stays flat
+usort(
+    $sorted,
+    fn ($a, $b)
+        => $a['veryLongKeyName'] <=> $b['veryLongKeyName']
+            ?: $a['anotherLongKeyName'] <=> $b['anotherLongKeyName']
+            ?: $a['yetAnotherKeyName'] <=> $b['yetAnotherKeyName'],
+);
 
 // static var initializer with ternary (AStatementNesting regression)
 function staticVarWithTernary()

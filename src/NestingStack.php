@@ -7,6 +7,7 @@ use PhpStyler\Token\AFnNesting;
 use PhpStyler\Token\AnEncapsedStringOpening;
 use PhpStyler\Token\ATernaryNesting;
 use PhpStyler\Token\AToken;
+use PhpStyler\Token\TFn;
 use PhpStyler\Token\TYield;
 
 class NestingStack
@@ -130,6 +131,27 @@ class NestingStack
 
         return $nesting !== false
             && $nesting->token instanceof AnEncapsedStringOpening;
+    }
+
+    public function getTernaryDepth() : int
+    {
+        $depth = 0;
+
+        for ($i = count($this->nesting) - 1; $i >= 0; $i --) {
+            $token = $this->nesting[$i]->token;
+
+            if ($token instanceof TFn) {
+                $depth += $token->operand ? 1 : 0;
+            } elseif (
+                $token instanceof ATernaryNesting || $token instanceof AFnNesting
+            ) {
+                $depth ++;
+            } else {
+                break;
+            }
+        }
+
+        return $depth;
     }
 
     public function popTernary() : void

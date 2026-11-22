@@ -17,6 +17,17 @@ class TFn extends AToken
 {
     public static function parse(Parser $parser, PhpToken $source) : void
     {
-        $parser->addNesting($source, self::class);
+        $prev = $parser->getPrevParsed();
+
+        if ($prev instanceof TStatic) {
+            $prev = $parser->getPrevParsed(1);
+        }
+
+        $fn = $parser->addNesting($source, self::class);
+
+        $fn->operand = $prev instanceof ASplittableOperator
+            && ! $prev->is(T_DOUBLE_ARROW);
     }
+
+    public bool $operand = false;
 }
