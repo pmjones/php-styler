@@ -394,12 +394,12 @@ class Splitter
     }
 
     /**
-     * @param array{int, int, int} $pair
+     * @param array{int, int, bool} $pair
      * @return Line[]
      */
     private function splitAtParens(Line $line, array $pair) : array
     {
-        [$openerPos, $closerPos, $argCount] = $pair;
+        [$openerPos, $closerPos, $commaList] = $pair;
         $tokens = $line->getTokens();
         $indent = $line->indent;
         $extra = $line->extraParenIndent;
@@ -415,7 +415,7 @@ class Splitter
         }
 
         $contentLine = $this->lineFactory->new($inside, $indent + 1 + $extra);
-        $contentLine->isExpanded = $argCount === 0;
+        $contentLine->isExpanded = ! $commaList;
         $contentLine->closesList = $tokens[$openerPos] instanceof ACommaListOpener;
 
         return [

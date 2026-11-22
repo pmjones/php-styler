@@ -16,6 +16,12 @@
 - `Parser::isPrevStaticPropertyAccess()` (public); `Parser::followsChainLink()`
   replaces it and also covers the `::$prop` case
 
+### Changed (potentially breaking for library extenders)
+
+- `Line::collectExpansionPairs()` (public): the third element of each pair is
+  now `bool $commaList`, whether the opener holds a comma-separated list,
+  instead of the opener's `int $argCount`
+
 ## 0.22.0
 
 - **Reached 100% line coverage.** Added several rounds of tests (resilience

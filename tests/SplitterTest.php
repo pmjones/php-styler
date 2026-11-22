@@ -374,6 +374,40 @@ class SplitterTest extends TestCase
                 EXPECT,
             ],
 
+            'operator-ternary-sole-arg' => [
+                <<<'CODE'
+                <?php
+                foo($someCondition ? $longValueAlpha : $longValueBravo);
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                foo(
+                    $someCondition
+                        ? $longValueAlpha
+                        : $longValueBravo,
+                );
+
+                EXPECT,
+            ],
+
+            'operator-coalesce-sole-element' => [
+                <<<'CODE'
+                <?php
+                $x = [$longValueAlpha ?? $longValueBravo ?? $longValueCharlie];
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                $x = [
+                    $longValueAlpha
+                        ?? $longValueBravo
+                        ?? $longValueCharlie,
+                ];
+
+                EXPECT,
+            ],
+
             'comma-before-final-array-arg' => [
                 <<<'CODE'
                 <?php

@@ -493,7 +493,7 @@ class Line
     }
 
     /**
-     * @return array<int, array{int, int, int}>
+     * @return array<int, array{int, int, bool}>
      */
     public function collectExpansionPairs() : array
     {
@@ -507,8 +507,8 @@ class Line
             }
 
             $priority = $opener->expandPriority() ?? ASplittable::OTHER_PAREN;
-            $argCount = $opener instanceof ACommaListOpener ? $opener->argCount : 0;
-            $result[$priority] ??= [$openerPos, $closerPos, $argCount];
+            $commaList = $opener instanceof ACommaListOpener;
+            $result[$priority] ??= [$openerPos, $closerPos, $commaList];
         }
 
         return $result;
