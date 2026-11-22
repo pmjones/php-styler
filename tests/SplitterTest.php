@@ -355,6 +355,25 @@ class SplitterTest extends TestCase
                 EXPECT,
             ],
 
+            'attribute-params' => [
+                <<<'CODE'
+                <?php
+                function e(#[MyAttribute] int $alpha, #[MyAttribute] string $bravo) {}
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                function e(
+                    #[MyAttribute]
+                    int $alpha,
+                    #[MyAttribute]
+                    string $bravo,
+                ) {
+                }
+
+                EXPECT,
+            ],
+
             'comma-before-final-array-arg' => [
                 <<<'CODE'
                 <?php

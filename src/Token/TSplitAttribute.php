@@ -9,4 +9,9 @@ class TSplitAttribute extends TSplit
     {
         return ASplittable::ATTRIBUTE;
     }
+
+    public function continuation() : bool
+    {
+        return false;
+    }
 }
