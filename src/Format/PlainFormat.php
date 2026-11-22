@@ -586,6 +586,10 @@ class PlainFormat extends AFormat
             'lineBreakAfter' => true,
             'blankLineAfter' => false,
         ],
+        Token\TDnfClosingParen::class => [
+            'spaceBefore' => false,
+            'spaceAfter' => true,
+        ],
         Token\TExpressionClosingParen::class => [
             'spaceBefore' => false,
             'spaceAfter' => true,

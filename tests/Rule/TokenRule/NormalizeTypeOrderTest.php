@@ -56,6 +56,58 @@ class NormalizeTypeOrderTest extends TestCase
 
                 EXPECT,
             ],
+            'dnf-union-not-shorthanded' => [
+                <<<'CODE'
+                <?php
+                function foo(): (A&B)|Gamma|null {}
+                CODE,
+                <<<'EXPECT'
+                <?php
+                function foo() : (A&B)|Gamma|null
+                {
+                }
+
+                EXPECT,
+            ],
+            'dnf-union-with-null-not-shorthanded' => [
+                <<<'CODE'
+                <?php
+                function foo(): (A&B)|null {}
+                CODE,
+                <<<'EXPECT'
+                <?php
+                function foo() : (A&B)|null
+                {
+                }
+
+                EXPECT,
+            ],
+            'dnf-group-last-not-shorthanded' => [
+                <<<'CODE'
+                <?php
+                function foo(C|null|(A&B) $x): null|C|(A&B) {}
+                CODE,
+                <<<'EXPECT'
+                <?php
+                function foo(C|null|(A&B) $x) : null|C|(A&B)
+                {
+                }
+
+                EXPECT,
+            ],
+            'dnf-group-middle-not-sorted' => [
+                <<<'CODE'
+                <?php
+                function foo(string|int|(A&B)|null $x) {}
+                CODE,
+                <<<'EXPECT'
+                <?php
+                function foo(string|int|(A&B)|null $x)
+                {
+                }
+
+                EXPECT,
+            ],
             'reorder-string-int' => [
                 <<<'CODE'
                 <?php

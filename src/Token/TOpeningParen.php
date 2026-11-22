@@ -63,7 +63,6 @@ class TOpeningParen extends AToken
                 T_NAME_FULLY_QUALIFIED,
                 T_NAME_QUALIFIED,
                 T_NAME_RELATIVE,
-                T_STATIC,
                 T_STRING,
                 T_UNSET,
                 T_VARIABLE,
@@ -74,6 +73,22 @@ class TOpeningParen extends AToken
                 || $prev instanceof TDynamicVariableClosingBrace
         ) {
             $parser->parse($source, TArgsOpeningParen::class);
+            return;
+        }
+
+        $prev = $parser->getPrevParsed();
+
+        if ($prev instanceof TStatic && $parser->getPrevParsed(1) instanceof TNew) {
+            $parser->parse($source, TArgsOpeningParen::class);
+            return;
+        }
+
+        if (
+            $prev instanceof ATypeOpener
+            || $prev instanceof ATypeContinuation
+            || $prev instanceof TConst
+        ) {
+            $parser->parse($source, TDnfOpeningParen::class);
             return;
         }
 

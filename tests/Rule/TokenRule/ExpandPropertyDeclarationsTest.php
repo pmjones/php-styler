@@ -138,9 +138,9 @@ class ExpandPropertyDeclarationsTest extends TestCase
                 {
                     /** doc */
                     #[Bar(1)]
-                    public (A & B) | null $a;
+                    public (A&B)|null $a;
                     #[Bar(1)]
-                    public (A & B) | null $b = null;
+                    public (A&B)|null $b = null;
                 }
 
                 EXPECT,

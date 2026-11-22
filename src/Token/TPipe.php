@@ -39,6 +39,8 @@ class TPipe extends AToken
                 ? TUnion::class
                 : TBitwiseOr::class,
 
+            $prev instanceof TDnfClosingParen => TUnion::class,
+
             default => TBitwiseOr::class,
         };
 

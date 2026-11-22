@@ -73,6 +73,7 @@ class NormalizeTypeOrder extends ATokenRule
             }
 
             // collect union group: type [TUnion type]*
+            $start = $i;
             $types = [$token];
             $i ++;
 
@@ -87,8 +88,8 @@ class NormalizeTypeOrder extends ATokenRule
                 $i ++;
             }
 
-            if (count($types) <= 1) {
-                $result[] = $types[0];
+            if (count($types) <= 1 || $this->isUnionFragment($tokens, $start, $i)) {
+                array_push($result, ...array_slice($tokens, $start, $i - $start));
                 continue;
             }
 
@@ -165,6 +166,15 @@ class NormalizeTypeOrder extends ATokenRule
     private function isTypeToken(AToken $token) : bool
     {
         return $token instanceof AType;
+    }
+
+    /**
+     * @param AToken[] $tokens
+     */
+    private function isUnionFragment(array $tokens, int $start, int $end) : bool
+    {
+        return ($tokens[$start - 1] ?? null) instanceof TUnion
+            || ($tokens[$end] ?? null) instanceof TUnion;
     }
 
     private function priority(AToken $token) : int
