@@ -28,9 +28,9 @@ class TExit extends AToken
             return;
         }
 
-        $synth = new PhpToken(AToken::SYNTHETIC, '(');
+        $synth = new PhpToken(ord('('), '(');
         $parser->add($synth, TArgsOpeningParen::class);
-        $synth = new PhpToken(AToken::SYNTHETIC, ')');
+        $synth = new PhpToken(ord(')'), ')');
         $parser->add($synth, TArgsClosingParen::class);
 
         if ($parser->getStyle(static::class)->spaceAfter !== false) {

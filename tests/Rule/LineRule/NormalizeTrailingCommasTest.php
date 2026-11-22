@@ -118,6 +118,22 @@ class NormalizeTrailingCommasTest extends TestCase
                 EXPECT,
             ],
 
+            'exit-without-parens-last-element' => [
+                <<<'CODE'
+                <?php
+                $arr = [$veryLongValueOne, $veryLongValueTwo or exit];
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                $arr = [
+                    $veryLongValueOne,
+                    $veryLongValueTwo or exit(),
+                ];
+
+                EXPECT,
+            ],
+
             'empty-construct-no-comma' => [
                 <<<'CODE'
                 <?php

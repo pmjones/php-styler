@@ -68,8 +68,8 @@ class InsertNewParens extends ATokenRule
                 $result[] = $tokens[$j];
             }
 
-            $opener = new TArgsOpeningParen(AToken::SYNTHETIC, '(');
-            $closer = new TArgsClosingParen(AToken::SYNTHETIC, ')');
+            $opener = new TArgsOpeningParen(ord('('), '(');
+            $closer = new TArgsClosingParen(ord(')'), ')');
             AToken::pair($opener, $closer);
             $result[] = $opener;
             $result[] = $closer;
