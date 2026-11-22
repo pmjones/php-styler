@@ -17,7 +17,10 @@ class TAttribute extends AToken implements AnAttribute
 {
     public static function parse(Parser $parser, PhpToken $source) : void
     {
-        if ($parser->atNesting(TParamsOpeningParen::class)) {
+        if (
+            $parser->atNesting(TParamsOpeningParen::class)
+            || $parser->atNesting(TPropertyHookSetOpeningParen::class)
+        ) {
             $parser->parse($source, TInlineAttribute::class);
         } else {
             $parser->addNesting($source, self::class);

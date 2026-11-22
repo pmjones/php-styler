@@ -18,6 +18,8 @@ class TReference extends AToken
         $prev = $parser->getPrevParsed();
 
         $class = match (true) {
+            $prev instanceof ATypeOpener => self::class,
+
             $prev instanceof TVariable,
             $prev instanceof ALiteral,
             $prev?->is(')') ?? false,

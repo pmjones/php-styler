@@ -6,7 +6,7 @@ namespace PhpStyler\Token;
 use PhpStyler\Parser;
 use PhpToken;
 
-class TInlineAttributeClosingBracket extends AToken
+class TInlineAttributeClosingBracket extends AToken implements ATypeOpener
 {
     public static function parse(Parser $parser, PhpToken $source) : void
     {

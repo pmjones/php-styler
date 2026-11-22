@@ -27,6 +27,18 @@ function baz(
 ) {
 }
 
+function login(#[SensitiveParameter] ?string $password) : void
+{
+}
+
+function typed(#[A] ?B $a, #[A] B|C $b, #[A] B&C $c, #[A] (B&C)|null $d)
+{
+}
+
+function byRef(#[A] &$a, #[A] ?B &$b)
+{
+}
+
 function dib(
     #[MyVeryVeryVeryVeryLongAttribute(
         veryLongNamedProperty1: 'foo',

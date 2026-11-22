@@ -52,6 +52,48 @@ class TPropertyHookSetOpeningParenTest extends TTestCase
                     TClassClosingBrace::class,
                 ],
             ],
+            'attributed-param-type' => [
+                <<<'CODE'
+                <?php
+                class Foo {
+                    public ?string $bar {
+                        set(#[A] ?string $value) {
+                            $this->bar = $value;
+                        }
+                    }
+                }
+                CODE,
+                [
+                    TPhpOpeningTag::class,
+                    TClass::class,
+                    TClassName::class,
+                    TClassOpeningBrace::class,
+                    TPublic::class,
+                    TNullable::class,
+                    TString::class,
+                    TVariable::class,
+                    TPropertyHooksOpeningBrace::class,
+                    TPropertyHookSet::class,
+                    TPropertyHookSetOpeningParen::class,
+                    TInlineAttribute::class,
+                    TUnqualifiedName::class,
+                    TInlineAttributeClosingBracket::class,
+                    TNullable::class,
+                    TString::class,
+                    TVariable::class,
+                    TPropertyHookSetClosingParen::class,
+                    TPropertyHookSetOpeningBrace::class,
+                    TVariable::class,
+                    TObjectOperator::class,
+                    TPropertyAccessName::class,
+                    TAssign::class,
+                    TVariable::class,
+                    TSemicolon::class,
+                    TPropertyHookSetClosingBrace::class,
+                    TPropertyHooksClosingBrace::class,
+                    TClassClosingBrace::class,
+                ],
+            ],
             'nullable-param-type' => [
                 <<<'CODE'
                 <?php
