@@ -47,12 +47,12 @@ PHP code formatter that parses source into custom token objects, applies transfo
 
 ## Coding Conventions
 
-- PHP 8.4+ required; uses PHP 8.4 features (asymmetric visibility, interface property hooks)
+- PHP 8.1+ required (`composer.json`), so `src/` must stay 8.1-compatible; tests for 8.4-only syntax carry `#[RequiresPhp('>=8.4')]`
 - PSR-4 autoloading: `PhpStyler\` → `src/`
 - 4-space indentation, LF line endings
 - PHPStan level max (covers `src/` and `tests/`, excludes `tests/Examples/`)
 - The project formats its own source code with its own tool
-- CI runs on Linux and Windows, PHP 8.4 only (`.github/workflows/ci.yml`)
+- CI runs on Linux and Windows, PHP 8.1 through 8.4 (`.github/workflows/ci.yml`)
 
 ## Testing
 
