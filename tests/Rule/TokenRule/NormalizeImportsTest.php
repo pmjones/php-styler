@@ -294,6 +294,27 @@ class NormalizeImportsTest extends TestCase
 
                 EXPECT,
             ],
+            'const-import-used-as-case' => [
+                <<<'CODE'
+                <?php
+                use const Foo\BAR;
+
+                switch ($a) {
+                    case BAR:
+                        break;
+                }
+                CODE,
+                <<<'EXPECT'
+                <?php
+                use const Foo\BAR;
+
+                switch ($a) {
+                    case BAR:
+                        break;
+                }
+
+                EXPECT,
+            ],
             'function-import-unqualified-used' => [
                 <<<'CODE'
                 <?php

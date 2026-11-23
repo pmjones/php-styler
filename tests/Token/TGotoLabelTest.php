@@ -32,6 +32,52 @@ class TGotoLabelTest extends TTestCase
                     TSemicolon::class,
                 ],
             ],
+            'names-before-other-colons' => [
+                <<<'CODE'
+                <?php
+                switch ($a) {
+                    case FOO:
+                        $b = $c ? BAR : Baz::DIB;
+                        break;
+                    case Baz::QUX:
+                        here:
+                        break;
+                }
+                CODE,
+                [
+                    TPhpOpeningTag::class,
+                    TSwitch::class,
+                    TSwitchOpeningParen::class,
+                    TVariable::class,
+                    TSwitchClosingParen::class,
+                    TSwitchOpeningBrace::class,
+                    TCase::class,
+                    TUnknownString::class,
+                    TCaseColon::class,
+                    TVariable::class,
+                    TAssign::class,
+                    TVariable::class,
+                    TTernaryQuestion::class,
+                    TUnknownString::class,
+                    TTernaryColon::class,
+                    TUnqualifiedName::class,
+                    TMemberDoubleColon::class,
+                    TStaticMemberName::class,
+                    TTernaryEndSemicolon::class,
+                    TBreak::class,
+                    TSemicolon::class,
+                    TCaseAfterCase::class,
+                    TUnqualifiedName::class,
+                    TMemberDoubleColon::class,
+                    TStaticMemberName::class,
+                    TCaseColon::class,
+                    TGotoLabel::class,
+                    TGotoLabelColon::class,
+                    TBreak::class,
+                    TSemicolon::class,
+                    TSwitchAfterCaseClosingBrace::class,
+                ],
+            ],
         ];
     }
 }
