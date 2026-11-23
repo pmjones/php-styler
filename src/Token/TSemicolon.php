@@ -21,7 +21,7 @@ class TSemicolon extends AToken
                     $parser->atNesting(TConst::class, TClasslikeOpeningBrace::class)
                     || $parser->atNesting(
                         TConst::class,
-                        TAnonymousOpeningBrace::class,
+                        TAnonymousClassOpeningBrace::class,
                     )
                 )
                 ? TConstEndSemicolon::class

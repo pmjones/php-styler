@@ -8,9 +8,9 @@ use PhpToken;
 
 class TAnonymousFunction extends AToken
 {
-    public const OPENING_BRACE = TAnonymousOpeningBrace::class;
+    public const OPENING_BRACE = TAnonymousFunctionOpeningBrace::class;
 
-    public const CLOSING_BRACE = TAnonymousClosingBrace::class;
+    public const CLOSING_BRACE = TAnonymousFunctionClosingBrace::class;
 
     public static function parse(Parser $parser, PhpToken $source) : void
     {

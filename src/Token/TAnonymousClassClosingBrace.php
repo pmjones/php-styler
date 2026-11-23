@@ -6,18 +6,13 @@ namespace PhpStyler\Token;
 use PhpStyler\Parser;
 use PhpToken;
 
-class TAnonymousClosingBrace extends AToken implements AClosingStructure
+class TAnonymousClassClosingBrace extends AToken implements AClosingStructure
 {
     public static function parse(Parser $parser, PhpToken $source) : void
     {
         $parser->removeTrailingBlankLine();
         $parser->indentDecr();
 
-        $parser->closeNesting(
-            $source,
-            self::class,
-            TAnonymousClass::class,
-            TAnonymousFunction::class,
-        );
+        $parser->closeNesting($source, self::class, TAnonymousClass::class);
     }
 }

@@ -1021,6 +1021,19 @@ class StylerTest extends TestCase
 
                 EXPECT,
             ],
+            'closure-statements' => [
+                <<<'CODE'
+                <?php $fn = function ($x) { $y = $x * 2; $z = $y + 1; return $z; };
+                CODE,
+                <<<'EXPECT'
+                <?php $fn = function ($x) {
+                    $y = $x * 2;
+                    $z = $y + 1;
+                    return $z;
+                };
+
+                EXPECT,
+            ],
 
             // Namespace / use
             'namespace' => [

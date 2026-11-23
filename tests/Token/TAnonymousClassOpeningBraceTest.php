@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace PhpStyler\Token;
 
-class TAnonymousOpeningBraceTest extends TTestCase
+class TAnonymousClassOpeningBraceTest extends TTestCase
 {
     /**
      * @inheritdoc
@@ -23,8 +23,8 @@ class TAnonymousOpeningBraceTest extends TTestCase
                     TAssign::class,
                     TNew::class,
                     TAnonymousClass::class,
-                    TAnonymousOpeningBrace::class,
-                    TAnonymousClosingBrace::class,
+                    TAnonymousClassOpeningBrace::class,
+                    TAnonymousClassClosingBrace::class,
                     TSemicolon::class,
                 ],
             ],

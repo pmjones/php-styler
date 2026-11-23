@@ -11,9 +11,9 @@ use PhpToken;
  */
 class TAnonymousClass extends AToken
 {
-    public const OPENING_BRACE = TAnonymousOpeningBrace::class;
+    public const OPENING_BRACE = TAnonymousClassOpeningBrace::class;
 
-    public const CLOSING_BRACE = TAnonymousClosingBrace::class;
+    public const CLOSING_BRACE = TAnonymousClassClosingBrace::class;
 
     public static function parse(Parser $parser, PhpToken $source) : void
     {

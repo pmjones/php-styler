@@ -1,5 +1,16 @@
 # Change Log
 
+## Unreleased
+
+### Renamed (potentially breaking for custom styles and library extenders)
+
+- Closures and anonymous classes no longer share brace tokens.
+  `TAnonymousOpeningBrace` and `TAnonymousClosingBrace` are now
+  `TAnonymousClassOpeningBrace` and `TAnonymousClassClosingBrace`, and closure
+  bodies use the new `TAnonymousFunctionOpeningBrace` and
+  `TAnonymousFunctionClosingBrace`. Move any custom styles keyed on the old
+  names to the new ones.
+
 ## 0.22.0
 
 - **Reached 100% line coverage.** Added several rounds of tests (resilience

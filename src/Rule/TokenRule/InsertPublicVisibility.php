@@ -8,8 +8,8 @@ use PhpStyler\Token\AModifier;
 use PhpStyler\Token\AnOpeningStructure;
 use PhpStyler\Token\AToken;
 use PhpStyler\Token\TAnonymousClass;
+use PhpStyler\Token\TAnonymousClassOpeningBrace;
 use PhpStyler\Token\TAnonymousFunction;
-use PhpStyler\Token\TAnonymousOpeningBrace;
 use PhpStyler\Token\TClasslikeOpeningBrace;
 use PhpStyler\Token\TConst;
 use PhpStyler\Token\TFunction;
@@ -46,7 +46,7 @@ class InsertPublicVisibility extends ATokenRule
                 if (
                     $token instanceof TClasslikeOpeningBrace
                     || (
-                        $token instanceof TAnonymousOpeningBrace
+                        $token instanceof TAnonymousClassOpeningBrace
                         && $isAnonymousClass
                     )
                 ) {

@@ -4,8 +4,8 @@ declare(strict_types=1);
 namespace PhpStyler\Rule\LineRule;
 
 use PhpStyler\Line;
-use PhpStyler\Token\TAnonymousClosingBrace;
-use PhpStyler\Token\TAnonymousOpeningBrace;
+use PhpStyler\Token\TAnonymousClassClosingBrace;
+use PhpStyler\Token\TAnonymousClassOpeningBrace;
 use PhpStyler\Token\TClasslikeClosingBrace;
 use PhpStyler\Token\TClasslikeOpeningBrace;
 
@@ -25,7 +25,7 @@ abstract class AMemberNormalizer extends ALineRule
 
             if (
                 $last instanceof TClasslikeOpeningBrace
-                || $last instanceof TAnonymousOpeningBrace
+                || $last instanceof TAnonymousClassOpeningBrace
             ) {
                 $stack[] = ['openIndex' => $i, 'indent' => $line->indent];
             }
@@ -35,7 +35,7 @@ abstract class AMemberNormalizer extends ALineRule
             if (
                 (
                     $first instanceof TClasslikeClosingBrace
-                    || $first instanceof TAnonymousClosingBrace
+                    || $first instanceof TAnonymousClassClosingBrace
                 )
                 && $stack !== []
             ) {

@@ -5,7 +5,8 @@ namespace PhpStyler\Rule\TokenRule;
 
 use PhpStyler\Token\AClosingStructure;
 use PhpStyler\Token\AToken;
-use PhpStyler\Token\TAnonymousOpeningBrace;
+use PhpStyler\Token\TAnonymousClassOpeningBrace;
+use PhpStyler\Token\TAnonymousFunctionOpeningBrace;
 use PhpStyler\Token\TClasslikeOpeningBrace;
 use PhpStyler\Token\TFunctionOpeningBrace;
 use PhpStyler\Token\TLineBreak;
@@ -50,7 +51,8 @@ class CollapseEmptyBody extends ATokenRule
     {
         return $token instanceof TFunctionOpeningBrace
             || $token instanceof TClasslikeOpeningBrace
-            || $token instanceof TAnonymousOpeningBrace;
+            || $token instanceof TAnonymousClassOpeningBrace
+            || $token instanceof TAnonymousFunctionOpeningBrace;
     }
 
     /**

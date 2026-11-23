@@ -762,7 +762,7 @@ class Parser
     {
         return $this->atNesting(Token\TClasslikeOpeningBrace::class)
             || $this->atNesting(
-                Token\TAnonymousOpeningBrace::class,
+                Token\TAnonymousClassOpeningBrace::class,
                 Token\TAnonymousClass::class,
             );
     }
@@ -822,7 +822,8 @@ class Parser
             if (
                 $token instanceof Token\AMemberClosing
                 || $token instanceof Token\TClasslikeOpeningBrace
-                || $token instanceof Token\TAnonymousOpeningBrace
+                || $token instanceof Token\TAnonymousClassOpeningBrace
+                || $token instanceof Token\TAnonymousFunctionOpeningBrace
             ) {
                 return false;
             }

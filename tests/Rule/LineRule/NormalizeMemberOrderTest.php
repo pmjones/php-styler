@@ -435,6 +435,30 @@ class NormalizeMemberOrderTest extends TestCase
 
                 EXPECT,
             ],
+            'closure-body-not-reordered' => [
+                <<<'CODE'
+                <?php
+                $f = function () {
+                    $a = 1;
+                    function inner() {}
+                    static $b = 2;
+                    return $a;
+                };
+                CODE,
+                <<<'EXPECT'
+                <?php
+                $f = function () {
+                    $a = 1;
+                    function inner()
+                    {
+                    }
+
+                    static $b = 2;
+                    return $a;
+                };
+
+                EXPECT,
+            ],
             'nested-class' => [
                 <<<'CODE'
                 <?php

@@ -40,15 +40,24 @@ class PlainFormat extends AFormat
             'spaceBefore' => false,
             'spaceAfter' => true,
         ],
-        Token\TAnonymousClosingBrace::class => [
+        Token\TAnonymousClassClosingBrace::class => [
             'spaceBefore' => false,
             'spaceAfter' => true,
             'blankLineBefore' => false,
         ],
+        Token\TAnonymousClassOpeningBrace::class => [
+            'lineBreakAfter' => true,
+            'blankLineAfter' => false,
+        ],
         Token\TAnonymousFunction::class => [
             'spaceAfter' => true,
         ],
-        Token\TAnonymousOpeningBrace::class => [
+        Token\TAnonymousFunctionClosingBrace::class => [
+            'spaceBefore' => false,
+            'spaceAfter' => true,
+            'blankLineBefore' => false,
+        ],
+        Token\TAnonymousFunctionOpeningBrace::class => [
             'lineBreakAfter' => true,
             'blankLineAfter' => false,
         ],
@@ -1452,7 +1461,8 @@ class PlainFormat extends AFormat
             Token\TMatchOpeningBrace::class,
             Token\TSwitchOpeningBrace::class,
             Token\TWhileOpeningBrace::class,
-            Token\TAnonymousOpeningBrace::class,
+            Token\TAnonymousClassOpeningBrace::class,
+            Token\TAnonymousFunctionOpeningBrace::class,
             Token\TTryOpeningBrace::class,
         ] as $class) {
             $this->styles[$class] = array_merge($this->styles[$class], $args);
