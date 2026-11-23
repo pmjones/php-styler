@@ -13,6 +13,7 @@ class LineFactory
         public readonly ?int $lineLen = 84,
         public readonly int $indentLen = 4,
         bool $indentTab = false,
+        public readonly bool $trailingCommas = false,
     ) {
         $this->indentStr = $indentTab ? "\t" : str_repeat(' ', $indentLen);
     }
@@ -22,6 +23,8 @@ class LineFactory
      */
     public function new(array $tokens = [], int $indent = 0) : Line
     {
-        return new Line($tokens, $indent, $this->indentStr, $this->indentLen);
+        $line = new Line($tokens, $indent, $this->indentStr, $this->indentLen);
+        $line->trailingCommas = $this->trailingCommas;
+        return $line;
     }
 }

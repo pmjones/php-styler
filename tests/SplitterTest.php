@@ -18,6 +18,38 @@ class SplitterTest extends TestCase
     {
         /** @php-styler-expansive */
         return [
+            'trailing-comma-to-add-measured' => [
+                <<<'CODE'
+                <?php
+                foo([$bbbbbbbbbbbbbbbbb, $ccccccccccccccccc]);
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                foo(
+                    [
+                        $bbbbbbbbbbbbbbbbb,
+                        $ccccccccccccccccc,
+                    ],
+                );
+
+                EXPECT,
+            ],
+            'trailing-comma-to-remove-not-measured' => [
+                <<<'CODE'
+                <?php
+                foo(
+                    $aaaaaaaaaa,
+                    $bbbbbbbbbb,
+                    $ccccccccccc,
+                );
+                CODE,
+                <<<'EXPECT'
+                <?php
+                foo($aaaaaaaaaa, $bbbbbbbbbb, $ccccccccccc);
+
+                EXPECT,
+            ],
             'first-class-callable-not-expanded' => [
                 <<<'CODE'
                 <?php

@@ -74,6 +74,10 @@ class Line
 
     public bool $wasSplit = false;
 
+    public bool $trailingCommas = false;
+
+    public bool $closesList = false;
+
     public int $extraParenIndent = 0;
 
     private ?int $length = null;
@@ -380,7 +384,45 @@ class Line
             }
         }
 
+        if ($this->trailingCommas) {
+            $column += $this->trailingCommaChange();
+        }
+
         return $this->length = $column;
+    }
+
+    private function trailingCommaChange() : int
+    {
+        $change = 0;
+        $last = null;
+
+        foreach ($this->tokens as $i => $token) {
+            if (! $token->isContent() || $token instanceof AComment) {
+                continue;
+            }
+
+            $opener = $token->openingToken;
+
+            if (
+                $last instanceof ASplittableComma
+                && $opener instanceof ACommaListOpener
+                && $this->findTokenIndex($opener) !== null
+            ) {
+                $change --;
+            }
+
+            $last = $token;
+        }
+
+        if (
+            $this->closesList
+            && ! $last instanceof ASplittableComma
+            && ! $last?->isOpener()
+        ) {
+            $change ++;
+        }
+
+        return $change;
     }
 
     public function findTopLevelComma() : ?int

@@ -22,9 +22,7 @@ class Worker extends ACommand
         $mode = $options->mode;
 
         if ($mode === null || ! in_array($mode, ['apply', 'check', 'diff'])) {
-            $this->writeStderr(
-                "Worker requires --mode=apply|check|diff" . PHP_EOL,
-            );
+            $this->writeStderr("Worker requires --mode=apply|check|diff" . PHP_EOL);
 
             return 1;
         }
@@ -43,9 +41,7 @@ class Worker extends ACommand
                 $result = $this->diffFile($styler, $file);
             }
 
-            $this->writeStdout(
-                json_encode($result, JSON_UNESCAPED_SLASHES) . "\n",
-            );
+            $this->writeStdout(json_encode($result, JSON_UNESCAPED_SLASHES) . "\n");
 
             if (isset($result['ok']) && ! $result['ok']) {
                 $hasError = true;

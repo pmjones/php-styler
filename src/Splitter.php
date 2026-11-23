@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace PhpStyler;
 
+use PhpStyler\Token\ACommaListOpener;
 use PhpStyler\Token\AComment;
 use PhpStyler\Token\ASplittable;
 use PhpStyler\Token\AToken;
@@ -147,19 +148,17 @@ class Splitter
         $i = array_key_first($line->splitOpenerClosers());
 
         if ($i === null) {
-            return $this->createLine($tokens, $indent)->length()
-                <= $this->lineFactory->lineLen;
+            $whole = $this->createLine($tokens, $indent);
+            $whole->closesList = $line->closesList;
+            return $whole->length() <= $this->lineFactory->lineLen;
         }
 
-        $before = array_slice($tokens, 0, $i + 1);
-        $after = array_slice($tokens, $i + 1);
+        $before = $this->createLine(array_slice($tokens, 0, $i + 1), $indent);
+        $after = $this->createLine(array_slice($tokens, $i + 1), $indent + 1);
+        $after->closesList = $line->closesList;
 
-        return $this->createLine($before, $indent)->length()
-            <= $this->lineFactory->lineLen
-            && $this->fitsAfterOpenerSplit(
-                $this->createLine($after, $indent + 1),
-                0,
-            );
+        return $before->length() <= $this->lineFactory->lineLen
+            && $this->fitsAfterOpenerSplit($after, 0);
     }
 
     /**
@@ -385,7 +384,13 @@ class Splitter
             }
         }
 
-        return count($lines) > 1 ? $lines : null;
+        if (count($lines) <= 1) {
+            return null;
+        }
+
+        $lines[count($lines) - 1]->closesList = $line->closesList;
+
+        return $lines;
     }
 
     /**
@@ -402,20 +407,21 @@ class Splitter
         $inside = array_slice($tokens, $openerPos + 1, $closerPos - $openerPos - 1);
         $after = array_slice($tokens, $closerPos);
 
+        $afterLine = $this->lineFactory->new($after, $indent + $extra);
+        $afterLine->closesList = $line->closesList;
+
         if ($inside === []) {
-            return [
-                $this->lineFactory->new($before, $indent),
-                $this->lineFactory->new($after, $indent + $extra),
-            ];
+            return [$this->lineFactory->new($before, $indent), $afterLine];
         }
 
         $contentLine = $this->lineFactory->new($inside, $indent + 1 + $extra);
         $contentLine->isExpanded = $argCount === 0;
+        $contentLine->closesList = $tokens[$openerPos] instanceof ACommaListOpener;
 
         return [
             $this->lineFactory->new($before, $indent),
             $contentLine,
-            $this->lineFactory->new($after, $indent + $extra),
+            $afterLine,
         ];
     }
 
@@ -686,11 +692,7 @@ class Splitter
         krsort($lineIndices);
 
         foreach ($lineIndices as $lineIndex => $openerIndent) {
-            $lines = $this->splitLineAtAllCommas(
-                $lines,
-                $lineIndex,
-                $openerIndent,
-            );
+            $lines = $this->splitLineAtAllCommas($lines, $lineIndex, $openerIndent);
         }
 
         return array_values($lines);
