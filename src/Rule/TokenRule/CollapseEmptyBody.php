@@ -4,6 +4,8 @@ declare(strict_types=1);
 namespace PhpStyler\Rule\TokenRule;
 
 use PhpStyler\Token\AClosingStructure;
+use PhpStyler\Token\AComment;
+use PhpStyler\Token\ADocblock;
 use PhpStyler\Token\AToken;
 use PhpStyler\Token\TAnonymousClassOpeningBrace;
 use PhpStyler\Token\TAnonymousFunctionOpeningBrace;
@@ -56,8 +58,8 @@ class CollapseEmptyBody extends ATokenRule
     }
 
     /**
-     * Find the closing brace index if the body is empty (only ignorable
-     * tokens between opener and closer). Returns null if body is non-empty.
+     * Find the closing brace index if the body is empty (only whitespace
+     * between opener and closer). Returns null if body is non-empty.
      *
      * @param AToken[] $tokens
      */
@@ -69,11 +71,17 @@ class CollapseEmptyBody extends ATokenRule
     {
         $idx = $this->findNextContent($tokens, $from, $count);
 
-        if ($idx !== null && $tokens[$idx] instanceof AClosingStructure) {
-            return $idx;
+        if ($idx === null || ! $tokens[$idx] instanceof AClosingStructure) {
+            return null;
         }
 
-        return null;
+        foreach (array_slice($tokens, $from, $idx - $from) as $token) {
+            if ($token instanceof AComment || $token instanceof ADocblock) {
+                return null;
+            }
+        }
+
+        return $idx;
     }
 
     /**

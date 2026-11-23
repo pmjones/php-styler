@@ -128,6 +128,39 @@ class CollapseEmptyBodyTest extends TestCase
 
                 EXPECT,
             ],
+            'body-with-only-a-comment' => [
+                <<<'CODE'
+                <?php
+                class Foo
+                {
+                    public function bar()
+                    {
+                        // do nothing
+                    }
+
+                    public function baz()
+                    {
+                        /* do nothing */
+                    }
+                }
+                CODE,
+                <<<'EXPECT'
+                <?php
+                class Foo
+                {
+                    public function bar()
+                    {
+                        // do nothing
+                    }
+
+                    public function baz()
+                    {
+                        /* do nothing */
+                    }
+                }
+
+                EXPECT,
+            ],
         ];
     }
 
