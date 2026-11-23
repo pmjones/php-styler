@@ -650,9 +650,20 @@ class Parser
         return $this->nestingStack->inEncapsedString();
     }
 
+    public function continuesBracelessIf() : bool
+    {
+        $braceless = Token\TOpeningBraceless::class;
+
+        return $this->source->peek()?->is([T_ELSE, T_ELSEIF]) === true
+            && (
+                $this->atNesting($braceless, Token\TIf::class)
+                || $this->atNesting($braceless, Token\TElseif::class)
+            );
+    }
+
     public function endBracelessBody(PhpToken $source) : void
     {
-        $isContinuation = $this->source->peek()?->is([T_ELSE, T_ELSEIF]);
+        $isContinuation = $this->continuesBracelessIf();
         $this->popNesting(Token\TOpeningBraceless::class);
 
         $braceless = $isContinuation
