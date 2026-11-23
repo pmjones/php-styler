@@ -428,6 +428,7 @@ class Splitter
         foreach ($lines as $line) {
             if ($markNext && ! $line->isBlank()) {
                 $line->forceExpand = true;
+                $line->expandSingletons = true;
                 $markNext = false;
                 continue;
             }

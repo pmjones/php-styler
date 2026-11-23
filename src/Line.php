@@ -74,6 +74,8 @@ class Line
 
     public bool $forcedByComment = false;
 
+    public bool $expandSingletons = false;
+
     public bool $wasSplit = false;
 
     public int $extraParenIndent = 0;
@@ -130,6 +132,7 @@ class Line
 
         $line->forceExpand = $this->forceExpand;
         $line->forcedByComment = $this->forcedByComment;
+        $line->expandSingletons = $this->expandSingletons;
         $line->wasSplit = $this->wasSplit;
 
         return $line;
@@ -466,7 +469,7 @@ class Line
      * Yield (openerPos, closerPos, opener) for each expandable top-level pair.
      *
      * Expandable means: the closer is findable within this line AND the pair
-     * spans >1 token (unless forceExpand is set, which admits singletons too).
+     * spans >1 token (unless expandSingletons is set, which admits singletons too).
      *
      * @return \Generator<int, array{int, int, AToken}>
      */
@@ -486,7 +489,7 @@ class Line
 
             if (
                 $closerPos === null
-                || (! $this->forceExpand && $closerPos - $i <= 1)
+                || (! $this->expandSingletons && $closerPos - $i <= 1)
             ) {
                 continue;
             }

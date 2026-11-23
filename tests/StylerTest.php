@@ -2357,6 +2357,24 @@ class StylerTest extends TestCase
 
                 EXPECT,
             ],
+            'interior-comment-leaves-empty-brackets-closed' => [
+                <<<'CODE'
+                <?php
+                $this->editTest($file,
+                    [], // deletions
+                    $changes);
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                $this->editTest(
+                    $file,
+                    [], // deletions
+                    $changes,
+                );
+
+                EXPECT,
+            ],
             'close-tag-ends-braceless-body' => [
                 "<ul><?php foreach (\$a as \$b) echo \$b ?></ul>",
                 "<ul><?php foreach (\$a as \$b) {\n    echo \$b;\n} ?></ul>",
