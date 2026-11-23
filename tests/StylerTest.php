@@ -2052,6 +2052,17 @@ class StylerTest extends TestCase
                 "<?php echo \$foo; ?>\n<p>bar</p>\n",
             ],
             'html-only' => ['&nbsp;', '&nbsp;'],
+            'no-space-after-opener' => [
+                <<<'CODE'
+                <?php
+                $a = (--$b) + [++$c] + foo(--$d, ++$e) - --$f;
+                CODE,
+                <<<'EXPECT'
+                <?php
+                $a = (-- $b) + [++ $c] + foo(-- $d, ++ $e) - -- $f;
+
+                EXPECT,
+            ],
             'loops-with-empty-bodies' => [
                 <<<'CODE'
                 <?php

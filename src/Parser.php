@@ -300,8 +300,9 @@ class Parser
     private function applyStyleBefore(Style $style) : void
     {
         $this->removePrevWhitespace();
+        $afterOpener = in_array($this->getPrevParsed()?->text, ['(', '['], true);
 
-        if ($style->spaceBefore === true) {
+        if ($style->spaceBefore === true && ! $afterOpener) {
             $this->space();
         } elseif ($style->spaceBefore === false) {
             $this->noSpace();
