@@ -49,6 +49,19 @@ class SymfonyFormatTest extends TestCase
     public static function provide() : array
     {
         return [
+            'concatenation-next-to-number' => [
+                <<<'CODE'
+                <?php
+                $a = 'abc' . 0 . $b . 1.5 . 'c';
+                $c = $a . 'x' . 2;
+                CODE,
+                <<<'EXPECT'
+                <?php
+                $a = 'abc' . 0 . $b . 1.5 . 'c';
+                $c = $a.'x' . 2;
+
+                EXPECT,
+            ],
             'short-array-syntax' => [
                 <<<'CODE'
                 <?php

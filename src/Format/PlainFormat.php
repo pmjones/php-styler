@@ -402,6 +402,10 @@ class PlainFormat extends AFormat
             'spaceBefore' => false,
             'spaceAfter' => false,
         ],
+        Token\TDotNextToNumber::class => [
+            'spaceBefore' => true,
+            'spaceAfter' => true,
+        ],
         Token\TDoubleArrow::class => [
             'spaceBefore' => true,
             'spaceAfter' => true,
