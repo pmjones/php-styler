@@ -62,19 +62,24 @@ class Splitter
             }
         }
 
+        $fromLine = 0;
+
         while (true) {
-            $tokenLineMap = Line::buildTokenLineMap($result);
+            $tokenLineMap = Line::buildTokenLineMap(
+                array_slice($result, $fromLine, null, true),
+            );
 
             $expanded = $this->findAndApplyOpenerCloserSplit(
                 $result,
                 $tokenLineMap,
+                $fromLine,
             );
 
             if ($expanded === null) {
                 break;
             }
 
-            $result = $expanded;
+            [$result, $fromLine] = $expanded;
         }
 
         $result = $this->normalizeIndents($result);
@@ -491,14 +496,15 @@ class Splitter
     /**
      * @param Line[] $lines
      * @param array<int, int> $tokenLineMap
-     * @return ?Line[]
+     * @return ?array{Line[], int}
      */
     private function findAndApplyOpenerCloserSplit(
         array $lines,
         array $tokenLineMap,
+        int $fromLine,
     ) : ?array
     {
-        foreach (Line::eachOpener($lines, $tokenLineMap) as [
+        foreach (Line::eachOpener($lines, $tokenLineMap, $fromLine) as [
             $lineIndex,
             $tokenIndex,
             $closerLineIndex,
@@ -513,24 +519,28 @@ class Splitter
 
             // Split after opener if it's not the last token on its line
             if ($tokenIndex < $line->lastContentIndex()) {
-                return $this->splitAfterOpener(
+                $lines = $this->splitAfterOpener(
                     $lines,
                     $lineIndex,
                     $tokenIndex,
                     $closerLineIndex + 1,
                 );
+
+                return [$lines, $lineIndex];
             }
 
             // Split before closer if it's not the first token on its line
             $closerTokenIndex = $lines[$closerLineIndex]->findTokenIndex($closer);
 
             if ($closerTokenIndex !== null && $closerTokenIndex > 0) {
-                return $this->splitBeforeCloser(
+                $lines = $this->splitBeforeCloser(
                     $lines,
                     $closerLineIndex,
                     $closerTokenIndex,
                     $line->indent,
                 );
+
+                return [$lines, $lineIndex];
             }
         }
 

@@ -45,9 +45,12 @@ class Line
     public static function eachOpener(
         array $lines,
         array $tokenLineMap,
+        int $fromLine = 0,
     ) : \Generator
     {
-        foreach ($lines as $lineIndex => $line) {
+        $tail = array_slice($lines, $fromLine, null, true);
+
+        foreach ($tail as $lineIndex => $line) {
             foreach ($line->getTokens() as $tokenIndex => $token) {
                 if (! $token->isOpener()) {
                     continue;
