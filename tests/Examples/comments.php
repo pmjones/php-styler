@@ -51,6 +51,16 @@ class Whatever
         );
     }
 
+    public function baz(array $status)
+    {
+        return new Status(
+            $status['runs'],
+
+            /** @phpstan-ignore offsetAccess.notFound */
+            $status['free_time'],
+        );
+    }
+
     /**
      * Comment in parameter
      */

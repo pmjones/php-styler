@@ -20,14 +20,7 @@ class TDocComment extends AToken implements ADocblock
 
     public static function parse(Parser $parser, PhpToken $source) : void
     {
-        if (
-            (
-                ! str_contains($source->text, "\n")
-                && $parser->hasPrev(ASplittableComma::class)
-            )
-            || ! $parser->hasPrevLineBreak()
-            || ! $parser->source->hasNextEol()
-        ) {
+        if (! $parser->hasPrevLineBreak() || ! $parser->source->hasNextEol()) {
             $parser->add($source, TDocCommentMidStatement::class);
             return;
         }

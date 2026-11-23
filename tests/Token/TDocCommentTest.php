@@ -67,6 +67,57 @@ class TDocCommentTest extends TTestCase
                     TSemicolon::class,
                 ],
             ],
+            'oneline-own-line-after-arg-comma' => [
+                <<<'CODE'
+                <?php
+                foo(
+                    $a,
+                    /** @phpstan-ignore argument.type */
+                    $b,
+                );
+                CODE,
+                [
+                    TPhpOpeningTag::class,
+                    TFunctionCallName::class,
+                    TArgsOpeningParen::class,
+                    TVariable::class,
+                    TArgsComma::class,
+                    TDocComment::class,
+                    TVariable::class,
+                    TArgsComma::class,
+                    TArgsClosingParen::class,
+                    TSemicolon::class,
+                ],
+            ],
+            'oneline-own-line-after-match-arm-comma' => [
+                <<<'CODE'
+                <?php
+                match ($a) {
+                    1 => 'one',
+                    /** @phpstan-ignore argument.type */
+                    default => 'other',
+                };
+                CODE,
+                [
+                    TPhpOpeningTag::class,
+                    TMatch::class,
+                    TMatchOpeningParen::class,
+                    TVariable::class,
+                    TMatchClosingParen::class,
+                    TMatchOpeningBrace::class,
+                    TIntegerLiteral::class,
+                    TMatchDoubleArrow::class,
+                    TStringLiteral::class,
+                    TMatchReturnComma::class,
+                    TDocComment::class,
+                    TDefaultMatch::class,
+                    TMatchDoubleArrow::class,
+                    TStringLiteral::class,
+                    TMatchReturnComma::class,
+                    TMatchClosingBrace::class,
+                    TSemicolon::class,
+                ],
+            ],
         ];
     }
 
