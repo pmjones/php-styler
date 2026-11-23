@@ -23,7 +23,7 @@ class TUse extends AToken
 
     public static function parse(Parser $parser, PhpToken $source) : void
     {
-        if ($parser->atNesting(TClasslikeOpeningBrace::class)) {
+        if ($parser->atClassBody()) {
             $parser->parse($source, TUseTrait::class);
             return;
         }

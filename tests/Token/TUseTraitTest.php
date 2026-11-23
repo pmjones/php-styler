@@ -118,6 +118,29 @@ class TUseTraitTest extends TTestCase
                     TClassClosingBrace::class,
                 ],
             ],
+            'anonymous-class' => [
+                <<<'CODE'
+                <?php
+                $foo = new class implements Bar {
+                    use Baz;
+                };
+                CODE,
+                [
+                    TPhpOpeningTag::class,
+                    TVariable::class,
+                    TAssign::class,
+                    TNew::class,
+                    TAnonymousClass::class,
+                    TImplements::class,
+                    TUnqualifiedName::class,
+                    TAnonymousClassOpeningBrace::class,
+                    TUseTrait::class,
+                    TUnqualifiedName::class,
+                    TUseTraitEndSemicolon::class,
+                    TAnonymousClassClosingBrace::class,
+                    TSemicolon::class,
+                ],
+            ],
         ];
     }
 }
