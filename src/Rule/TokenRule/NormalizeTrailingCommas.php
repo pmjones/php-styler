@@ -62,7 +62,7 @@ class NormalizeTrailingCommas extends ATokenRule
 
         $comma = new ($opener->commaClass())(ord(','), ',');
         $comma->listCloser = $closer;
-        array_splice($result, $last + 1, 0, [$comma]);
+        array_splice($result, $last + 1, 0, [$comma, $comma->newSplit()]);
     }
 
     /**

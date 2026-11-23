@@ -148,6 +148,26 @@ class NormalizeTrailingCommasTest extends TestCase
                 EXPECT,
             ],
 
+            'added-comma-splits-like-source-comma' => [
+                <<<'CODE'
+                <?php
+                $k->with(foo(function () {
+                    return true;
+                }), $this->equalTo(SOME_CONSTANT))->will(new Response());
+                CODE,
+                <<<'EXPECT'
+                <?php
+                $k->with(
+                    foo(
+                        function () {
+                            return true;
+                        },
+                    ),
+                    $this->equalTo(SOME_CONSTANT),
+                )->will(new Response());
+
+                EXPECT,
+            ],
             'empty-construct-no-comma' => [
                 <<<'CODE'
                 <?php

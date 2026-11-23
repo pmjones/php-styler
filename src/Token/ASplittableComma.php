@@ -36,6 +36,11 @@ abstract class ASplittableComma extends AToken implements ASplittable
 
     public function splitAfter(Parser $parser) : ?TSplit
     {
+        return $this->newSplit();
+    }
+
+    public function newSplit() : TSplit
+    {
         /** @var TSplit */
         return new (static::SPLIT_CLASS)(AToken::SYNTHETIC, '');
     }
