@@ -6,11 +6,11 @@ namespace PhpStyler\Token;
 use PhpStyler\Parser;
 use PhpToken;
 
-class TLogicalOrAsBooleanOr extends AToken
+class TLogicalOrAsBooleanOr extends ALogicalAsBoolean
 {
     public static function parse(Parser $parser, PhpToken $source) : void
     {
-        if ($parser->hasLogicalRival([T_LOGICAL_AND, T_LOGICAL_XOR])) {
+        if (self::hasRival($parser, [T_LOGICAL_AND, T_LOGICAL_XOR])) {
             TLogicalOr::parse($parser, $source);
             return;
         }
