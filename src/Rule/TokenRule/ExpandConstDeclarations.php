@@ -4,12 +4,11 @@ declare(strict_types=1);
 namespace PhpStyler\Rule\TokenRule;
 
 use PhpStyler\Token\AToken;
-use PhpStyler\Token\TConst;
+use PhpStyler\Token\TAssignConst;
 use PhpStyler\Token\TConstComma;
 use PhpStyler\Token\TConstEndSemicolon;
 use PhpStyler\Token\TLineBreak;
 use PhpStyler\Token\TNamespaceConstEndSemicolon;
-use PhpStyler\Token\TSpace;
 
 class ExpandConstDeclarations extends ADeclarationExpander
 {
@@ -18,27 +17,35 @@ class ExpandConstDeclarations extends ADeclarationExpander
         return $token instanceof TConstComma;
     }
 
-    protected function isMarker(AToken $token) : bool
+    /**
+     * @param AToken[] $statement
+     */
+    protected function findName(array $statement) : int
     {
-        return $token instanceof TConst;
-    }
+        $name = 0;
 
-    protected function isPrefixToken(AToken $token) : bool
-    {
-        return $token->is([T_PUBLIC, T_PROTECTED, T_PRIVATE, T_FINAL]);
+        foreach ($statement as $j => $token) {
+            if ($token instanceof TAssignConst) {
+                break;
+            }
+
+            if (! $token->isIgnorable()) {
+                $name = $j;
+            }
+        }
+
+        return $name;
     }
 
     /**
      * @param AToken[] $result
      * @param AToken[] $tokens
-     * @param AToken[] $prefix
      */
     protected function emitSplit(
         array &$result,
         array $tokens,
         int $i,
         int $count,
-        array $prefix,
     ) : void
     {
         // determine semicolon class by scanning forward
@@ -57,13 +64,5 @@ class ExpandConstDeclarations extends ADeclarationExpander
 
         $result[] = new $semicolonClass(AToken::SYNTHETIC, ';');
         $result[] = new TLineBreak(AToken::SYNTHETIC, '');
-
-        foreach ($prefix as $t) {
-            $result[] = clone $t;
-            $result[] = new TSpace(AToken::SYNTHETIC, ' ');
-        }
-
-        $result[] = new TConst(AToken::SYNTHETIC, 'const');
-        $result[] = new TSpace(AToken::SYNTHETIC, ' ');
     }
 }

@@ -62,6 +62,31 @@ class ExpandConstDeclarationsTest extends TestCase
 
                 EXPECT,
             ],
+            'typed-with-attribute-and-docblock' => [
+                <<<'CODE'
+                <?php
+                class Foo
+                {
+                    /** doc */
+                    #[Bar(1)]
+                    final public const ?int A = 1, B = 2, C = 3;
+                }
+                CODE,
+                <<<'EXPECT'
+                <?php
+                class Foo
+                {
+                    /** doc */
+                    #[Bar(1)]
+                    final public const ?int A = 1;
+                    #[Bar(1)]
+                    final public const ?int B = 2;
+                    #[Bar(1)]
+                    final public const ?int C = 3;
+                }
+
+                EXPECT,
+            ],
         ];
     }
 

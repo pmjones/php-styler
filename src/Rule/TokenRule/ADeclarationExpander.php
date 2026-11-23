@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace PhpStyler\Rule\TokenRule;
 
+use PhpStyler\Token\AComment;
+use PhpStyler\Token\ADocblock;
 use PhpStyler\Token\AToken;
 use PhpStyler\Token\TSpace;
 use PhpStyler\Token\TSplit;
@@ -26,20 +28,12 @@ abstract class ADeclarationExpander extends ATokenRule
                 continue;
             }
 
-            $prefix = $this->collectPrefix($result);
+            $head = $this->collectHead($result);
+            $this->emitSplit($result, $tokens, $i, $count);
 
-            // @codeCoverageIgnoreStart
-            // defensive: isComma() concrete subclasses match only commas
-            // that appear in a declaration (property/const), where a marker
-            // is always already in the result stream
-            if ($prefix === null) {
-                $result[] = $token;
-                continue;
+            foreach ($this->cloneTokens($head) as $clone) {
+                $result[] = $clone;
             }
-
-            // @codeCoverageIgnoreEnd
-
-            $this->emitSplit($result, $tokens, $i, $count, $prefix);
 
             // skip TSpace/TSplit after the comma to avoid double spacing
             while (
@@ -59,75 +53,83 @@ abstract class ADeclarationExpander extends ATokenRule
     abstract protected function isComma(AToken $token) : bool;
 
     /**
-     * Find the marker token scanning backward, then collect prefix
-     * tokens before it. Returns null if marker not found.
+     * The index of the first declared name in a declaration's tokens.
      *
-     * @param AToken[] $result
-     * @return AToken[]|null
+     * @param AToken[] $statement
      */
-    protected function collectPrefix(array $result) : ?array
-    {
-        $markerIdx = null;
-
-        for ($j = count($result) - 1; $j >= 0; $j --) {
-            if ($this->isMarker($result[$j])) {
-                $markerIdx = $j;
-                break;
-            }
-        }
-
-        // @codeCoverageIgnoreStart
-        // defensive: callers reach collectPrefix only after seeing a
-        // declaration comma, which implies a marker is already emitted
-        if ($markerIdx === null) {
-            return null;
-        }
-
-        // @codeCoverageIgnoreEnd
-
-        $prefix = [];
-
-        for ($j = $markerIdx - 1; $j >= 0; $j --) {
-            $t = $result[$j];
-
-            if ($t instanceof TSpace || $t instanceof TSplit) {
-                continue;
-            }
-
-            if ($this->isPrefixToken($t)) {
-                $prefix[] = $t;
-                continue;
-            }
-
-            break;
-        }
-
-        return array_reverse($prefix);
-    }
+    abstract protected function findName(array $statement) : int;
 
     /**
-     * The token type that anchors the backward scan (e.g., TVariable
-     * for properties, TConst for constants).
-     */
-    abstract protected function isMarker(AToken $token) : bool;
-
-    /**
-     * Whether a token should be included in the prefix (modifiers, types).
-     */
-    abstract protected function isPrefixToken(AToken $token) : bool;
-
-    /**
-     * Emit the semicolon, line break, and prefix tokens for the split.
+     * Emit the semicolon and line break that end the split declaration.
      *
      * @param AToken[] $result
      * @param AToken[] $tokens
-     * @param AToken[] $prefix
      */
     abstract protected function emitSplit(
         array &$result,
         array $tokens,
         int $i,
         int $count,
-        array $prefix,
     ) : void;
+
+    /**
+     * The tokens that open the declaration the comma is in, up to its
+     * first name: attributes, modifiers, keyword, and type, but not
+     * comments, since a docblock belongs to the first declaration only.
+     *
+     * @param AToken[] $result
+     * @return AToken[]
+     */
+    private function collectHead(array $result) : array
+    {
+        $start = count($result);
+        $bounds = [';', '{', '}'];
+
+        while ($start > 0 && ! in_array($result[$start - 1]->text, $bounds, true)) {
+            $start --;
+        }
+
+        $statement = array_slice($result, $start);
+
+        while ($statement !== [] && $statement[0]->isIgnorable()) {
+            array_shift($statement);
+        }
+
+        $head = [];
+        $length = $this->findName($statement);
+
+        foreach (array_slice($statement, 0, $length) as $token) {
+            if (! $token instanceof AComment && ! $token instanceof ADocblock) {
+                $head[] = $token;
+            }
+        }
+
+        return $head;
+    }
+
+    /**
+     * @param AToken[] $tokens
+     * @return AToken[]
+     */
+    private function cloneTokens(array $tokens) : array
+    {
+        $clones = [];
+
+        foreach ($tokens as $token) {
+            $clones[$token->splObjectId()] = clone $token;
+        }
+
+        foreach ($tokens as $token) {
+            $closer = $token->closingToken;
+
+            if ($closer !== null && isset($clones[$closer->splObjectId()])) {
+                AToken::pair(
+                    $clones[$token->splObjectId()],
+                    $clones[$closer->splObjectId()],
+                );
+            }
+        }
+
+        return array_values($clones);
+    }
 }

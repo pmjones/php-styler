@@ -122,6 +122,29 @@ class ExpandPropertyDeclarationsTest extends TestCase
 
                 EXPECT,
             ],
+            'dnf-type-with-attribute-and-docblock' => [
+                <<<'CODE'
+                <?php
+                class Foo
+                {
+                    /** doc */
+                    #[Bar(1)]
+                    public (A&B)|null $a, $b = null;
+                }
+                CODE,
+                <<<'EXPECT'
+                <?php
+                class Foo
+                {
+                    /** doc */
+                    #[Bar(1)]
+                    public (A & B) | null $a;
+                    #[Bar(1)]
+                    public (A & B) | null $b = null;
+                }
+
+                EXPECT,
+            ],
         ];
     }
 
