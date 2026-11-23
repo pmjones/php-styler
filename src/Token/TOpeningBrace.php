@@ -41,10 +41,13 @@ class TOpeningBrace extends AnOpeningStructure
             return;
         }
 
-        // property hooks after variable in class body
+        // property hooks after variable in class body or promoted param
         if (
             $parser->getPrevParsed() instanceof TVariable
-            && $parser->atNesting(TClasslikeOpeningBrace::class)
+            && (
+                $parser->atClassBody()
+                || $parser->atNesting(TParamsOpeningParen::class)
+            )
         ) {
             $parser->parse($source, TPropertyHooksOpeningBrace::class);
             return;

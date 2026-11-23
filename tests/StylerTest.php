@@ -3462,6 +3462,41 @@ class StylerTest extends TestCase
 
                 EXPECT,
             ],
+            'prop-hook-promoted-params' => [
+                <<<'CODE'
+                <?php class Foo { public function __construct(public int $x { get => 1; }, public int $y { set(int $v) { $this->y = $v; } }) {} }
+                CODE,
+                <<<'EXPECT'
+                <?php class Foo
+                {
+                    public function __construct(
+                        public int $x {
+                            get => 1;
+                        },
+                        public int $y {
+                            set(int $v) {
+                                $this->y = $v;
+                            }
+                        },
+                    ) {
+                    }
+                }
+
+                EXPECT,
+            ],
+            'prop-hook-anonymous-class' => [
+                <<<'CODE'
+                <?php $o = new class { public int $x { get => 1; } };
+                CODE,
+                <<<'EXPECT'
+                <?php $o = new class {
+                    public int $x {
+                        get => 1;
+                    }
+                };
+
+                EXPECT,
+            ],
             'prop-hook-abstract-get' => [
                 <<<'CODE'
                 <?php interface Foo { public string $name { get; } }

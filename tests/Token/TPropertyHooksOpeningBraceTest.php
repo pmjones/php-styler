@@ -62,6 +62,33 @@ class TPropertyHooksOpeningBraceTest extends TTestCase
                     TClassClosingBrace::class,
                 ],
             ],
+            'anonymous-class' => [
+                <<<'CODE'
+                <?php
+                $o = new class {
+                    public int $x { get => 1; }
+                };
+                CODE,
+                [
+                    TPhpOpeningTag::class,
+                    TVariable::class,
+                    TAssign::class,
+                    TNew::class,
+                    TAnonymousClass::class,
+                    TAnonymousClassOpeningBrace::class,
+                    TPublic::class,
+                    TInt::class,
+                    TVariable::class,
+                    TPropertyHooksOpeningBrace::class,
+                    TPropertyHookGet::class,
+                    TPropertyHookGetDoubleArrow::class,
+                    TIntegerLiteral::class,
+                    TPropertyHookGetSemicolon::class,
+                    TPropertyHooksClosingBrace::class,
+                    TAnonymousClassClosingBrace::class,
+                    TSemicolon::class,
+                ],
+            ],
         ];
     }
 }

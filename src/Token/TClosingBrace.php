@@ -69,6 +69,16 @@ class TClosingBrace extends AToken
             return;
         }
 
+        if (
+            $parser->atNesting(
+                TPropertyHooksOpeningBrace::class,
+                TParamsOpeningParen::class,
+            )
+        ) {
+            $parser->parse($source, TPromotedPropertyHooksClosingBrace::class);
+            return;
+        }
+
         if ($parser->atNesting(TPropertyHooksOpeningBrace::class)) {
             $parser->parse($source, TPropertyHooksClosingBrace::class);
             return;

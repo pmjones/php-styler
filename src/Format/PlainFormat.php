@@ -993,6 +993,10 @@ class PlainFormat extends AFormat
             'spaceBefore' => true,
             'spaceAfter' => true,
         ],
+        Token\TPromotedPropertyHooksClosingBrace::class => [
+            'spaceBefore' => false,
+            'blankLineBefore' => false,
+        ],
         Token\TPropertyAccessName::class => [
             'spaceAfter' => true,
         ],
