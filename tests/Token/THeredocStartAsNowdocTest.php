@@ -74,6 +74,36 @@ class THeredocStartAsNowdocTest extends TestCase
 
                 EXPECT,
             ],
+            'with-escape' => [
+                <<<'CODE'
+                <?php
+                $x = <<<EOT
+                \$foo\tbar
+                EOT;
+                CODE,
+                <<<'EXPECT'
+                <?php
+                $x = <<<EOT
+                \$foo\tbar
+                EOT;
+
+                EXPECT,
+            ],
+            'with-dollar-brace-interpolation' => [
+                <<<'CODE'
+                <?php
+                $x = <<<EOT
+                hello ${name}
+                EOT;
+                CODE,
+                <<<'EXPECT'
+                <?php
+                $x = <<<EOT
+                hello ${name}
+                EOT;
+
+                EXPECT,
+            ],
         ];
     }
 

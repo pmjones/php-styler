@@ -26,8 +26,14 @@ class THeredocStartAsNowdoc extends AToken
                 break;
             }
 
-            if ($peek->is(T_VARIABLE) || $peek->is(T_CURLY_OPEN)) {
-                // has interpolation, cannot convert
+            $interpolates = $peek->is([
+                T_VARIABLE,
+                T_CURLY_OPEN,
+                T_DOLLAR_OPEN_CURLY_BRACES,
+            ]);
+
+            if ($interpolates || str_contains($peek->text, '\\')) {
+                // has interpolation or escapes, cannot convert
                 $parser->addNesting($source, THeredocStart::class);
                 return;
             }
