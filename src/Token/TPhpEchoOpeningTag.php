@@ -13,7 +13,7 @@ use PhpToken;
  *
  * Reference: https://www.php.net/manual/en/language.basic-syntax.phpmode.php escaping from HTML
  */
-class TPhpEchoOpeningTag extends AToken
+class TPhpEchoOpeningTag extends AToken implements AStatementNesting
 {
     public static function parse(Parser $parser, PhpToken $source) : void
     {
@@ -21,6 +21,6 @@ class TPhpEchoOpeningTag extends AToken
             ? TPhpEchoOpeningTagContinuation::class
             : static::class;
 
-        $parser->add($source, $class);
+        $parser->addNesting($source, $class);
     }
 }

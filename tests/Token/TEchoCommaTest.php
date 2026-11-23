@@ -28,6 +28,35 @@ class TEchoCommaTest extends TTestCase
                     TEchoEndSemicolon::class,
                 ],
             ],
+            'short-echo-tag' => [
+                <<<'CODE'
+                <p><?= $a, $b ?></p>
+                CODE,
+                [
+                    TInlineHtml::class,
+                    TPhpEchoOpeningTagContinuation::class,
+                    TVariable::class,
+                    TEchoComma::class,
+                    TVariable::class,
+                    TPhpClosingTagContinuation::class,
+                    TInlineHtml::class,
+                ],
+            ],
+            'short-echo-tag-then-echo' => [
+                <<<'CODE'
+                <?= $a; echo $b, $c ?>
+                CODE,
+                [
+                    TPhpEchoOpeningTag::class,
+                    TVariable::class,
+                    TSemicolon::class,
+                    TEcho::class,
+                    TVariable::class,
+                    TEchoComma::class,
+                    TVariable::class,
+                    TPhpClosingTag::class,
+                ],
+            ],
         ];
     }
 }

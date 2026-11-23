@@ -13,7 +13,7 @@ class TPhpClosingTag extends AToken
         $parser->popTernaryNesting();
 
         // closing tag ends the statement it interrupts
-        if ($parser->atNesting(AStatementNesting::class)) {
+        while ($parser->atNesting(AStatementNesting::class)) {
             $parser->popNesting($parser->getNesting());
         }
 

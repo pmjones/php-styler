@@ -47,7 +47,11 @@ class TComma extends AToken
             TAttribute::class, TInlineAttribute::class => TAttributeComma::class,
             TMatchDoubleArrow::class => TMatchReturnComma::class,
             TMatchOpeningBrace::class => TMatchArmComma::class,
-            TEcho::class => TEchoComma::class,
+
+            TEcho::class,
+            TPhpEchoOpeningTag::class,
+            TPhpEchoOpeningTagContinuation::class => TEchoComma::class,
+
             default => null,
         };
 
