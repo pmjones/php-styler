@@ -305,12 +305,28 @@ class Line
         $lastIdx = $this->lastContentIndex();
 
         foreach ($this->tokens as $i => $token) {
-            if ($token instanceof AComment && $i < $lastIdx) {
+            if (
+                $token instanceof AComment
+                && $i < $lastIdx
+                && ! $this->endsAtClosingTag($i)
+            ) {
                 return true;
             }
         }
 
         return false;
+    }
+
+    private function endsAtClosingTag(int $index) : bool
+    {
+        $next = $index + 1;
+
+        while (! $this->tokens[$next]->isContent()) {
+            $next ++;
+        }
+
+        return $this->tokens[$next] instanceof Token\TPhpClosingTag
+            || $this->tokens[$next] instanceof Token\TPhpClosingTagContinuation;
     }
 
     public function contentTokenCount() : int

@@ -2332,6 +2332,10 @@ class StylerTest extends TestCase
                 "<?php\n\$a = 1; // foo   \n# bar  \n\$b = 2; // baz ?>\n",
                 "<?php\n\$a = 1; // foo\n# bar\n\$b = 2; // baz\n?>\n",
             ],
+            'line-comment-before-close-tag-is-not-interior' => [
+                "<p>\n    <?php if (\$a): ?>\n    <?php foo() // c?>\n    <?php bar() # d ?>\n    <?php endif ?>\n</p>\n",
+                "<p>\n    <?php if (\$a): ?>\n    <?php foo() // c ?>\n    <?php bar() # d ?>\n    <?php endif ?>\n</p>\n",
+            ],
             'close-tag-ends-braceless-body' => [
                 "<ul><?php foreach (\$a as \$b) echo \$b ?></ul>",
                 "<ul><?php foreach (\$a as \$b) {\n    echo \$b;\n} ?></ul>",
