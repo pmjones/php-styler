@@ -312,6 +312,40 @@ class SplitterTest extends TestCase
                 EXPECT,
             ],
 
+            'comma-before-final-array-arg' => [
+                <<<'CODE'
+                <?php
+                someLongFunctionName($alpha, $bravo, ['x', 'y']);
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                someLongFunctionName(
+                    $alpha,
+                    $bravo,
+                    ['x', 'y'],
+                );
+
+                EXPECT,
+            ],
+
+            'comma-before-final-paren-arg' => [
+                <<<'CODE'
+                <?php
+                someLongFunctionName($alpha, $bravo, ($x + $y));
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                someLongFunctionName(
+                    $alpha,
+                    $bravo,
+                    ($x + $y),
+                );
+
+                EXPECT,
+            ],
+
             'comma-new-args' => [
                 <<<'CODE'
                 <?php

@@ -29,6 +29,12 @@ class LineTest extends TestCase
         $this->assertSame(0, $line->lastContentIndex());
     }
 
+    public function testFindTopLevelCommasIsEmptyForWhitespaceOnlyLine() : void
+    {
+        $line = new Line([new TSpace(AToken::SYNTHETIC, ' ')], 0, '', 0);
+        $this->assertSame([], $line->findTopLevelCommas());
+    }
+
     public function testEachOpenerSkipsAnOpenerWhoseCloserIsInNoLine() : void
     {
         $dangling = new TArgsOpeningParen(ord('('), '(');

@@ -147,6 +147,8 @@ class Line
                 $closerPos = $this->findTokenIndex($token->closingToken);
 
                 if ($closerPos !== null) {
+                    $result[$i] = $token;
+                    $result[$closerPos] = $tokens[$closerPos];
                     $i = $closerPos;
                     continue;
                 }
