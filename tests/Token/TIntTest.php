@@ -64,6 +64,36 @@ class TIntTest extends TTestCase
                     TFunctionClosingBrace::class,
                 ],
             ],
+            'integer-class-name' => [
+                <<<'CODE'
+                <?php
+                class Integer extends Number {}
+                $foo = new Integer();
+                $bar = Integer::ZERO;
+                CODE,
+                [
+                    TPhpOpeningTag::class,
+                    TClass::class,
+                    TClassName::class,
+                    TExtends::class,
+                    TUnqualifiedName::class,
+                    TClassOpeningBrace::class,
+                    TClassClosingBrace::class,
+                    TVariable::class,
+                    TAssign::class,
+                    TNew::class,
+                    TUnqualifiedName::class,
+                    TArgsOpeningParen::class,
+                    TArgsClosingParen::class,
+                    TSemicolon::class,
+                    TVariable::class,
+                    TAssign::class,
+                    TUnqualifiedName::class,
+                    TMemberDoubleColon::class,
+                    TStaticMemberName::class,
+                    TSemicolon::class,
+                ],
+            ],
         ];
     }
 }

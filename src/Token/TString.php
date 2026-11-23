@@ -31,9 +31,9 @@ class TString extends AToken implements AType
             'null' => TNull::class,
             'parent' => TParent::class,
             'self' => TSelf::class,
-            'int', 'integer' => TInt::class,
-            'float', 'double', 'real' => TFloat::class,
-            'bool', 'boolean' => TBool::class,
+            'int' => TInt::class,
+            'float' => TFloat::class,
+            'bool' => TBool::class,
             'void' => TVoid::class,
             'never' => TNever::class,
             'mixed' => TMixed::class,
@@ -42,12 +42,25 @@ class TString extends AToken implements AType
             default => null,
         };
 
+        $prev = $parser->getPrevParsed();
+
+        if (
+            $prev instanceof ATypeOpener
+            || $prev instanceof ATypeContinuation
+            || $prev instanceof AModifier
+        ) {
+            $parseClass ??= match ($text) {
+                'integer' => TInt::class,
+                'double', 'real' => TFloat::class,
+                'boolean' => TBool::class,
+                default => null,
+            };
+        }
+
         if ($parseClass) {
             $parser->parse($source, $parseClass);
             return;
         }
-
-        $prev = $parser->getPrevParsed();
 
         $classlikeName = match (true) {
             $prev instanceof TClass => TClassName::class,
