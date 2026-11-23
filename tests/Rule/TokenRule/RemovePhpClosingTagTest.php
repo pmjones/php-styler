@@ -22,6 +22,27 @@ class RemovePhpClosingTagTest extends TestCase
 
                 EXPECT,
             ],
+            'implied-semicolon-kept' => [
+                '<?php phpinfo() ?>',
+                <<<'EXPECT'
+                <?php phpinfo();
+
+                EXPECT,
+            ],
+            'implied-semicolon-kept-before-comment' => [
+                '<?php phpinfo() // info?>',
+                <<<'EXPECT'
+                <?php phpinfo(); // info
+
+                EXPECT,
+            ],
+            'nothing-to-end' => [
+                '<?php ?>',
+                <<<'EXPECT'
+                <?php
+
+                EXPECT,
+            ],
             'no-closing-tag' => [
                 <<<'CODE'
                 <?php
