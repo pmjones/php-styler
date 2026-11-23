@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace PhpStyler\Rule\TokenRule;
 
+use PhpStyler\Source;
 use PhpStyler\Token\AComment;
 use PhpStyler\Token\ADocblock;
 use PhpStyler\Token\ALineBreaking;
@@ -198,9 +199,21 @@ class NormalizeImports extends ATokenRule
         array &$result,
     ) : void
     {
-        $statements = $this->filterAndClassify($block, $usedNames);
+        $comments = [];
+        $statements = $this->filterAndClassify($block, $usedNames, $comments);
+
+        foreach ($comments as $comment) {
+            $class = Source::lineBreakCommentClass($comment, false);
+            $result[] = new $class($comment->id, $comment->text);
+            $result[] = new TLineBreak(AToken::SYNTHETIC, '');
+        }
 
         if ($statements === []) {
+            if ($comments !== []) {
+                $result[] = new TBlankLine(AToken::SYNTHETIC, '');
+                $result[] = new TLineBreak(AToken::SYNTHETIC, '');
+            }
+
             return;
         }
 
@@ -237,13 +250,19 @@ class NormalizeImports extends ATokenRule
     }
 
     /**
-     * Filter out unused imports and classify each by kind.
+     * Filter out unused imports and classify each by kind. Comments in
+     * unused imports are kept in $comments.
      *
      * @param AToken[][] $block
      * @param array<string, true> $usedNames
+     * @param AToken[] $comments
      * @return list<array{kind: int, tokens: AToken[]}>
      */
-    private function filterAndClassify(array $block, array $usedNames) : array
+    private function filterAndClassify(
+        array $block,
+        array $usedNames,
+        array &$comments,
+    ) : array
     {
         $statements = [];
 
@@ -255,6 +274,12 @@ class NormalizeImports extends ATokenRule
             }
 
             if (! $isUsed) {
+                foreach ($statementTokens as $token) {
+                    if ($token instanceof AComment || $token instanceof ADocblock) {
+                        $comments[] = $token;
+                    }
+                }
+
                 continue;
             }
 

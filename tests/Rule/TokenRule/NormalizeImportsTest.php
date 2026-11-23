@@ -368,6 +368,42 @@ class NormalizeImportsTest extends TestCase
 
                 EXPECT,
             ],
+            'trailing-comment-of-dropped-import-stays' => [
+                <<<'CODE'
+                <?php
+                use Foo\Zed; // zed note
+                use Foo\Bar; // keep me
+                use Foo\Baz;
+
+                new Baz();
+                new Zed();
+                CODE,
+                <<<'EXPECT'
+                <?php
+                // keep me
+                use Foo\Baz;
+                use Foo\Zed; // zed note
+
+                new Baz();
+                new Zed();
+
+                EXPECT,
+            ],
+            'trailing-comment-of-only-dropped-import-stays' => [
+                <<<'CODE'
+                <?php
+                use Foo\Bar; // keep me
+
+                new Baz();
+                CODE,
+                <<<'EXPECT'
+                <?php
+                // keep me
+
+                new Baz();
+
+                EXPECT,
+            ],
             'function-import-unqualified-used' => [
                 <<<'CODE'
                 <?php
