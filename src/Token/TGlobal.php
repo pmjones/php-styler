@@ -13,7 +13,7 @@ use PhpToken;
  *
  * Reference: https://www.php.net/manual/en/language.variables.scope.php variable scope
  */
-class TGlobal extends AToken
+class TGlobal extends AToken implements AStatementNesting
 {
     public const END_SEMICOLON = TGlobalEndSemicolon::class;
 

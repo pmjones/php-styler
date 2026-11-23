@@ -24,6 +24,48 @@ class TPhpClosingTagTest extends TTestCase
                     TPhpClosingTag::class,
                 ],
             ],
+            'ends-global-in-block' => [
+                <<<'CODE'
+                <?php function f() { global $a ?>
+                <p>Hi</p>
+                <?php }
+                CODE,
+                [
+                    TPhpOpeningTagInline::class,
+                    TFunction::class,
+                    TFunctionName::class,
+                    TParamsOpeningParen::class,
+                    TParamsClosingParen::class,
+                    TFunctionOpeningBrace::class,
+                    TGlobal::class,
+                    TVariable::class,
+                    TPhpClosingTagContinuation::class,
+                    TInlineHtml::class,
+                    TPhpOpeningTagContinuation::class,
+                    TFunctionClosingBrace::class,
+                ],
+            ],
+            'ends-static-in-block' => [
+                <<<'CODE'
+                <?php function f() { static $a ?>
+                <p>Hi</p>
+                <?php }
+                CODE,
+                [
+                    TPhpOpeningTagInline::class,
+                    TFunction::class,
+                    TFunctionName::class,
+                    TParamsOpeningParen::class,
+                    TParamsClosingParen::class,
+                    TFunctionOpeningBrace::class,
+                    TStaticVar::class,
+                    TVariable::class,
+                    TPhpClosingTagContinuation::class,
+                    TInlineHtml::class,
+                    TPhpOpeningTagContinuation::class,
+                    TFunctionClosingBrace::class,
+                ],
+            ],
         ];
     }
 }

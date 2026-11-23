@@ -12,9 +12,9 @@ class TPhpClosingTag extends AToken
     {
         $parser->popTernaryNesting();
 
-        // closing tag acts as semicolon for short echo tags
-        if ($parser->atNesting(TEcho::class)) {
-            $parser->popNesting(TEcho::class);
+        // closing tag ends the statement it interrupts
+        if ($parser->atNesting(AStatementNesting::class)) {
+            $parser->popNesting($parser->getNesting());
         }
 
         if ($parser->atNesting(TOpeningBraceless::class)) {
