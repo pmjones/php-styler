@@ -266,6 +266,44 @@ class Line
         return $closers;
     }
 
+    /**
+     * Openers on earlier lines whose closers come after this line's
+     * leading closers, keyed by closer id, in line order.
+     *
+     * @return array<int, AToken>
+     */
+    public function earlierOpeners() : array
+    {
+        $opened = [];
+        $openers = [];
+        $leading = true;
+
+        foreach ($this->tokens as $token) {
+            $opener = $token->openingToken;
+
+            if (
+                $opener?->isOpener() === true
+                && ! isset($opened[$opener->splObjectId()])
+            ) {
+                if (! $leading) {
+                    $openers[$token->splObjectId()] = $opener;
+                }
+
+                continue;
+            }
+
+            if ($token->isOpener()) {
+                $opened[$token->splObjectId()] = true;
+            }
+
+            if ($token->isContent()) {
+                $leading = false;
+            }
+        }
+
+        return $openers;
+    }
+
     public function lastContentIndex() : int
     {
         for ($i = count($this->tokens) - 1; $i >= 0; $i --) {

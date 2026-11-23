@@ -26,6 +26,7 @@ class Splitter
         $lines = $this->normalizeIndents($lines);
         $result = [];
         $pendingClosers = [];
+        $openerIndents = [];
 
         foreach ($lines as $line) {
             $splitLines = $this->splitLine($line, count($pendingClosers));
@@ -49,11 +50,22 @@ class Splitter
                 }
             }
 
+            $indents = $this->indentsAt($line, $openerIndents);
+
             foreach ($splitLines as $splitLine) {
                 $result[] = $splitLine;
+                $first = $splitLine->firstContentToken();
+                $at = $indents[$first?->splObjectId()] ?? $line->indent;
+                $splitLine->indent += $at - $line->indent;
+                $offset = $splitLine->indent - $at;
 
                 foreach ($splitLine->getTokens() as $token) {
-                    unset($pendingClosers[$token->splObjectId()]);
+                    $id = $token->splObjectId();
+                    unset($pendingClosers[$id]);
+
+                    if ($token->isOpener()) {
+                        $openerIndents[$id] = $indents[$id] + $offset;
+                    }
                 }
 
                 foreach ($splitLine->splitOpenerClosers() as $closer) {
@@ -479,8 +491,19 @@ class Splitter
     private function normalizeIndents(array $lines) : array
     {
         $tokenLineMap = Line::buildTokenLineMap($lines);
+        $openerIndents = [];
 
         foreach ($lines as $lineIndex => $line) {
+            $indents = $this->indentsAt($line, $openerIndents);
+
+            foreach ($line->getTokens() as $token) {
+                $id = $token->splObjectId();
+
+                if ($token->isOpener()) {
+                    $openerIndents[$id] = $indents[$id];
+                }
+            }
+
             $lastToken = $line->lastContentToken();
 
             if ($lastToken === null || ! $lastToken->isOpener()) {
@@ -494,7 +517,7 @@ class Splitter
                 continue;
             }
 
-            $expectedIndent = $line->indent + 1;
+            $expectedIndent = $openerIndents[$lastToken->splObjectId()] + 1;
             $bump = null;
             $closerLine = $lines[$closerLineIndex];
             $closerFirst = $closerLine->firstContentToken();
@@ -518,6 +541,33 @@ class Splitter
         }
 
         return $lines;
+    }
+
+    /**
+     * The indent at each token of the line, keyed by token id: after the
+     * line closes a bracket opened on an earlier line, the indent of that
+     * bracket's opener.
+     *
+     * @param array<int, int> $openerIndents
+     * @return array<int, int>
+     */
+    private function indentsAt(Line $line, array $openerIndents) : array
+    {
+        $openers = $line->earlierOpeners();
+        $indent = $line->indent;
+        $indents = [];
+
+        foreach ($line->getTokens() as $token) {
+            $opener = $openers[$token->splObjectId()] ?? null;
+
+            if ($opener !== null) {
+                $indent = $openerIndents[$opener->splObjectId()] ?? $indent;
+            }
+
+            $indents[$token->splObjectId()] = $indent;
+        }
+
+        return $indents;
     }
 
     /**
@@ -637,57 +687,14 @@ class Splitter
             }
 
             $lines[$closerLineIndex] = $afterLine;
-            $afterIndex = $closerLineIndex;
         } else {
             // @codeCoverageIgnoreEnd
             $lines[$closerLineIndex] = $beforeLine;
 
             array_splice($lines, $closerLineIndex + 1, 0, [$afterLine]);
-            $afterIndex = $closerLineIndex + 1;
         }
 
-        return $this->outdentOpenLines(array_values($lines), $afterIndex);
-    }
-
-    /**
-     * Bring the lines inside the brackets that the line at $index leaves
-     * open back to one level below it, when they are deeper; their indents
-     * were set before that line moved up to its opener's indent. A line
-     * that starts with one of those closers stays where it is.
-     *
-     * @param Line[] $lines
-     * @return Line[]
-     */
-    private function outdentOpenLines(array $lines, int $index) : array
-    {
-        $line = $lines[$index];
-        $delta = $line->indent + 1 - ($lines[$index + 1] ?? $line)->indent;
-        $closers = [];
-
-        foreach ($line->getTokens() as $token) {
-            if (
-                $token->isOpener()
-                && $line->findTokenIndex($token->closingToken) === null
-            ) {
-                $closers[$token->closingToken->splObjectId()] = true;
-            }
-        }
-
-        $count = count($lines);
-
-        for ($i = $index + 1; $delta < 0 && $closers !== [] && $i < $count; $i ++) {
-            $first = $lines[$i]->firstContentToken()?->splObjectId();
-
-            if (! isset($closers[$first])) {
-                $lines[$i]->indent += $delta;
-            }
-
-            foreach ($lines[$i]->getTokens() as $token) {
-                unset($closers[$token->splObjectId()]);
-            }
-        }
-
-        return $lines;
+        return array_values($lines);
     }
 
     /**

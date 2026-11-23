@@ -840,6 +840,51 @@ class SplitterTest extends TestCase
 
                 EXPECT,
             ],
+            'own-line-comments-in-sibling-arrays' => [
+                <<<'CODE'
+                <?php
+                $codes = [
+                    'A' => [
+                        // odd
+                        'one' => 1,
+                        'two' => 2,
+                        'six' => 6,
+                    ],
+                    'B' => [
+                        // even
+                        'one' => 1,
+                        'two' => 2,
+                        'six' => 6,
+                    ],
+                    'C' => [
+                        // right
+                        'one' => 1,
+                    ],
+                ];
+                CODE,
+                <<<'EXPECT'
+                <?php
+                $codes = [
+                    'A' => [
+                        // odd
+                        'one' => 1,
+                        'two' => 2,
+                        'six' => 6,
+                    ],
+                    'B' => [
+                        // even
+                        'one' => 1,
+                        'two' => 2,
+                        'six' => 6,
+                    ],
+                    'C' => [
+                        // right
+                        'one' => 1,
+                    ],
+                ];
+
+                EXPECT,
+            ],
 
         ];
     }
