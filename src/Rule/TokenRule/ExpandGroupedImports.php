@@ -3,6 +3,9 @@ declare(strict_types=1);
 
 namespace PhpStyler\Rule\TokenRule;
 
+use PhpStyler\Source;
+use PhpStyler\Token\AComment;
+use PhpStyler\Token\ADocblock;
 use PhpStyler\Token\AToken;
 use PhpStyler\Token\AUseGroupCloser;
 use PhpStyler\Token\AUseGroupOpener;
@@ -20,6 +23,14 @@ use PhpStyler\Token\TUseConst;
 use PhpStyler\Token\TUseEndSemicolon;
 use PhpStyler\Token\TUseFunction;
 
+/**
+ * @phpstan-type Segment array{
+ *     keyword: ?string,
+ *     name: string,
+ *     alias: ?string,
+ *     leading: AToken[],
+ * }
+ */
 class ExpandGroupedImports extends ATokenRule
 {
     /**
@@ -105,10 +116,13 @@ class ExpandGroupedImports extends ATokenRule
             }
 
             // parse segments from inside braces
+            $trailing = [];
+
             $segments = $this->parseSegments(
                 $tokens,
                 $braceIndex + 1,
                 $closeBraceIndex,
+                $trailing,
             );
 
             // Resilience guard: malformed grouped imports with no
@@ -121,6 +135,11 @@ class ExpandGroupedImports extends ATokenRule
             // emit individual use statements
             foreach ($segments as $idx => $segment) {
                 if ($idx > 0) {
+                    $result[] = new TLineBreak(AToken::SYNTHETIC, '');
+                }
+
+                foreach ($segment['leading'] as $comment) {
+                    $result[] = $comment;
                     $result[] = new TLineBreak(AToken::SYNTHETIC, '');
                 }
 
@@ -150,6 +169,12 @@ class ExpandGroupedImports extends ATokenRule
                 }
 
                 $result[] = new TUseEndSemicolon(AToken::SYNTHETIC, ';');
+
+                foreach ($trailing[$idx] ?? [] as $comment) {
+                    $class = Source::lineBreakCommentClass($comment, false);
+                    $result[] = new TSpace(AToken::SYNTHETIC, ' ');
+                    $result[] = new $class($comment->id, $comment->text);
+                }
             }
 
             $i = $semicolonIndex;
@@ -162,26 +187,57 @@ class ExpandGroupedImports extends ATokenRule
      * Parse segments from inside the braces of a grouped import.
      *
      * @param AToken[] $tokens
-     * @return list<array{keyword: ?string, name: string, alias: ?string}>
+     * @param array<int, AToken[]> $trailing
+     * @return list<Segment>
      */
-    private function parseSegments(array $tokens, int $from, int $to) : array
+    private function parseSegments(
+        array $tokens,
+        int $from,
+        int $to,
+        array &$trailing,
+    ) : array
     {
         $segments = [];
         $nameParts = [];
         $alias = null;
         $keyword = null;
         $inAs = false;
+        $leading = [];
+        $afterLineBreak = false;
 
         for ($j = $from; $j < $to; $j ++) {
             $t = $tokens[$j];
 
             if ($t instanceof TUseComma) {
-                $this->flushSegment($segments, $nameParts, $keyword, $alias);
+                $this->flushSegment(
+                    $segments,
+                    $nameParts,
+                    $keyword,
+                    $alias,
+                    $leading,
+                );
+
                 $nameParts = [];
                 $alias = null;
                 $keyword = null;
                 $inAs = false;
+                $leading = [];
+                $afterLineBreak = false;
                 continue;
+            }
+
+            if ($t instanceof AComment || $t instanceof ADocblock) {
+                if ($nameParts === [] && $segments !== [] && ! $afterLineBreak) {
+                    $trailing[count($segments) - 1][] = $t;
+                } else {
+                    $leading[] = $t;
+                }
+
+                continue;
+            }
+
+            if ($t instanceof TLineBreak) {
+                $afterLineBreak = true;
             }
 
             if ($t->isIgnorable()) {
@@ -203,20 +259,22 @@ class ExpandGroupedImports extends ATokenRule
             }
         }
 
-        $this->flushSegment($segments, $nameParts, $keyword, $alias);
+        $this->flushSegment($segments, $nameParts, $keyword, $alias, $leading);
 
         return $segments;
     }
 
     /**
-     * @param list<array{keyword: ?string, name: string, alias: ?string}> $segments
+     * @param list<Segment> $segments
      * @param string[] $nameParts
+     * @param AToken[] $leading
      */
     private function flushSegment(
         array &$segments,
         array $nameParts,
         ?string $keyword,
         ?string $alias,
+        array $leading,
     ) : void
     {
         $name = implode('', $nameParts);
@@ -226,6 +284,7 @@ class ExpandGroupedImports extends ATokenRule
                 'keyword' => $keyword,
                 'name' => $name,
                 'alias' => $alias,
+                'leading' => $leading,
             ];
         }
     }

@@ -146,6 +146,29 @@ class ExpandGroupedImportsTest extends TestCase
 
                 EXPECT,
             ],
+            'comments-in-group' => [
+                <<<'CODE'
+                <?php
+                use Foo\{
+                    Bar, // trailing
+                    // leading
+                    Baz,
+                };
+                new Bar();
+                new Baz();
+                CODE,
+                <<<'EXPECT'
+                <?php
+                use Foo\Bar; // trailing
+
+                // leading
+                use Foo\Baz;
+
+                new Bar();
+                new Baz();
+
+                EXPECT,
+            ],
             'per-item-const-in-group' => [
                 <<<'CODE'
                 <?php

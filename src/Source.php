@@ -15,6 +15,33 @@ class Source
     }
 
     /**
+     * @return class-string<Token\AToken>
+     */
+    public static function lineBreakCommentClass(
+        PhpToken $token,
+        bool $blankLine,
+    ) : string
+    {
+        return match (true) {
+            $token->is(T_DOC_COMMENT) => $blankLine
+                ? Token\TDocCommentBlankLine::class
+                : Token\TDocCommentLineBreak::class,
+
+            str_starts_with($token->text, '//') => $blankLine
+                ? Token\TCommentSlashedBlankLine::class
+                : Token\TCommentSlashedLineBreak::class,
+
+            str_starts_with($token->text, '#') => $blankLine
+                ? Token\TCommentHashedBlankLine::class
+                : Token\TCommentHashedLineBreak::class,
+
+            default => $blankLine
+                ? Token\TCommentStarredBlankLine::class
+                : Token\TCommentStarredLineBreak::class,
+        };
+    }
+
+    /**
      * @var PhpToken[]
      */
     private array $tokens;
@@ -305,24 +332,7 @@ class Source
     public function replaceCommentAt(int $index, bool $blankLine) : void
     {
         $token = $this->tokens[$index];
-
-        $class = match (true) {
-            $token->is(T_DOC_COMMENT) => $blankLine
-                ? Token\TDocCommentBlankLine::class
-                : Token\TDocCommentLineBreak::class,
-
-            str_starts_with($token->text, '//') => $blankLine
-                ? Token\TCommentSlashedBlankLine::class
-                : Token\TCommentSlashedLineBreak::class,
-
-            str_starts_with($token->text, '#') => $blankLine
-                ? Token\TCommentHashedBlankLine::class
-                : Token\TCommentHashedLineBreak::class,
-
-            default => $blankLine
-                ? Token\TCommentStarredBlankLine::class
-                : Token\TCommentStarredLineBreak::class,
-        };
+        $class = self::lineBreakCommentClass($token, $blankLine);
 
         $this->tokens[$index] = new $class(
             $token->id,
