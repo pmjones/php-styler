@@ -349,6 +349,25 @@ class NormalizeImportsTest extends TestCase
 
                 EXPECT,
             ],
+            'trailing-comments-stay-with-imports' => [
+                <<<'CODE'
+                <?php
+                use Foo\Zed; // zed note
+                use Foo\Bar; // bar note
+
+                new Bar();
+                new Zed();
+                CODE,
+                <<<'EXPECT'
+                <?php
+                use Foo\Bar; // bar note
+                use Foo\Zed; // zed note
+
+                new Bar();
+                new Zed();
+
+                EXPECT,
+            ],
             'function-import-unqualified-used' => [
                 <<<'CODE'
                 <?php

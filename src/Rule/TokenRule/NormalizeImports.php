@@ -90,9 +90,32 @@ class NormalizeImports extends ATokenRule
 
             if ($token instanceof TUseEndSemicolon) {
                 $currentStatement[] = $token;
+                $i ++;
+
+                // a comment on the statement's line stays with the statement
+                $j = $i;
+
+                while ($j < $count && $tokens[$j] instanceof TSpace) {
+                    $j ++;
+                }
+
+                if (
+                    $j < $count
+                    && (
+                        $tokens[$j] instanceof AComment
+                        || $tokens[$j] instanceof ADocblock
+                    )
+                ) {
+                    array_push(
+                        $currentStatement,
+                        ...array_slice($tokens, $i, $j - $i + 1),
+                    );
+
+                    $i = $j + 1;
+                }
+
                 $block[] = $currentStatement;
                 $currentStatement = [];
-                $i ++;
 
                 // consume separator tokens between statements
                 while ($i < $count && $this->isSeparator($tokens[$i])) {
