@@ -2052,6 +2052,14 @@ class StylerTest extends TestCase
                 "<?php echo \$foo; ?>\n<p>bar</p>\n",
             ],
             'html-only' => ['&nbsp;', '&nbsp;'],
+            'comment-after-inline-open-tag' => [
+                "<pre><?php // foo\nfor (\$i = 0; \$i < 1; \$i ++) {\n}\n?></pre>",
+                "<pre><?php // foo\nfor (\$i = 0; \$i < 1; \$i ++) {\n}\n\n?></pre>",
+            ],
+            'comment-after-continuation-open-tag' => [
+                "<pre><?php\n    /* foo */\n    for (\$i = 0; \$i < 1; \$i ++) {\n    }\n?></pre>",
+                "<pre><?php\n/* foo */\nfor (\$i = 0; \$i < 1; \$i ++) {\n}\n\n?></pre>",
+            ],
             'close-tag-ends-braceless-body' => [
                 "<ul><?php foreach (\$a as \$b) echo \$b ?></ul>",
                 "<ul><?php foreach (\$a as \$b) {\n    echo \$b;\n} ?></ul>",

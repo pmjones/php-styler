@@ -17,6 +17,6 @@ class TCommentHashed extends AToken implements ADocblock
             return;
         }
 
-        $parser->add($source, TCommentHashedMidStatement::class);
+        $parser->addMidComment($source, TCommentHashedMidStatement::class);
     }
 }

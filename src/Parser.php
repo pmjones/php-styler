@@ -232,6 +232,21 @@ class Parser
     /**
      * @param class-string<AToken> $tokenClass
      */
+    public function addMidComment(PhpToken $source, string $tokenClass) : void
+    {
+        $afterOpeningTag = $this->hasPrev(Token\TPhpOpeningTagInline::class)
+            || $this->hasPrev(Token\TPhpOpeningTagContinuation::class);
+
+        $this->add($source, $tokenClass);
+
+        if ($afterOpeningTag && $this->source->hasNextEol()) {
+            $this->lineBreak(false);
+        }
+    }
+
+    /**
+     * @param class-string<AToken> $tokenClass
+     */
     public function add(PhpToken $source, string $tokenClass) : AToken
     {
         $style = $this->getStyle($tokenClass);

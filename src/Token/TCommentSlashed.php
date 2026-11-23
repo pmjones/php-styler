@@ -17,6 +17,6 @@ class TCommentSlashed extends AToken implements ADocblock
             return;
         }
 
-        $parser->add($source, TCommentSlashedMidStatement::class);
+        $parser->addMidComment($source, TCommentSlashedMidStatement::class);
     }
 }

@@ -21,7 +21,7 @@ class TDocComment extends AToken implements ADocblock
     public static function parse(Parser $parser, PhpToken $source) : void
     {
         if (! $parser->hasPrevLineBreak() || ! $parser->source->hasNextEol()) {
-            $parser->add($source, TDocCommentMidStatement::class);
+            $parser->addMidComment($source, TDocCommentMidStatement::class);
             return;
         }
 
