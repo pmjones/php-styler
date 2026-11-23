@@ -92,6 +92,17 @@ class TVariableWithExplicitInterpolationTest extends TestCase
 
                 EXPECT,
             ],
+            'array-access-unquoted-key' => [
+                <<<'CODE'
+                <?php
+                $x = "$foo[bar] $foo[0] $foo[-1] $foo[01] $foo[$baz]";
+                CODE,
+                <<<'EXPECT'
+                <?php
+                $x = "{$foo['bar']} {$foo[0]} {$foo[-1]} {$foo['01']} {$foo[$baz]}";
+
+                EXPECT,
+            ],
             'property-access' => [
                 <<<'CODE'
                 <?php

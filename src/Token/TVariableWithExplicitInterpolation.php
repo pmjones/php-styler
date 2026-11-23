@@ -33,6 +33,19 @@ class TVariableWithExplicitInterpolation extends AToken
         if ($next !== null && $next->text === '[') {
             // Array access: $foo[key] — find closing ]
             $j = $i + 2;
+            $key = $parser->source->getAt($j);
+            $isIntKey = (string) (int) $key->text === $key->text;
+
+            if ($key->is(T_STRING) || ($key->is(T_NUM_STRING) && ! $isIntKey)) {
+                $quoted = new PhpToken(
+                    T_CONSTANT_ENCAPSED_STRING,
+                    "'{$key->text}'",
+                    $key->line,
+                    $key->pos,
+                );
+
+                $parser->source->replaceAt($j, $quoted);
+            }
 
             while ($j < $count && $parser->source->getAt($j)->text !== ']') {
                 $j ++;
