@@ -101,6 +101,7 @@ class Splitter
 
         if (! $line->forceExpand && $line->hasInteriorComment()) {
             $line->forceExpand = true;
+            $line->forcedByComment = true;
         }
 
         if (
@@ -127,6 +128,11 @@ class Splitter
         $lines = [];
 
         foreach ($split as $splitLine) {
+            if ($splitLine->forcedByComment && ! $splitLine->hasComment()) {
+                $splitLine->forceExpand = false;
+                $splitLine->forcedByComment = false;
+            }
+
             $lines = array_merge(
                 $lines,
                 $this->splitLine($splitLine, $pendingIndent),

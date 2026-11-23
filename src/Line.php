@@ -72,6 +72,8 @@ class Line
 
     public bool $forceExpand = false;
 
+    public bool $forcedByComment = false;
+
     public bool $wasSplit = false;
 
     public int $extraParenIndent = 0;
@@ -127,6 +129,7 @@ class Line
         );
 
         $line->forceExpand = $this->forceExpand;
+        $line->forcedByComment = $this->forcedByComment;
         $line->wasSplit = $this->wasSplit;
 
         return $line;
@@ -293,6 +296,17 @@ class Line
                 $token instanceof Token\TPhpEchoOpeningTag
                 || $token instanceof Token\TPhpEchoOpeningTagContinuation
             ) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public function hasComment() : bool
+    {
+        foreach ($this->tokens as $token) {
+            if ($token instanceof AComment) {
                 return true;
             }
         }

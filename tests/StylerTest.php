@@ -2340,6 +2340,23 @@ class StylerTest extends TestCase
                 "<?php\n\n/**\n * Empty.\n */",
                 "<?php\n\n/**\n * Empty.\n */\n",
             ],
+            'interior-comment-expands-only-its-own-line' => [
+                <<<'CODE'
+                <?php
+                $x = $db->getRecords( // hint
+                    "SELECT a FROM b", [$definition]);
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                $x = $db->getRecords(
+                    // hint
+                    "SELECT a FROM b",
+                    [$definition],
+                );
+
+                EXPECT,
+            ],
             'close-tag-ends-braceless-body' => [
                 "<ul><?php foreach (\$a as \$b) echo \$b ?></ul>",
                 "<ul><?php foreach (\$a as \$b) {\n    echo \$b;\n} ?></ul>",
