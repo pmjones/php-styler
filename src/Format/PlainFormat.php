@@ -219,10 +219,6 @@ class PlainFormat extends AFormat
             'spaceBefore' => false,
             'spaceAfter' => true,
         ],
-        Token\TComma::class => [
-            'spaceBefore' => false,
-            'spaceAfter' => true,
-        ],
         Token\TCommentHashed::class => [
             'lineBreakBefore' => true,
             'lineBreakAfter' => true,

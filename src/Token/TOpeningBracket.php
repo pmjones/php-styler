@@ -10,7 +10,18 @@ class TOpeningBracket extends AToken
 {
     public static function parse(Parser $parser, PhpToken $source) : void
     {
-        if ($parser->getPrevParsed()?->is([T_VARIABLE, T_STRING, ']', ')', '}'])) {
+        $prev = $parser->getPrevParsed();
+
+        if (
+            $prev?->is([
+                T_VARIABLE,
+                T_STRING,
+                ']',
+                ')',
+            ])
+                || $prev instanceof TDynamicMemberClosingBrace
+                || $prev instanceof TDynamicVariableClosingBrace
+        ) {
             $parser->parse($source, TArrayElementOpeningBracket::class);
             return;
         }

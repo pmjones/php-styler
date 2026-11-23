@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace PhpStyler\Token;
 
+use PhpStyler\Exception;
 use PhpStyler\Parser;
 use PhpToken;
 
@@ -50,6 +51,10 @@ class TComma extends AToken
             return;
         }
 
-        $parser->add($source, self::class);
+        $message = "Unknown kind of comma"
+            . " on line {$source->line}"
+            . " at position {$source->pos}";
+
+        throw Exception::fromParser($message, $parser, $source);
     }
 }

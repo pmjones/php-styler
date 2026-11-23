@@ -36,4 +36,14 @@ class ParserResilienceTest extends TestCase
 
         $styler("<?php\n\$y = match (\$x) 1;\n");
     }
+
+    public function testCommaInUnknownNestingThrowsDiagnosably() : void
+    {
+        $styler = new Styler(new DeclarationFormat());
+
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessage('Unknown kind of comma');
+
+        $styler("<?php\n\$a[1, 2];\n");
+    }
 }
