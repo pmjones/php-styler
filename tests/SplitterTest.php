@@ -865,6 +865,38 @@ class SplitterTest extends TestCase
                 EXPECT,
             ],
 
+            'line-over-limit-after-later-indent-split-again' => [
+                <<<'CODE'
+                <?php
+                $x = [
+                    'k' => [
+                        ['fromrev' => 'xxxxxxxxxxxxxx', 'torelative' => 'current', 'prop' => 'identifiers'],
+                        2,
+                    ],
+                    // comment
+                    'b' => 1,
+                ];
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                $x = [
+                    'k' => [
+                        [
+                            'fromrev' => 'xxxxxxxxxxxxxx',
+                            'torelative' => 'current',
+                            'prop' => 'identifiers',
+                        ],
+                        2,
+                    ],
+
+                    // comment
+                    'b' => 1,
+                ];
+
+                EXPECT,
+            ],
+
             'reentrant-split' => [
                 <<<'CODE'
                 <?php

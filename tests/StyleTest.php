@@ -220,7 +220,9 @@ class StyleTest extends TestCase
             'opening-brace-no-linebreak-before' => [
                 new DeclarationFormat(
                     rules: $rules,
-                    styles: [TClassOpeningBrace::class => ['lineBreakBefore' => null]],
+                    styles: [
+                        TClassOpeningBrace::class => ['lineBreakBefore' => null],
+                    ],
                 ),
                 <<<'CODE'
                 <?php class Foo {}

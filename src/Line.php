@@ -82,6 +82,8 @@ class Line
 
     private ?int $length = null;
 
+    private ?int $lengthIndent = null;
+
     /** @var ?array<int, AToken> */
     private ?array $topLevelTokens = null;
 
@@ -397,9 +399,11 @@ class Line
 
     public function length() : int
     {
-        if ($this->length !== null) {
+        if ($this->length !== null && $this->lengthIndent === $this->indent) {
             return $this->length;
         }
+
+        $this->lengthIndent = $this->indent;
 
         if ($this->isBlank()) {
             return $this->length = 0;

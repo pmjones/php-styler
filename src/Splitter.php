@@ -84,6 +84,7 @@ class Splitter
 
         $result = $this->normalizeIndents($result);
         $result = $this->expandCommas($result);
+        $result = $this->resplitLongLines($result);
         $result = $this->insertBlankLinesAroundSplits($result);
         return $result;
     }
@@ -767,6 +768,31 @@ class Splitter
         array_splice($lines, $lineIndex, 1, $newLines);
 
         return $lines;
+    }
+
+    /**
+     * Split again any line the later passes left over the limit, now that
+     * its indent is final.
+     *
+     * @param Line[] $lines
+     * @return Line[]
+     */
+    private function resplitLongLines(array $lines) : array
+    {
+        $result = [];
+        $changed = false;
+
+        foreach ($lines as $line) {
+            $split = $this->lineFactory->lineLen > 0
+                && $line->length() > $this->lineFactory->lineLen
+                ? $this->splitLine($line)
+                : [$line];
+
+            $changed = $changed || count($split) > 1;
+            array_push($result, ...$split);
+        }
+
+        return $changed ? $this->expandCommas($result) : $result;
     }
 
     private function shouldInsertBlankLine(Line $above, Line $below) : bool
