@@ -123,6 +123,29 @@ class ExpandGroupedImportsTest extends TestCase
 
                 EXPECT,
             ],
+            'per-item-function-and-const-in-group' => [
+                <<<'CODE'
+                <?php
+                use Foo\{Bar, function baz as dib, const QUX, function zim};
+                new Bar();
+                dib(QUX);
+                zim();
+                CODE,
+                <<<'EXPECT'
+                <?php
+                use Foo\Bar;
+
+                use const Foo\QUX;
+
+                use function Foo\baz as dib;
+                use function Foo\zim;
+
+                new Bar();
+                dib(QUX);
+                zim();
+
+                EXPECT,
+            ],
             'per-item-const-in-group' => [
                 <<<'CODE'
                 <?php

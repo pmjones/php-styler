@@ -815,6 +815,13 @@ class Parser
         );
     }
 
+    public function atUse() : bool
+    {
+        return $this->atNesting(Token\TUse::class)
+            || $this->atNesting(Token\TUseFunction::class)
+            || $this->atNesting(Token\TUseConst::class);
+    }
+
     public function atCaseLabel() : bool
     {
         return $this->atNesting(Token\TCase::class)

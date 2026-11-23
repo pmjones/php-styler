@@ -23,8 +23,8 @@ class TFunction extends AToken
 
     public static function parse(Parser $parser, PhpToken $source) : void
     {
-        if ($parser->atNesting(TUse::class)) {
-            $parser->popNesting(TUse::class);
+        if ($parser->atUse()) {
+            $parser->popNesting(TUse::class, TUseFunction::class, TUseConst::class);
             $parser->addNesting($source, TUseFunction::class);
             return;
         }
