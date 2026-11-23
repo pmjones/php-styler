@@ -39,6 +39,26 @@ class TPhpClosingTagRemovedTest extends TestCase
                 '<?php if ($a) foo() ?>',
                 "<?php if (\$a) {\n    foo();\n}\n",
             ],
+            'implied-semicolon-after-closure' => [
+                '<?php $f = function () {} ?>',
+                "<?php \$f = function () {\n};\n",
+            ],
+            'implied-semicolon-after-match' => [
+                '<?php $x = match ($a) { default => 1 } ?>',
+                "<?php \$x = match (\$a) {\n    default => 1\n};\n",
+            ],
+            'implied-semicolon-after-anonymous-class' => [
+                '<?php $o = new class {} ?>',
+                "<?php \$o = new class {\n};\n",
+            ],
+            'implied-semicolon-after-dynamic-member' => [
+                '<?php echo $a->{$b} ?>',
+                "<?php echo \$a->{\$b};\n",
+            ],
+            'implied-semicolon-after-block' => [
+                '<?php if ($a) {} ?>',
+                "<?php if (\$a) {\n}\n",
+            ],
             'no-closing-tag' => [
                 <<<'CODE'
                 <?php

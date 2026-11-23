@@ -53,11 +53,7 @@ class RemovePhpClosingTag extends ATokenRule
 
         $last = $this->findPrevContent($tokens);
 
-        if (
-            $last === null
-            || in_array($tokens[$last]->text, [';', '}'], true)
-            || str_starts_with($tokens[$last]->text, '<?')
-        ) {
+        if ($last === null || $tokens[$last]->endsStatement()) {
             return $tokens;
         }
 

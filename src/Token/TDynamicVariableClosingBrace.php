@@ -6,7 +6,8 @@ namespace PhpStyler\Token;
 use PhpStyler\Parser;
 use PhpToken;
 
-class TDynamicVariableClosingBrace extends AToken
+class TDynamicVariableClosingBrace extends AToken implements
+    AnExpressionClosingBrace
 {
     public static function parse(Parser $parser, PhpToken $source) : void
     {

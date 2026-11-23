@@ -203,7 +203,10 @@ class TString extends AToken implements AType
 
         if (
             $prev instanceof TGoto
-            || ($parser->source->peek()?->is(':') && self::endsStatement($prev))
+            || (
+                $parser->source->peek()?->is(':')
+                && self::startsStatementAfter($prev)
+            )
         ) {
             $parser->add($source, TGotoLabel::class);
             return;
@@ -265,10 +268,10 @@ class TString extends AToken implements AType
         };
     }
 
-    private static function endsStatement(?AToken $prev) : bool
+    private static function startsStatementAfter(?AToken $prev) : bool
     {
         return $prev === null
-            || in_array($prev->text, [';', '{', '}', ':'], true)
-            || str_starts_with($prev->text, '<?');
+            || $prev->endsStatement()
+            || in_array($prev->text, ['{', ':'], true);
     }
 }

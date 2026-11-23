@@ -120,6 +120,17 @@ abstract class AToken extends PhpToken
         return spl_object_id($this);
     }
 
+    public function endsStatement() : bool
+    {
+        return $this->text === ';'
+            || (
+                $this->text === '}'
+                && ! $this instanceof AnExpressionClosingBrace
+                && ! $this instanceof AUseGroupCloser
+            )
+            || str_starts_with($this->text, '<?');
+    }
+
     /**
      * @phpstan-assert-if-true AToken $this->closingToken
      */
