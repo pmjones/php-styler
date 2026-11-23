@@ -203,7 +203,7 @@ class ExpandGroupedImports extends ATokenRule
         $keyword = null;
         $inAs = false;
         $leading = [];
-        $afterLineBreak = false;
+        $commaLine = null;
 
         for ($j = $from; $j < $to; $j ++) {
             $t = $tokens[$j];
@@ -222,22 +222,18 @@ class ExpandGroupedImports extends ATokenRule
                 $keyword = null;
                 $inAs = false;
                 $leading = [];
-                $afterLineBreak = false;
+                $commaLine = $t->line;
                 continue;
             }
 
             if ($t instanceof AComment || $t instanceof ADocblock) {
-                if ($nameParts === [] && $segments !== [] && ! $afterLineBreak) {
+                if ($nameParts === [] && $t->line === $commaLine) {
                     $trailing[count($segments) - 1][] = $t;
                 } else {
                     $leading[] = $t;
                 }
 
                 continue;
-            }
-
-            if ($t instanceof TLineBreak) {
-                $afterLineBreak = true;
             }
 
             if ($t->isIgnorable()) {
