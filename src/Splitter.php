@@ -115,11 +115,12 @@ class Splitter
             return $lines;
         }
 
-        $split = $this->trySplit($line);
+        $split = $line->forcedByComment
+            ? $this->splitAfterLeadingComment($line)
+            : null;
 
-        if ($split === null) {
-            $split = $this->splitAtInteriorLineComments($line);
-        }
+        $split ??= $this->trySplit($line);
+        $split ??= $this->splitAtInteriorLineComments($line);
 
         if ($split === null) {
             return $lines;
@@ -200,6 +201,32 @@ class Splitter
         }
 
         return null;
+    }
+
+    /**
+     * A line comment that starts a forced line, as after an opener, ends
+     * its own line before anything else on the line is split.
+     *
+     * @return ?Line[]
+     */
+    private function splitAfterLeadingComment(Line $line) : ?array
+    {
+        $tokens = $line->getTokens();
+        $first = 0;
+
+        while (! $tokens[$first]->isContent()) {
+            $first ++;
+        }
+
+        if (
+            ! $tokens[$first] instanceof AComment
+            || $first === $line->lastContentIndex()
+            || str_starts_with($tokens[$first]->text, '/*')
+        ) {
+            return null;
+        }
+
+        return $this->splitAtPositions($line, [$first + 1], false);
     }
 
     /**

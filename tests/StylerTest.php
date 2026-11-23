@@ -2375,6 +2375,27 @@ class StylerTest extends TestCase
 
                 EXPECT,
             ],
+            'comment-after-opener-splits-off-first' => [
+                <<<'CODE'
+                <?php
+                $this->editTest($file,
+                    [ // changes
+                        $testInfo['test'] => ['op' => 'update'],
+                    ]);
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                $this->editTest(
+                    $file,
+                    [
+                        // changes
+                        $testInfo['test'] => ['op' => 'update'],
+                    ],
+                );
+
+                EXPECT,
+            ],
             'close-tag-ends-braceless-body' => [
                 "<ul><?php foreach (\$a as \$b) echo \$b ?></ul>",
                 "<ul><?php foreach (\$a as \$b) {\n    echo \$b;\n} ?></ul>",
