@@ -5,7 +5,9 @@ namespace PhpStyler\Token;
 
 use PhpStyler\Parser;
 
-class TMemberDoubleColon extends AToken implements ASplittableFluent
+class TMemberDoubleColon extends AToken implements
+    AMemberOperator,
+    ASplittableFluent
 {
     public function splitBefore(Parser $parser) : ?TSplit
     {

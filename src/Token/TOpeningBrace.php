@@ -17,9 +17,7 @@ class TOpeningBrace extends AnOpeningStructure
             return;
         }
 
-        if (
-            $prev instanceof AnObjectOperator || $prev instanceof TMemberDoubleColon
-        ) {
+        if ($prev instanceof AMemberOperator) {
             $parser->addNesting($source, TDynamicMemberOpeningBrace::class);
             return;
         }

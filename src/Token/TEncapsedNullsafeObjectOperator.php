@@ -3,6 +3,6 @@ declare(strict_types=1);
 
 namespace PhpStyler\Token;
 
-class TEncapsedNullsafeObjectOperator extends AToken
+class TEncapsedNullsafeObjectOperator extends AToken implements AMemberOperator
 {
 }

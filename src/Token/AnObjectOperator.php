@@ -6,7 +6,9 @@ namespace PhpStyler\Token;
 use PhpStyler\Parser;
 use PhpToken;
 
-abstract class AnObjectOperator extends AToken implements ASplittableFluent
+abstract class AnObjectOperator extends AToken implements
+    AMemberOperator,
+    ASplittableFluent
 {
     /** @var class-string<AToken> */
     protected const ENCAPSED_CLASS = AToken::class;

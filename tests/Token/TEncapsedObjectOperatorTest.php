@@ -31,6 +31,27 @@ class TEncapsedObjectOperatorTest extends TTestCase
                     TSemicolon::class,
                 ],
             ],
+            'dynamic-member' => [
+                <<<'CODE'
+                <?php
+                $foo = "{$bar->{$baz}}";
+                CODE,
+                [
+                    TPhpOpeningTag::class,
+                    TVariable::class,
+                    TAssign::class,
+                    TDoubleQuoteOpening::class,
+                    TCurlyOpen::class,
+                    TEncapsedVariable::class,
+                    TEncapsedObjectOperator::class,
+                    TDynamicMemberOpeningBrace::class,
+                    TVariable::class,
+                    TDynamicMemberClosingBrace::class,
+                    TCurlyClose::class,
+                    TDoubleQuoteClosing::class,
+                    TSemicolon::class,
+                ],
+            ],
         ];
     }
 }
