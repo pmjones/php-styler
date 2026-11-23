@@ -28,7 +28,10 @@ class TPropertyHooksOpeningBrace extends AnOpeningStructure
         for ($i = $parser->getParsedCount() - 1; $i >= 0; $i --) {
             $prev = $parser->getParsedAt($i);
 
-            if ($prev instanceof AnOpeningStructure) {
+            if (
+                $prev instanceof AnOpeningStructure
+                || $prev instanceof AMemberClosing
+            ) {
                 return false;
             }
 

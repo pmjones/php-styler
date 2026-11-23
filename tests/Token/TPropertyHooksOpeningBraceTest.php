@@ -89,6 +89,40 @@ class TPropertyHooksOpeningBraceTest extends TTestCase
                     TSemicolon::class,
                 ],
             ],
+            'after-abstract-method' => [
+                <<<'CODE'
+                <?php
+                abstract class Foo
+                {
+                    abstract public function f();
+                    public int $x { get => 1; }
+                }
+                CODE,
+                [
+                    TPhpOpeningTag::class,
+                    TAbstract::class,
+                    TClass::class,
+                    TClassName::class,
+                    TClassOpeningBrace::class,
+                    TAbstract::class,
+                    TPublic::class,
+                    TFunction::class,
+                    TFunctionName::class,
+                    TParamsOpeningParen::class,
+                    TParamsClosingParen::class,
+                    TAbstractMethodEndSemicolon::class,
+                    TPublic::class,
+                    TInt::class,
+                    TVariable::class,
+                    TPropertyHooksOpeningBrace::class,
+                    TPropertyHookGet::class,
+                    TPropertyHookGetDoubleArrow::class,
+                    TIntegerLiteral::class,
+                    TPropertyHookGetSemicolon::class,
+                    TPropertyHooksClosingBrace::class,
+                    TClassClosingBrace::class,
+                ],
+            ],
         ];
     }
 }
