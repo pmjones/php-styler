@@ -438,6 +438,12 @@ class Line
         $result = [];
 
         foreach ($this->topLevelPairs() as [$openerPos, $closerPos, $opener]) {
+            $first = $this->tokens[$openerPos + 1];
+
+            if ($first instanceof Token\TFirstClassCallableEllipsis) {
+                continue;
+            }
+
             $priority = $opener->expandPriority() ?? ASplittable::OTHER_PAREN;
             $argCount = $opener instanceof ACommaListOpener ? $opener->argCount : 0;
             $result[$priority] ??= [$openerPos, $closerPos, $argCount];

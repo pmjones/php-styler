@@ -18,6 +18,17 @@ class SplitterTest extends TestCase
     {
         /** @php-styler-expansive */
         return [
+            'first-class-callable-not-expanded' => [
+                <<<'CODE'
+                <?php
+                $fooBar = $bar->bazDib ??= $bar->getService(...);
+                CODE,
+                <<<'EXPECT'
+                <?php
+                $fooBar = $bar->bazDib ??= $bar->getService(...);
+
+                EXPECT,
+            ],
             'short-line-unchanged' => [
                 <<<'CODE'
                 <?php
