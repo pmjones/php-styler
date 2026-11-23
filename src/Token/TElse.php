@@ -35,6 +35,7 @@ class TElse extends AToken
         ) {
             $parser->popNesting(TIfColon::class, TElseifColon::class);
             $parser->popNesting(TIf::class, TElseif::class);
+            $parser->indentDecr();
         }
 
         if ($parser->source->peek()?->is(T_IF)) {

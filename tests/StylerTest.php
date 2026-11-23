@@ -1665,6 +1665,28 @@ class StylerTest extends TestCase
 
                 EXPECT,
             ],
+            'alt-if-elseif-else' => [
+                <<<'CODE'
+                <?php if ($a): b(); elseif ($c): d(); else: e(); endif;
+                if ($f): elseif ($g): else: endif;
+                h();
+                CODE,
+                <<<'EXPECT'
+                <?php if ($a):
+                    b();
+                elseif ($c):
+                    d();
+                else:
+                    e();
+                endif;
+                if ($f):
+                elseif ($g):
+                else:
+                endif;
+                h();
+
+                EXPECT,
+            ],
             'alt-foreach' => [
                 <<<'CODE'
                 <?php foreach ($arr as $v): echo $v; endforeach;
