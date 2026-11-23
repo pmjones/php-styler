@@ -19,6 +19,7 @@ class ConvertToShortArraySyntax extends ATokenRule
     public function apply(array $tokens) : array
     {
         $result = [];
+        $openers = [];
 
         foreach ($tokens as $token) {
             if ($token instanceof TArrayConstruct) {
@@ -26,15 +27,20 @@ class ConvertToShortArraySyntax extends ATokenRule
             }
 
             if ($token instanceof TArrayConstructOpeningParen) {
-                $new = new TArrayOpeningBracket(AToken::SYNTHETIC, '[');
-                $new->closingToken = $token->closingToken;
+                $new = new TArrayOpeningBracket(ord('['), '[');
+                $openers[$token->splObjectId()] = $new;
                 $result[] = $new;
                 continue;
             }
 
             if ($token instanceof TArrayConstructClosingParen) {
-                $new = new TArrayClosingBracket(AToken::SYNTHETIC, ']');
-                $new->openingToken = $token->openingToken;
+                $new = new TArrayClosingBracket(ord(']'), ']');
+                $id = $token->openingToken?->splObjectId() ?? -1;
+
+                if (isset($openers[$id])) {
+                    AToken::pair($openers[$id], $new);
+                }
+
                 $result[] = $new;
                 continue;
             }

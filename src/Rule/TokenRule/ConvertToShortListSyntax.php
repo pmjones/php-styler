@@ -11,7 +11,7 @@ use PhpStyler\Token\TList;
 
 class ConvertToShortListSyntax extends ATokenRule
 {
-    /** @var list<AToken|null> closing-paren tokens that should become ] */
+    /** @var list<array{?AToken, TArrayOpeningBracket}> */
     private array $closerStack = [];
 
     private bool $pendingList = false;
@@ -34,14 +34,19 @@ class ConvertToShortListSyntax extends ATokenRule
 
             if ($this->pendingList && $token instanceof TArgsOpeningParen) {
                 $this->pendingList = false;
-                $this->closerStack[] = $token->closingToken;
-                $result[] = $this->openBracket($token);
+                $bracket = new TArrayOpeningBracket(ord('['), '[');
+                $this->closerStack[] = [$token->closingToken, $bracket];
+                $result[] = $bracket;
                 continue;
             }
 
-            if ($this->closerStack !== [] && $token === end($this->closerStack)) {
+            $pending = end($this->closerStack);
+
+            if ($pending !== false && $token === $pending[0]) {
                 array_pop($this->closerStack);
-                $result[] = $this->closeBracket($token);
+                $bracket = new TArrayClosingBracket(ord(']'), ']');
+                AToken::pair($pending[1], $bracket);
+                $result[] = $bracket;
                 continue;
             }
 
@@ -50,19 +55,5 @@ class ConvertToShortListSyntax extends ATokenRule
         }
 
         return $result;
-    }
-
-    private function openBracket(AToken $paren) : TArrayOpeningBracket
-    {
-        $bracket = new TArrayOpeningBracket(AToken::SYNTHETIC, '[');
-        $bracket->closingToken = $paren->closingToken;
-        return $bracket;
-    }
-
-    private function closeBracket(AToken $paren) : TArrayClosingBracket
-    {
-        $bracket = new TArrayClosingBracket(AToken::SYNTHETIC, ']');
-        $bracket->openingToken = $paren->openingToken;
-        return $bracket;
     }
 }

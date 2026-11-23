@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace PhpStyler\Rule\TokenRule;
 
 use PhpStyler\Format\DeclarationFormat;
+use PhpStyler\Rule\LineRule\NormalizeTrailingCommas;
 use PhpStyler\Rule\LineRule\RemoveTrailingBlankLines;
 use PhpStyler\Styler;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -64,6 +65,59 @@ class ConvertToShortArraySyntaxTest extends TestCase
         ];
     }
 
+    /** @return array<string, array{0: string, 1: string}> */
+    public static function provideSplit() : array
+    {
+        return [
+            'long-array' => [
+                <<<'CODE'
+                <?php
+                $arr = array($veryLongValueOne, $veryLongValueTwo, $veryLongValueThree);
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                $arr = [
+                    $veryLongValueOne,
+                    $veryLongValueTwo,
+                    $veryLongValueThree,
+                ];
+
+                EXPECT,
+            ],
+            'nested-empty-array-last' => [
+                <<<'CODE'
+                <?php
+                $arr = ['alphaAlphaAlpha' => 1, 'bravoBravoBravo' => array()];
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                $arr = [
+                    'alphaAlphaAlpha' => 1,
+                    'bravoBravoBravo' => [],
+                ];
+
+                EXPECT,
+            ],
+            'nested-array-last' => [
+                <<<'CODE'
+                <?php
+                $arr = ['alphaAlphaAlpha' => 1, 'bravoBravoBravo' => array(1)];
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                $arr = [
+                    'alphaAlphaAlpha' => 1,
+                    'bravoBravoBravo' => [1],
+                ];
+
+                EXPECT,
+            ],
+        ];
+    }
+
     #[DataProvider('provide')]
     public function test(string $code, string $expect) : void
     {
@@ -72,6 +126,24 @@ class ConvertToShortArraySyntaxTest extends TestCase
                 ConvertToShortArraySyntax::class,
                 RemoveTrailingBlankLines::class,
             ]),
+        );
+
+        $actual = $styler($code);
+        $this->assertSame($expect, $actual);
+    }
+
+    #[DataProvider('provideSplit')]
+    public function testSplit(string $code, string $expect) : void
+    {
+        $styler = new Styler(
+            new DeclarationFormat(
+                lineLen: 44,
+                rules: [
+                    ConvertToShortArraySyntax::class,
+                    NormalizeTrailingCommas::class,
+                    RemoveTrailingBlankLines::class,
+                ],
+            ),
         );
 
         $actual = $styler($code);
