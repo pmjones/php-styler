@@ -77,6 +77,30 @@ class Parser
         'T_NS_SEPARATOR' => Token\TNamespaceSeparator::class,
     ];
 
+    private const LOOSER_THAN_BOOLEAN = [
+        '=',
+        '?',
+        ':',
+        T_AND_EQUAL,
+        T_COALESCE,
+        T_COALESCE_EQUAL,
+        T_CONCAT_EQUAL,
+        T_DIV_EQUAL,
+        T_MINUS_EQUAL,
+        T_MOD_EQUAL,
+        T_MUL_EQUAL,
+        T_OR_EQUAL,
+        T_PLUS_EQUAL,
+        T_POW_EQUAL,
+        T_PRINT,
+        T_SL_EQUAL,
+        T_SR_EQUAL,
+        T_THROW,
+        T_XOR_EQUAL,
+        T_YIELD,
+        T_YIELD_FROM,
+    ];
+
     /**
      * @var array<int, int>
      */
@@ -780,6 +804,55 @@ class Parser
         return $prevPrev instanceof Token\ATypeOpener
             || $prevPrev instanceof Token\ATypeContinuation
             || $prevPrev instanceof Token\TConst;
+    }
+
+    /**
+     * @param array<int|string> $rivals
+     */
+    public function hasLogicalRival(array $rivals) : bool
+    {
+        $rivals = [...self::LOOSER_THAN_BOOLEAN, ...$rivals];
+        $offset = $this->source->offset();
+
+        return $this->scanLogicalRival($rivals, $offset - 1, -1)
+            || $this->scanLogicalRival($rivals, $offset + 1, 1);
+    }
+
+    /**
+     * @param array<int|string> $rivals
+     */
+    private function scanLogicalRival(array $rivals, int $i, int $step) : bool
+    {
+        $depth = 0;
+        $count = $this->source->count();
+
+        for (; $i >= 0 && $i < $count; $i += $step) {
+            $token = $this->source->getAt($i);
+
+            $depth += match ($token->text) {
+                '(', '[', '{', '${', '#[' => $step,
+                ')', ']', '}' => -$step,
+                default => 0,
+            };
+
+            if ($depth < 0) {
+                return false;
+            }
+
+            if ($depth > 0) {
+                continue;
+            }
+
+            if ($token->is([';', ',', T_DOUBLE_ARROW, T_CLOSE_TAG])) {
+                return false;
+            }
+
+            if ($token->is($rivals)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public function followsChainLink() : bool

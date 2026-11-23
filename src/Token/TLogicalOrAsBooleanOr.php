@@ -10,6 +10,11 @@ class TLogicalOrAsBooleanOr extends AToken
 {
     public static function parse(Parser $parser, PhpToken $source) : void
     {
+        if ($parser->hasLogicalRival([T_LOGICAL_AND, T_LOGICAL_XOR])) {
+            TLogicalOr::parse($parser, $source);
+            return;
+        }
+
         $source = new PhpToken(T_BOOLEAN_OR, '||', $source->line, $source->pos);
         $parser->add($source, TBooleanOr::class);
 

@@ -18,11 +18,35 @@ class TLogicalAndAsBooleanAndTest extends TestCase
             'and-to-boolean-and' => [
                 <<<'CODE'
                 <?php
-                $a = $b and $c;
+                if ($b and ($c and foo($d, $e and $f))) {
+                }
+                return $b xor $c and $d or $e;
                 CODE,
                 <<<'EXPECT'
                 <?php
-                $a = $b && $c;
+                if ($b && ($c && foo($d, $e && $f))) {
+                }
+
+                return $b xor $c && $d or $e;
+
+                EXPECT,
+            ],
+            'and-kept-where-precedence-differs' => [
+                <<<'CODE'
+                <?php
+                $a = $b and $c;
+                return $b ? $c : $d and $e;
+                return $b ?? $c and $d;
+                return $b || $c and $d;
+                foo($b and $c) and print $d;
+                CODE,
+                <<<'EXPECT'
+                <?php
+                $a = $b and $c;
+                return $b ? $c : $d and $e;
+                return $b ?? $c and $d;
+                return $b || $c and $d;
+                foo($b && $c) and print $d;
 
                 EXPECT,
             ],

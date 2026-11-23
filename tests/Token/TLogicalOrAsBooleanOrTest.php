@@ -18,11 +18,37 @@ class TLogicalOrAsBooleanOrTest extends TestCase
             'or-to-boolean-or' => [
                 <<<'CODE'
                 <?php
-                $a = $b or $c;
+                if ($b or ($c or foo($d, $e or $f))) {
+                }
+                return $b && $c or $d;
                 CODE,
                 <<<'EXPECT'
                 <?php
-                $a = $b || $c;
+                if ($b || ($c || foo($d, $e || $f))) {
+                }
+
+                return $b && $c || $d;
+
+                EXPECT,
+            ],
+            'or-kept-where-precedence-differs' => [
+                <<<'CODE'
+                <?php
+                $a = $b or $c;
+                return $b ? $c : $d or $e;
+                return $b ?? $c or $d;
+                return $b and $c or $d;
+                return $b xor $c or $d;
+                foo($b or $c) or print $d;
+                CODE,
+                <<<'EXPECT'
+                <?php
+                $a = $b or $c;
+                return $b ? $c : $d or $e;
+                return $b ?? $c or $d;
+                return $b and $c or $d;
+                return $b xor $c or $d;
+                foo($b || $c) or print $d;
 
                 EXPECT,
             ],

@@ -10,6 +10,11 @@ class TLogicalAndAsBooleanAnd extends AToken
 {
     public static function parse(Parser $parser, PhpToken $source) : void
     {
+        if ($parser->hasLogicalRival([T_BOOLEAN_OR])) {
+            TLogicalAnd::parse($parser, $source);
+            return;
+        }
+
         $source = new PhpToken(T_BOOLEAN_AND, '&&', $source->line, $source->pos);
         $parser->add($source, TBooleanAnd::class);
 
