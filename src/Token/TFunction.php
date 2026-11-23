@@ -29,7 +29,15 @@ class TFunction extends AToken
             return;
         }
 
-        if ($parser->source->peek()?->is('(')) {
+        $next = $parser->source->peek();
+
+        if (
+            $next?->is('(')
+            || (
+                $next?->is(T_AMPERSAND_NOT_FOLLOWED_BY_VAR_OR_VARARG)
+                && $parser->source->peek(1)?->is('(')
+            )
+        ) {
             $parser->parse($source, TAnonymousFunction::class);
             return;
         }

@@ -2052,6 +2052,21 @@ class StylerTest extends TestCase
                 "<?php echo \$foo; ?>\n<p>bar</p>\n",
             ],
             'html-only' => ['&nbsp;', '&nbsp;'],
+            'closure-returning-by-reference' => [
+                <<<'CODE'
+                <?php
+                $f = function &() use ($a) {
+                    return $a;
+                };
+                CODE,
+                <<<'EXPECT'
+                <?php
+                $f = function &() use ($a) {
+                    return $a;
+                };
+
+                EXPECT,
+            ],
             'case-ended-by-semicolon' => [
                 <<<'CODE'
                 <?php
