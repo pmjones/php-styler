@@ -45,8 +45,7 @@ class RemoveTrailingBlankLinesTest extends TestCase
                 <<<'CODE'
                 <?php
                 CODE,
-                // parser renders <?php with trailing space
-                "<?php \n",
+                "<?php\n",
             ],
 
         ];

@@ -158,6 +158,7 @@ class Parser
         }
 
         $this->removePrevWhitespace();
+        $this->removeTrailingSpaces();
 
         return $this->parsed;
     }

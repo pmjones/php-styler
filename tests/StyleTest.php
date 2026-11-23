@@ -192,7 +192,7 @@ class StyleTest extends TestCase
                 <<<'CODE'
                 <?php $a = 1; $b = 2;
                 CODE,
-                "<?php \$a = 1; \$b = 2; \n",
+                "<?php \$a = 1; \$b = 2;\n",
 
             ],
             'closing-brace-linebreak-instead-of-blankline' => [
