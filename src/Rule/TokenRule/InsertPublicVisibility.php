@@ -42,7 +42,7 @@ class InsertPublicVisibility extends ATokenRule
             }
 
             // manage scope stack
-            if ($token instanceof AnOpeningStructure) {
+            if ($token instanceof AnOpeningStructure && $token->text === '{') {
                 if (
                     $token instanceof TClasslikeOpeningBrace
                     || (
@@ -59,7 +59,7 @@ class InsertPublicVisibility extends ATokenRule
                 continue;
             }
 
-            if ($token instanceof AClosingStructure) {
+            if ($token instanceof AClosingStructure && $token->text === '}') {
                 if ($scopeStack !== []) {
                     array_pop($scopeStack);
                 }

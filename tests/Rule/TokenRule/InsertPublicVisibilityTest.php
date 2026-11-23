@@ -156,6 +156,42 @@ class InsertPublicVisibilityTest extends TestCase
 
                 EXPECT,
             ],
+            'function-after-class-with-switch' => [
+                <<<'CODE'
+                <?php
+                class Foo
+                {
+                    function bar()
+                    {
+                        switch ($a) {
+                            case 1:
+                                break;
+                        }
+                    }
+                }
+                function baz()
+                {
+                }
+                CODE,
+                <<<'EXPECT'
+                <?php
+                class Foo
+                {
+                    public function bar()
+                    {
+                        switch ($a) {
+                            case 1:
+                                break;
+                        }
+                    }
+                }
+
+                function baz()
+                {
+                }
+
+                EXPECT,
+            ],
         ];
     }
 
