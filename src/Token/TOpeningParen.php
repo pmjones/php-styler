@@ -26,7 +26,8 @@ class TOpeningParen extends AToken
             TForeach::class => TForeachOpeningParen::class,
             TWhile::class => TWhileOpeningParen::class,
 
-            TCatch::class,
+            TCatch::class => TCatchOpeningParen::class,
+
             TFn::class,
             TFunction::class,
             TMagicMethod::class,

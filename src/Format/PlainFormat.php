@@ -183,6 +183,10 @@ class PlainFormat extends AFormat
             'blankLineBefore' => false,
             'blankLineAfter' => true,
         ],
+        Token\TCatchClosingParen::class => [
+            'spaceBefore' => false,
+            'spaceAfter' => true,
+        ],
         Token\TCatchContinuationBrace::class => [
             'spaceBefore' => true,
             'spaceAfter' => true,

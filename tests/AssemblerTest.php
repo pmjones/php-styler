@@ -11,8 +11,10 @@ use PhpStyler\Token\TBreak;
 use PhpStyler\Token\TCase;
 use PhpStyler\Token\TCaseColon;
 use PhpStyler\Token\TCatch;
+use PhpStyler\Token\TCatchClosingParen;
 use PhpStyler\Token\TCatchContinuationBrace;
 use PhpStyler\Token\TCatchOpeningBrace;
+use PhpStyler\Token\TCatchOpeningParen;
 use PhpStyler\Token\TClass;
 use PhpStyler\Token\TClassClosingBrace;
 use PhpStyler\Token\TClassName;
@@ -1145,7 +1147,7 @@ class AssemblerTest extends \PHPUnit\Framework\TestCase
                     [
                         TTryContinuationBrace::class,
                         TCatch::class,
-                        TParamsOpeningParen::class,
+                        TCatchOpeningParen::class,
                     ],
                     [
                         TFullyQualifiedName::class,
@@ -1158,7 +1160,7 @@ class AssemblerTest extends \PHPUnit\Framework\TestCase
                         TCommentSlashedMidStatement::class,
                     ],
                     [
-                        TParamsClosingParen::class,
+                        TCatchClosingParen::class,
                         TCatchOpeningBrace::class,
                     ],
                     [

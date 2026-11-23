@@ -1199,6 +1199,24 @@ class SplitterTest extends TestCase
                 EXPECT,
             ],
 
+            'catch-types-split-without-trailing-comma' => [
+                <<<'CODE'
+                <?php
+                try { foo(); } catch (FirstVeryLongExceptionName | SecondVeryLongExceptionName | ThirdLongName $exception) { bar(); }
+                CODE,
+                <<<'EXPECT'
+                <?php
+                try {
+                    foo();
+                } catch (
+                    FirstVeryLongExceptionName|SecondVeryLongExceptionName|ThirdLongName $exception
+                ) {
+                    bar();
+                }
+
+                EXPECT,
+            ],
+
             // Constructor promotion with trailing comma and rejoinOrphanBefore
             'comma-promoted-trailing-comma' => [
                 <<<'CODE'
