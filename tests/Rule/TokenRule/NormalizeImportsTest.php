@@ -334,6 +334,21 @@ class NormalizeImportsTest extends TestCase
 
                 EXPECT,
             ],
+            'statement-with-several-imports-some-used' => [
+                <<<'CODE'
+                <?php
+                use Foo\Bar as Bar, Foo\Baz as Baz;
+
+                new Bar();
+                CODE,
+                <<<'EXPECT'
+                <?php
+                use Foo\Bar as Bar, Foo\Baz as Baz;
+
+                new Bar();
+
+                EXPECT,
+            ],
             'function-import-unqualified-used' => [
                 <<<'CODE'
                 <?php

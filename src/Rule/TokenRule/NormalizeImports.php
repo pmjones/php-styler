@@ -225,12 +225,13 @@ class NormalizeImports extends ATokenRule
         $statements = [];
 
         foreach ($block as $statementTokens) {
-            $effectiveName = $this->effectiveName($statementTokens);
+            $isUsed = false;
 
-            if (
-                $effectiveName === null
-                || ! isset($usedNames[strtolower($effectiveName)])
-            ) {
+            foreach ($this->effectiveNames($statementTokens) as $name) {
+                $isUsed = $isUsed || isset($usedNames[strtolower($name)]);
+            }
+
+            if (! $isUsed) {
                 continue;
             }
 
@@ -244,16 +245,25 @@ class NormalizeImports extends ATokenRule
     }
 
     /**
-     * Get the name that should be checked against usedNames for an import.
+     * Get the names that should be checked against usedNames for an import,
+     * one for each import in the statement.
      *
      * @param AToken[] $statementTokens
+     * @return string[]
      */
-    private function effectiveName(array $statementTokens) : ?string
+    private function effectiveNames(array $statementTokens) : array
     {
+        $names = [];
         $localName = null;
         $aliasName = null;
 
         foreach ($statementTokens as $token) {
+            if ($token instanceof TUseComma) {
+                $names[] = $aliasName ?? $localName;
+                $localName = null;
+                $aliasName = null;
+            }
+
             if ($token instanceof TUseAlias) {
                 $aliasName = $token->text;
             }
@@ -269,7 +279,9 @@ class NormalizeImports extends ATokenRule
             }
         }
 
-        return $aliasName ?? $localName;
+        $names[] = $aliasName ?? $localName;
+
+        return array_filter($names, fn (?string $name) : bool => $name !== null);
     }
 
     private function isUseKeyword(AToken $token) : bool
