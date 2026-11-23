@@ -7,6 +7,7 @@ use PhpStyler\Parser;
 use PhpToken;
 
 class TAnonymousClassClosingBrace extends AToken implements
+    AClassBodyClosing,
     AClosingStructure,
     AnExpressionClosingBrace
 {

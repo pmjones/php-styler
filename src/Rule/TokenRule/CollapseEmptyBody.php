@@ -3,11 +3,10 @@ declare(strict_types=1);
 
 namespace PhpStyler\Rule\TokenRule;
 
+use PhpStyler\Token\AClassBodyOpening;
 use PhpStyler\Token\AClosingStructure;
 use PhpStyler\Token\AToken;
-use PhpStyler\Token\TAnonymousClassOpeningBrace;
 use PhpStyler\Token\TAnonymousFunctionOpeningBrace;
-use PhpStyler\Token\TClasslikeOpeningBrace;
 use PhpStyler\Token\TFunctionOpeningBrace;
 use PhpStyler\Token\TLineBreak;
 use PhpStyler\Token\TSpace;
@@ -50,8 +49,7 @@ class CollapseEmptyBody extends ATokenRule
     private function isCollapsibleOpener(AToken $token) : bool
     {
         return $token instanceof TFunctionOpeningBrace
-            || $token instanceof TClasslikeOpeningBrace
-            || $token instanceof TAnonymousClassOpeningBrace
+            || $token instanceof AClassBodyOpening
             || $token instanceof TAnonymousFunctionOpeningBrace;
     }
 

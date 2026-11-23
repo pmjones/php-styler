@@ -26,12 +26,9 @@ class TSemicolon extends AToken
 
         // TConst conditional: class body vs namespace
         if ($parser->getNesting() === TConst::class) {
-            $parseClass = (
-                    $parser->atNesting(TConst::class, TClasslikeOpeningBrace::class)
-                    || $parser->atNesting(
-                        TConst::class,
-                        TAnonymousClassOpeningBrace::class,
-                    )
+            $parseClass = $parser->atNesting(
+                    TConst::class,
+                    AClassBodyOpening::class,
                 )
                 ? TConstEndSemicolon::class
                 : TNamespaceConstEndSemicolon::class;

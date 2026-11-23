@@ -899,8 +899,7 @@ class Parser
             // stop at class body boundaries or previous member endings
             if (
                 $token instanceof Token\AMemberClosing
-                || $token instanceof Token\TClasslikeOpeningBrace
-                || $token instanceof Token\TAnonymousClassOpeningBrace
+                || $token instanceof Token\AClassBodyOpening
                 || $token instanceof Token\TAnonymousFunctionOpeningBrace
             ) {
                 return false;

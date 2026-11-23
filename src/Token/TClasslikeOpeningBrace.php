@@ -3,6 +3,6 @@ declare(strict_types=1);
 
 namespace PhpStyler\Token;
 
-class TClasslikeOpeningBrace extends AnOpeningStructure
+class TClasslikeOpeningBrace extends AnOpeningStructure implements AClassBodyOpening
 {
 }
