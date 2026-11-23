@@ -295,10 +295,10 @@ class Parser
     /**
      * @return array{int, int}
      */
-    public function startFluentChain() : array
+    public function startFluentChain(int $position = 0) : array
     {
         $this->fluentChainIndex ++;
-        $this->fluentChainPosition = 0;
+        $this->fluentChainPosition = $position;
 
         return [$this->fluentChainIndex, $this->fluentChainPosition];
     }
@@ -776,13 +776,38 @@ class Parser
             || $prevPrev instanceof Token\TConst;
     }
 
-    public function isPrevStaticPropertyAccess() : bool
+    public function followsChainLink() : bool
     {
-        // skip the most recent parsed token (the just-emitted prev) and look one
-        // further back — the caller is splitBefore() on a member operator, asking
-        // "is the property name immediately preceded by ::?"
-        foreach ($this->prevContentTokens(count($this->parsed) - 2) as $token) {
-            return $token instanceof Token\TMemberDoubleColon;
+        $opener = null;
+
+        foreach ($this->prevContentTokens() as $i => $token) {
+            if ($opener !== null) {
+                if ($token === $opener) {
+                    $opener = null;
+                }
+
+                continue;
+            }
+
+            if ($token->openingToken !== null) {
+                $opener = $token->openingToken;
+                continue;
+            }
+
+            if ($token instanceof Token\TVariable) {
+                foreach ($this->prevContentTokens($i - 1) as $before) {
+                    return $before instanceof Token\AnObjectOperator
+                        || $before instanceof Token\TMemberDoubleColon;
+                }
+
+                return false;
+            }
+
+            return $token instanceof Token\TMethodCallName
+                || $token instanceof Token\TPropertyAccessName
+                || $token instanceof Token\TStaticMethodCallName
+                || $token instanceof Token\AnObjectOperator
+                || $token instanceof Token\TMemberDoubleColon;
         }
 
         return false;

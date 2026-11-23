@@ -11,6 +11,11 @@
   `TAnonymousFunctionClosingBrace`. Move any custom styles keyed on the old
   names to the new ones.
 
+### Removed (potentially breaking for library extenders)
+
+- `Parser::isPrevStaticPropertyAccess()` (public); `Parser::followsChainLink()`
+  replaces it and also covers the `::$prop` case
+
 ## 0.22.0
 
 - **Reached 100% line coverage.** Added several rounds of tests (resilience

@@ -560,6 +560,82 @@ class SplitterTest extends TestCase
                 EXPECT,
             ],
 
+            'fluent-call-head' => [
+                <<<'CODE'
+                <?php
+                $result = makeSomething()->veryLongMethodName($alpha, $bravo);
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                $result = makeSomething()
+                    ->veryLongMethodName($alpha, $bravo);
+
+                EXPECT,
+            ],
+
+            'fluent-element-head' => [
+                <<<'CODE'
+                <?php
+                $result = $items[0]->veryLongMethodName($alpha, $bravo);
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                $result = $items[0]
+                    ->veryLongMethodName($alpha, $bravo);
+
+                EXPECT,
+            ],
+
+            'fluent-new-head' => [
+                <<<'CODE'
+                <?php
+                $stub = (new Generator())->testDouble($alpha, $bravo);
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                $stub = (new Generator())
+                    ->testDouble($alpha, $bravo);
+
+                EXPECT,
+            ],
+
+            'fluent-variable-head-after-other-chain' => [
+                <<<'CODE'
+                <?php
+                $x = $y->z;
+                $result = $items->veryLongMethodName($alpha, $bravo, $charlie);
+                CODE,
+                <<<'EXPECT'
+                <?php
+                $x = $y->z;
+
+                $result = $items->veryLongMethodName(
+                    $alpha,
+                    $bravo,
+                    $charlie,
+                );
+
+                EXPECT,
+            ],
+
+            'fluent-dynamic-member-chain' => [
+                <<<'CODE'
+                <?php
+                $x = $object->{$name}->veryLongMethodAlpha()->veryLongMethodBravo();
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                $x = $object->{$name}
+                    ->veryLongMethodAlpha()
+                    ->veryLongMethodBravo();
+
+                EXPECT,
+            ],
+
             'operator-mixed-boolean' => [
                 <<<'CODE'
                 <?php

@@ -25,12 +25,11 @@ abstract class AnObjectOperator extends AToken implements ASplittableFluent
     {
         $split = new TSplitPropertyAccess(AToken::SYNTHETIC, '');
 
-        $newChain = $parser->getPrevParsed() instanceof TVariable
-            && ! $parser->isPrevStaticPropertyAccess();
+        $position = $parser->getPrevParsed() instanceof TVariable ? 0 : 1;
 
-        [$split->chainIndex, $split->chainPosition] = $newChain
-            ? $parser->startFluentChain()
-            : $parser->continueFluentChain();
+        [$split->chainIndex, $split->chainPosition] = $parser->followsChainLink()
+            ? $parser->continueFluentChain()
+            : $parser->startFluentChain($position);
 
         return $split;
     }
