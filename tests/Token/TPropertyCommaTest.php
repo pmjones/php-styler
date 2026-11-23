@@ -34,6 +34,29 @@ class TPropertyCommaTest extends TTestCase
                     TClassClosingBrace::class,
                 ],
             ],
+            'anonymous-class' => [
+                <<<'CODE'
+                <?php
+                $o = new class {
+                    public $a, $b;
+                };
+                CODE,
+                [
+                    TPhpOpeningTag::class,
+                    TVariable::class,
+                    TAssign::class,
+                    TNew::class,
+                    TAnonymousClass::class,
+                    TAnonymousClassOpeningBrace::class,
+                    TPublic::class,
+                    TVariable::class,
+                    TPropertyComma::class,
+                    TVariable::class,
+                    TPropertyEndSemicolon::class,
+                    TAnonymousClassClosingBrace::class,
+                    TSemicolon::class,
+                ],
+            ],
             'untyped' => [
                 <<<'CODE'
                 <?php

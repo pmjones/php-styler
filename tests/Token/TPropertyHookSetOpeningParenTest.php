@@ -52,6 +52,37 @@ class TPropertyHookSetOpeningParenTest extends TTestCase
                     TClassClosingBrace::class,
                 ],
             ],
+            'trailing-comma' => [
+                <<<'CODE'
+                <?php
+                class Foo {
+                    public int $bar {
+                        set(int $value,) {
+                        }
+                    }
+                }
+                CODE,
+                [
+                    TPhpOpeningTag::class,
+                    TClass::class,
+                    TClassName::class,
+                    TClassOpeningBrace::class,
+                    TPublic::class,
+                    TInt::class,
+                    TVariable::class,
+                    TPropertyHooksOpeningBrace::class,
+                    TPropertyHookSet::class,
+                    TPropertyHookSetOpeningParen::class,
+                    TInt::class,
+                    TVariable::class,
+                    TParamsComma::class,
+                    TPropertyHookSetClosingParen::class,
+                    TPropertyHookSetOpeningBrace::class,
+                    TPropertyHookSetClosingBrace::class,
+                    TPropertyHooksClosingBrace::class,
+                    TClassClosingBrace::class,
+                ],
+            ],
             'attributed-param-type' => [
                 <<<'CODE'
                 <?php

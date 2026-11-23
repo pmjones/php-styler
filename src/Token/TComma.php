@@ -14,7 +14,8 @@ class TComma extends AToken
         $parser->popTernaryNesting();
 
         $parseClass = match ($parser->getNesting()) {
-            TParamsOpeningParen::class => TParamsComma::class,
+            TParamsOpeningParen::class,
+            TPropertyHookSetOpeningParen::class => TParamsComma::class,
 
             TArgsOpeningParen::class,
             TAnonymousClassArgsOpeningParen::class => TArgsComma::class,
@@ -32,6 +33,7 @@ class TComma extends AToken
             TGlobal::class => TGlobalComma::class,
             TStaticVar::class => TStaticComma::class,
 
+            TAnonymousClassOpeningBrace::class,
             TClassOpeningBrace::class,
             TEnumOpeningBrace::class,
             TInterfaceOpeningBrace::class,
