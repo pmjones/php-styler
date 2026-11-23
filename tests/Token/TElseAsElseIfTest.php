@@ -80,6 +80,25 @@ class TElseAsElseIfTest extends TestCase
 
                 EXPECT,
             ],
+            'comment-before-if' => [
+                <<<'CODE'
+                <?php
+                if ($a) {
+                } else
+                // note
+                if ($b) {
+                }
+                CODE,
+                <<<'EXPECT'
+                <?php
+                if ($a) {
+                } else
+                // note
+                if ($b) {
+                }
+
+                EXPECT,
+            ],
         ];
     }
 
