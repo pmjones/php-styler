@@ -24,5 +24,6 @@ class TConst extends AToken
         }
 
         $parser->addNesting($source, self::class);
+        $parser->source->reclassifyNextConstName();
     }
 }

@@ -87,6 +87,30 @@ class TDefaultTest extends TTestCase
                     TSemicolon::class,
                 ],
             ],
+            'trait-alias' => [
+                <<<'CODE'
+                <?php
+                class Foo
+                {
+                    use Bar { baz as default; }
+                }
+                CODE,
+                [
+                    TPhpOpeningTag::class,
+                    TClass::class,
+                    TClassName::class,
+                    TClassOpeningBrace::class,
+                    TUseTrait::class,
+                    TUnqualifiedName::class,
+                    TUseTraitOpeningBrace::class,
+                    TUnknownString::class,
+                    TUseTraitAs::class,
+                    TDefault::class,
+                    TSemicolon::class,
+                    TUseTraitClosingBrace::class,
+                    TClassClosingBrace::class,
+                ],
+            ],
         ];
     }
 }

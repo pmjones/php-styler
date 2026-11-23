@@ -2472,6 +2472,24 @@ class StylerTest extends TestCase
                 EXPECT,
             ],
 
+            'typed-const-keyword-name' => [
+                <<<'CODE'
+                <?php
+                class Foo
+                {
+                    public const int FUNCTION = 1;
+                }
+                CODE,
+                <<<'EXPECT'
+                <?php
+                class Foo
+                {
+                    public const int FUNCTION = 1;
+                }
+
+                EXPECT,
+            ],
+
             // Enum with interface
             'enum-implements' => [
                 <<<'CODE'

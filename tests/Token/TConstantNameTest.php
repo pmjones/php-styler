@@ -46,6 +46,31 @@ class TConstantNameTest extends TTestCase
                     TClassClosingBrace::class,
                 ],
             ],
+            'keyword-names' => [
+                <<<'CODE'
+                <?php
+                class Foo
+                {
+                    const LIST = 1, ARRAY = 2;
+                }
+                CODE,
+                [
+                    TPhpOpeningTag::class,
+                    TClass::class,
+                    TClassName::class,
+                    TClassOpeningBrace::class,
+                    TConst::class,
+                    TConstantName::class,
+                    TAssignConst::class,
+                    TIntegerLiteral::class,
+                    TConstComma::class,
+                    TConstantName::class,
+                    TAssignConst::class,
+                    TIntegerLiteral::class,
+                    TConstEndSemicolon::class,
+                    TClassClosingBrace::class,
+                ],
+            ],
         ];
     }
 }

@@ -184,7 +184,16 @@ class Source
 
         // @codeCoverageIgnoreEnd
 
-        $keyword = $this->tokens[$keywordOffset];
+        if ($extraCheck !== null && ! $extraCheck($keywordOffset)) {
+            return;
+        }
+
+        $this->reclassifyAsName($keywordOffset);
+    }
+
+    private function reclassifyAsName(int $offset) : void
+    {
+        $keyword = $this->tokens[$offset];
 
         // only reclassify keyword tokens that look like identifiers,
         // not variables ($foo), braces ({), or other symbols
@@ -195,11 +204,7 @@ class Source
             return;
         }
 
-        if ($extraCheck !== null && ! $extraCheck($keywordOffset)) {
-            return;
-        }
-
-        $this->tokens[$keywordOffset] = new PhpToken(
+        $this->tokens[$offset] = new PhpToken(
             T_STRING,
             $keyword->text,
             $keyword->line,
@@ -221,6 +226,26 @@ class Source
                 return $next !== null && $this->tokens[$next]->text === ':';
             },
         );
+    }
+
+    public function reclassifyNextConstName() : void
+    {
+        $nameOffset = null;
+        $count = count($this->tokens);
+
+        for ($i = $this->offset + 1; $i < $count; $i ++) {
+            if ($this->tokens[$i]->text === '=') {
+                break;
+            }
+
+            if (! $this->tokens[$i]->isIgnorable()) {
+                $nameOffset = $i;
+            }
+        }
+
+        if ($nameOffset !== null) {
+            $this->reclassifyAsName($nameOffset);
+        }
     }
 
     public function findUpcomingInlineComment() : ?int

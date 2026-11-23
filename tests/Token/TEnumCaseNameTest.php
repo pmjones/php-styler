@@ -56,6 +56,29 @@ class TEnumCaseNameTest extends TTestCase
                     TEnumClosingBrace::class,
                 ],
             ],
+            'keyword-names' => [
+                <<<'CODE'
+                <?php
+                enum Foo
+                {
+                    case Function;
+                    case Array;
+                }
+                CODE,
+                [
+                    TPhpOpeningTag::class,
+                    TEnum::class,
+                    TEnumName::class,
+                    TEnumOpeningBrace::class,
+                    TEnumCase::class,
+                    TEnumCaseName::class,
+                    TEnumCaseEndSemicolon::class,
+                    TEnumCase::class,
+                    TEnumCaseName::class,
+                    TEnumCaseEndSemicolon::class,
+                    TEnumClosingBrace::class,
+                ],
+            ],
         ];
     }
 }

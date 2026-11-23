@@ -13,5 +13,6 @@ class TEnumCase extends AToken
     public static function parse(Parser $parser, PhpToken $source) : void
     {
         $parser->addNesting($source, self::class);
+        $parser->source->reclassifyNextAsName();
     }
 }

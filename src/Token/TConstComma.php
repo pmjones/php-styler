@@ -11,5 +11,6 @@ class TConstComma extends AToken
     public static function parse(Parser $parser, PhpToken $source) : void
     {
         $parser->add($source, self::class);
+        $parser->source->reclassifyNextConstName();
     }
 }
