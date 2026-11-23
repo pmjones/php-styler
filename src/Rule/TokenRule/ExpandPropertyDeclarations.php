@@ -4,7 +4,6 @@ declare(strict_types=1);
 namespace PhpStyler\Rule\TokenRule;
 
 use PhpStyler\Token\AToken;
-use PhpStyler\Token\TLineBreak;
 use PhpStyler\Token\TPropertyComma;
 use PhpStyler\Token\TPropertyEndSemicolon;
 use PhpStyler\Token\TVariable;
@@ -31,18 +30,8 @@ class ExpandPropertyDeclarations extends ADeclarationExpander
         return $name;
     }
 
-    /**
-     * @param AToken[] $result
-     * @param AToken[] $tokens
-     */
-    protected function emitSplit(
-        array &$result,
-        array $tokens,
-        int $i,
-        int $count,
-    ) : void
+    protected function isEnd(AToken $token) : bool
     {
-        $result[] = new TPropertyEndSemicolon(AToken::SYNTHETIC, ';');
-        $result[] = new TLineBreak(AToken::SYNTHETIC, '');
+        return $token instanceof TPropertyEndSemicolon;
     }
 }

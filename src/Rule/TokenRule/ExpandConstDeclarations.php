@@ -7,7 +7,6 @@ use PhpStyler\Token\AToken;
 use PhpStyler\Token\TAssignConst;
 use PhpStyler\Token\TConstComma;
 use PhpStyler\Token\TConstEndSemicolon;
-use PhpStyler\Token\TLineBreak;
 use PhpStyler\Token\TNamespaceConstEndSemicolon;
 
 class ExpandConstDeclarations extends ADeclarationExpander
@@ -37,32 +36,9 @@ class ExpandConstDeclarations extends ADeclarationExpander
         return $name;
     }
 
-    /**
-     * @param AToken[] $result
-     * @param AToken[] $tokens
-     */
-    protected function emitSplit(
-        array &$result,
-        array $tokens,
-        int $i,
-        int $count,
-    ) : void
+    protected function isEnd(AToken $token) : bool
     {
-        // determine semicolon class by scanning forward
-        $semicolonClass = TConstEndSemicolon::class;
-
-        for ($j = $i + 1; $j < $count; $j ++) {
-            if ($tokens[$j] instanceof TConstEndSemicolon) {
-                break;
-            }
-
-            if ($tokens[$j] instanceof TNamespaceConstEndSemicolon) {
-                $semicolonClass = TNamespaceConstEndSemicolon::class;
-                break;
-            }
-        }
-
-        $result[] = new $semicolonClass(AToken::SYNTHETIC, ';');
-        $result[] = new TLineBreak(AToken::SYNTHETIC, '');
+        return $token instanceof TConstEndSemicolon
+            || $token instanceof TNamespaceConstEndSemicolon;
     }
 }

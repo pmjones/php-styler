@@ -28,6 +28,7 @@ class ExpandConstDeclarationsTest extends TestCase
                 class Foo
                 {
                     public const A = 1;
+
                     public const B = 2;
                 }
 
@@ -79,8 +80,10 @@ class ExpandConstDeclarationsTest extends TestCase
                     /** doc */
                     #[Bar(1)]
                     final public const ?int A = 1;
+
                     #[Bar(1)]
                     final public const ?int B = 2;
+
                     #[Bar(1)]
                     final public const ?int C = 3;
                 }

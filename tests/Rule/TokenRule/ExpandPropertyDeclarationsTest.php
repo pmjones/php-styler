@@ -28,6 +28,7 @@ class ExpandPropertyDeclarationsTest extends TestCase
                 class Foo
                 {
                     public int $a;
+
                     public int $b;
                 }
 
@@ -51,6 +52,7 @@ class ExpandPropertyDeclarationsTest extends TestCase
                 {
                     #[Attr] // c
                     public $c;
+
                     #[Attr]
                     public $d;
 
@@ -58,6 +60,7 @@ class ExpandPropertyDeclarationsTest extends TestCase
 
                     /** doc */
                     public $e;
+
                     #[Attr]
                     public $f;
                 }
@@ -77,6 +80,7 @@ class ExpandPropertyDeclarationsTest extends TestCase
                 class Foo
                 {
                     public $a;
+
                     public $b;
                 }
 
@@ -95,6 +99,7 @@ class ExpandPropertyDeclarationsTest extends TestCase
                 class Foo
                 {
                     public int $a = 1;
+
                     public int $b = 2;
                 }
 
@@ -113,6 +118,7 @@ class ExpandPropertyDeclarationsTest extends TestCase
                 class Foo
                 {
                     public int|string $a;
+
                     public int|string $b;
                 }
 
@@ -131,6 +137,7 @@ class ExpandPropertyDeclarationsTest extends TestCase
                 class Foo
                 {
                     public ?int $a;
+
                     public ?int $b;
                 }
 
@@ -170,6 +177,7 @@ class ExpandPropertyDeclarationsTest extends TestCase
                     /** doc */
                     #[Bar(1)]
                     public (A&B)|null $a;
+
                     #[Bar(1)]
                     public (A&B)|null $b = null;
                 }

@@ -7,6 +7,8 @@ use PhpStyler\Token\AComment;
 use PhpStyler\Token\ADocblock;
 use PhpStyler\Token\ALineBreaking;
 use PhpStyler\Token\AToken;
+use PhpStyler\Token\TBlankLine;
+use PhpStyler\Token\TLineBreak;
 use PhpStyler\Token\TSpace;
 use PhpStyler\Token\TSplit;
 
@@ -29,8 +31,19 @@ abstract class ADeclarationExpander extends ATokenRule
                 continue;
             }
 
+            $end = $this->findEnd($tokens, $i, $count);
+
+            // @codeCoverageIgnoreStart
+            // defensive: the parser ends every declaration with its semicolon
+            if ($end === null) {
+                $result[] = $token;
+                continue;
+            }
+
+            // @codeCoverageIgnoreEnd
+
             $head = $this->collectHead($result);
-            $this->emitSplit($result, $tokens, $i, $count);
+            $this->emitEnd($result, $end);
 
             foreach ($this->cloneTokens($head) as $clone) {
                 $result[] = $clone;
@@ -60,18 +73,40 @@ abstract class ADeclarationExpander extends ATokenRule
      */
     abstract protected function findName(array $statement) : int;
 
+    abstract protected function isEnd(AToken $token) : bool;
+
     /**
-     * Emit the semicolon and line break that end the split declaration.
-     *
-     * @param AToken[] $result
      * @param AToken[] $tokens
      */
-    abstract protected function emitSplit(
-        array &$result,
-        array $tokens,
-        int $i,
-        int $count,
-    ) : void;
+    private function findEnd(array $tokens, int $i, int $count) : ?AToken
+    {
+        for ($j = $i + 1; $j < $count; $j ++) {
+            if ($this->isEnd($tokens[$j])) {
+                return $tokens[$j];
+            }
+        }
+
+        // @codeCoverageIgnoreStart
+        return null;
+        // @codeCoverageIgnoreEnd
+    }
+
+    /**
+     * Emit a copy of the declaration's end semicolon to end the split
+     * declaration, with the line breaks its style puts after it.
+     *
+     * @param AToken[] $result
+     */
+    private function emitEnd(array &$result, AToken $end) : void
+    {
+        $result[] = clone $end;
+        $result[] = new TLineBreak(AToken::SYNTHETIC, '');
+
+        if ($end->style?->blankLineAfter === true) {
+            $result[] = new TBlankLine(AToken::SYNTHETIC, '');
+            $result[] = new TLineBreak(AToken::SYNTHETIC, '');
+        }
+    }
 
     /**
      * The tokens that open the declaration the comma is in, up to its
