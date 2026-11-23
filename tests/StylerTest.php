@@ -2052,6 +2052,36 @@ class StylerTest extends TestCase
                 "<?php echo \$foo; ?>\n<p>bar</p>\n",
             ],
             'html-only' => ['&nbsp;', '&nbsp;'],
+            'braced-loop-in-braceless-if-before-else' => [
+                <<<'CODE'
+                <?php
+                if ($a)
+                    foreach ($b as $c) {
+                        foo();
+                    }
+                elseif ($d)
+                    while ($e) {
+                        bar();
+                    }
+                else
+                    baz();
+                CODE,
+                <<<'EXPECT'
+                <?php
+                if ($a) {
+                    foreach ($b as $c) {
+                        foo();
+                    }
+                } elseif ($d) {
+                    while ($e) {
+                        bar();
+                    }
+                } else {
+                    baz();
+                }
+
+                EXPECT,
+            ],
             'braceless-loop-in-braceless-if-before-else' => [
                 <<<'CODE'
                 <?php
