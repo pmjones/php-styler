@@ -8,6 +8,8 @@ use PhpStyler\Format\PlainFormat;
 use PhpStyler\Rule\LineRule\ALineRule;
 use PhpStyler\Rule\TokenRule\ATokenRule;
 use PhpStyler\Token\AToken;
+use PhpStyler\Token\TInlineHtml;
+use PhpStyler\Token\TPhpClosingTag;
 
 class Styler
 {
@@ -73,7 +75,21 @@ class Styler
             $rendered[] = $line->render();
         }
 
-        return implode($this->format->eol, $rendered) . $this->format->eol;
+        $output = implode($this->format->eol, $rendered);
+        $last = end($lines) ?: null;
+        $token = $last?->lastContentToken();
+
+        if (
+            $token instanceof TInlineHtml
+            || (
+                $token instanceof TPhpClosingTag
+                && str_ends_with($token->text, "\n")
+            )
+        ) {
+            return $output;
+        }
+
+        return $output . $this->format->eol;
     }
 
     /**

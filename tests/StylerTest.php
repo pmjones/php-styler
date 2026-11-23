@@ -2043,6 +2043,19 @@ class StylerTest extends TestCase
                 EXPECT,
             ],
 
+            'trailing-html-kept-as-written' => [
+                "<?php echo \$foo; ?>\n<p>bar</p>",
+                "<?php echo \$foo; ?>\n<p>bar</p>",
+            ],
+            'trailing-html-newline-kept-as-written' => [
+                "<?php echo \$foo; ?>\n<p>bar</p>\n",
+                "<?php echo \$foo; ?>\n<p>bar</p>\n",
+            ],
+            'html-only' => ['&nbsp;', '&nbsp;'],
+            'close-tag-newline-kept-as-written' => [
+                "<?php echo \"test\"; ?>\n",
+                "<?php echo \"test\";\n?>\n",
+            ],
             'close-tag-ends-echo' => [
                 <<<'CODE'
                 <li><?php echo $foo ?></li>

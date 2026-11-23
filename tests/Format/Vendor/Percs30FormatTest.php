@@ -223,7 +223,6 @@ class Percs30FormatTest extends TestCase
                 $x = 1;
                 ?>
                 trailing html
-
                 EXPECT,
             ],
             'php-opening-tag-newline' => [
