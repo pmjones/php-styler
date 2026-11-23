@@ -637,14 +637,57 @@ class Splitter
             }
 
             $lines[$closerLineIndex] = $afterLine;
+            $afterIndex = $closerLineIndex;
         } else {
             // @codeCoverageIgnoreEnd
             $lines[$closerLineIndex] = $beforeLine;
 
             array_splice($lines, $closerLineIndex + 1, 0, [$afterLine]);
+            $afterIndex = $closerLineIndex + 1;
         }
 
-        return array_values($lines);
+        return $this->outdentOpenLines(array_values($lines), $afterIndex);
+    }
+
+    /**
+     * Bring the lines inside the brackets that the line at $index leaves
+     * open back to one level below it, when they are deeper; their indents
+     * were set before that line moved up to its opener's indent. A line
+     * that starts with one of those closers stays where it is.
+     *
+     * @param Line[] $lines
+     * @return Line[]
+     */
+    private function outdentOpenLines(array $lines, int $index) : array
+    {
+        $line = $lines[$index];
+        $delta = $line->indent + 1 - ($lines[$index + 1] ?? $line)->indent;
+        $closers = [];
+
+        foreach ($line->getTokens() as $token) {
+            if (
+                $token->isOpener()
+                && $line->findTokenIndex($token->closingToken) === null
+            ) {
+                $closers[$token->closingToken->splObjectId()] = true;
+            }
+        }
+
+        $count = count($lines);
+
+        for ($i = $index + 1; $delta < 0 && $closers !== [] && $i < $count; $i ++) {
+            $first = $lines[$i]->firstContentToken()?->splObjectId();
+
+            if (! isset($closers[$first])) {
+                $lines[$i]->indent += $delta;
+            }
+
+            foreach ($lines[$i]->getTokens() as $token) {
+                unset($closers[$token->splObjectId()]);
+            }
+        }
+
+        return $lines;
     }
 
     /**

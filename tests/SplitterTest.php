@@ -897,6 +897,36 @@ class SplitterTest extends TestCase
                 EXPECT,
             ],
 
+            'lines-inside-bracket-follow-closer-split' => [
+                <<<'CODE'
+                <?php
+                $codes = [
+                    'A' => [
+                        // c1
+                        '0' => '1',
+                    ],
+                    'B' => [
+                        // c2
+                        '0' => '2',
+                    ],
+                ];
+                CODE,
+                <<<'EXPECT'
+                <?php
+                $codes = [
+                    'A' => [
+                        // c1
+                        '0' => '1',
+                    ],
+                    'B' => [
+                        // c2
+                        '0' => '2',
+                    ],
+                ];
+
+                EXPECT,
+            ],
+
             'reentrant-split' => [
                 <<<'CODE'
                 <?php
