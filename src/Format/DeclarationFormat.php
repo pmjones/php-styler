@@ -40,8 +40,8 @@ class DeclarationFormat extends PlainFormat
         TokenRule\NormalizeImports::class => [],
         TokenRule\NormalizeTypeOrder::class => [],
         TokenRule\MergeParenBracket::class => [],
+        TokenRule\NormalizeTrailingCommas::class => [],
         LineRule\MergeParenBrace::class => [],
-        LineRule\NormalizeTrailingCommas::class => [],
         LineRule\NormalizeMemberOrder::class => [],
         LineRule\RemoveTrailingBlankLines::class => [],
     ];

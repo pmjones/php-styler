@@ -4,6 +4,14 @@
 
 ### Renamed (potentially breaking for custom styles and library extenders)
 
+- `NormalizeTrailingCommas` is now a token rule:
+  `PhpStyler\Rule\TokenRule\NormalizeTrailingCommas` replaces
+  `PhpStyler\Rule\LineRule\NormalizeTrailingCommas`. It marks each comma
+  list's trailing comma, adding one where the list has none, and the comma
+  renders only when the list's closer is on a later line, so the Splitter
+  measures lines as they will be written. Rename it in any custom format's
+  `rules`.
+
 - Closures and anonymous classes no longer share brace tokens.
   `TAnonymousOpeningBrace` and `TAnonymousClosingBrace` are now
   `TAnonymousClassOpeningBrace` and `TAnonymousClassClosingBrace`, and closure

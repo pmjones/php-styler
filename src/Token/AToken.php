@@ -164,4 +164,9 @@ abstract class AToken extends PhpToken
     {
         return $this->text;
     }
+
+    public function width(Line $line) : int
+    {
+        return strlen($this->text);
+    }
 }

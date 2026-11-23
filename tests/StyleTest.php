@@ -5,8 +5,8 @@ namespace PhpStyler;
 
 use PhpStyler\Format\AFormat;
 use PhpStyler\Format\DeclarationFormat;
-use PhpStyler\Rule\LineRule\NormalizeTrailingCommas;
 use PhpStyler\Rule\LineRule\RemoveTrailingBlankLines;
+use PhpStyler\Rule\TokenRule\NormalizeTrailingCommas;
 use PhpStyler\Styler;
 use PhpStyler\Token\TAssign;
 use PhpStyler\Token\TBinaryPlus;

@@ -308,7 +308,7 @@ Constructor parameters expose common adjustments: `classBracePosition`,
   ConvertVarToPublic, InsertPublicVisibility, NormalizeModifierOrder,
   ConvertToShortArraySyntax, ConvertToShortListSyntax, RemovePhpClosingTag,
   RemoveRepeatedSemicolons, NormalizeImports, NormalizeTypeOrder, MergeParenBracket,
-  MergeParenBrace, NormalizeTrailingCommas, RemoveTrailingBlankLines
+  NormalizeTrailingCommas, MergeParenBrace, RemoveTrailingBlankLines
 - Defaults: next-line class/function braces, same-line control braces,
   blank-line-after-block
 
@@ -345,9 +345,12 @@ applies them in declared order.
 - *Existing:* NormalizeImports, NormalizeTypeOrder, MergeParenBracket,
   CollapseEmptyBody, ConvertToYodaConditions, ConvertFromYodaConditions,
   NormalizeMemberSpacing
+- *Trailing commas:* NormalizeTrailingCommas ends each comma list with a
+  trailing comma that renders only when the list's closer lands on a later
+  line, so line lengths are measured with the commas the output will have
 
 **Line rules** (`PhpStyler\Rule\LineRule\*`): MergeParenBrace,
-NormalizeTrailingCommas, RemoveTrailingBlankLines.
+RemoveTrailingBlankLines.
 
 ### Assembler
 

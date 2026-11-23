@@ -1,10 +1,11 @@
 <?php
 declare(strict_types=1);
 
-namespace PhpStyler\Rule\LineRule;
+namespace PhpStyler\Rule\TokenRule;
 
 use PhpStyler\Format\DeclarationFormat;
 use PhpStyler\Format\PlainFormat;
+use PhpStyler\Rule\LineRule\RemoveTrailingBlankLines;
 use PhpStyler\Styler;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;

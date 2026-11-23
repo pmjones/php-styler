@@ -4,9 +4,9 @@ declare(strict_types=1);
 namespace PhpStyler;
 
 use PhpStyler\Rule\LineRule\MergeParenBrace;
-use PhpStyler\Rule\LineRule\NormalizeTrailingCommas;
 use PhpStyler\Rule\LineRule\RemoveTrailingBlankLines;
 use PhpStyler\Rule\TokenRule\MergeParenBracket;
+use PhpStyler\Rule\TokenRule\NormalizeTrailingCommas;
 use PhpStyler\TestFormat;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;

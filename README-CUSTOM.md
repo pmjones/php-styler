@@ -263,9 +263,9 @@ class MyFormat extends DeclarationFormat
         TokenRule\NormalizeImports::class => [],
         TokenRule\NormalizeTypeOrder::class => [],
         TokenRule\MergeParenBracket::class => [],
+        TokenRule\NormalizeTrailingCommas::class => [],
         LineRule\MergeParenBrace::class => [],
         LineRule\NormalizeMemberSpacing::class => [],
-        LineRule\NormalizeTrailingCommas::class => [],
         LineRule\RemoveTrailingBlankLines::class => [],
     ];
 

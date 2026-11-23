@@ -407,7 +407,6 @@ class Splitter
         );
 
         $contentLine->isExpanded = ! $commaList;
-        $contentLine->closesList = $commaList;
 
         return [$beforeLine, $contentLine, $afterLine];
     }

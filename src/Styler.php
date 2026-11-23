@@ -6,7 +6,6 @@ namespace PhpStyler;
 use PhpStyler\Format\AFormat;
 use PhpStyler\Format\PlainFormat;
 use PhpStyler\Rule\LineRule\ALineRule;
-use PhpStyler\Rule\LineRule\NormalizeTrailingCommas;
 use PhpStyler\Rule\TokenRule\ATokenRule;
 use PhpStyler\Token\AToken;
 use PhpStyler\Token\TInlineHtml;
@@ -36,7 +35,6 @@ class Styler
             $format->lineLen,
             $format->indentLen,
             $format->indentTab,
-            isset($format->rules[NormalizeTrailingCommas::class]),
         );
 
         $this->parser = new Parser($format);
