@@ -23,6 +23,11 @@ class TVariableWithExplicitInterpolation extends AToken
             return;
         }
 
+        if ($prev !== null && str_ends_with($prev->text, '$')) {
+            TVariable::parse($parser, $source);
+            return;
+        }
+
         // Determine the end of the access chain in source tokens
         $i = $parser->source->offset();
         $count = $parser->source->count();

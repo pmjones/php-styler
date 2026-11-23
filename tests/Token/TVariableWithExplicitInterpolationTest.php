@@ -103,6 +103,17 @@ class TVariableWithExplicitInterpolationTest extends TestCase
 
                 EXPECT,
             ],
+            'after-literal-dollar' => [
+                <<<'CODE'
+                <?php
+                $x = "cost: $$amount";
+                CODE,
+                <<<'EXPECT'
+                <?php
+                $x = "cost: $$amount";
+
+                EXPECT,
+            ],
             'property-access' => [
                 <<<'CODE'
                 <?php
