@@ -233,11 +233,7 @@ class Line
         for ($i = count($this->tokens) - 1; $i >= 0; $i --) {
             $token = $this->tokens[$i];
 
-            if (
-                $token->isContent()
-                && ! $token instanceof AComment
-                && ! $token instanceof Token\ADocblock
-            ) {
+            if ($token->isContent() && ! $token->isComment()) {
                 return $token;
             }
         }

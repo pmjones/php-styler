@@ -4,8 +4,6 @@ declare(strict_types=1);
 namespace PhpStyler\Rule\TokenRule;
 
 use PhpStyler\Token\AClosingStructure;
-use PhpStyler\Token\AComment;
-use PhpStyler\Token\ADocblock;
 use PhpStyler\Token\AToken;
 use PhpStyler\Token\TAnonymousClassOpeningBrace;
 use PhpStyler\Token\TAnonymousFunctionOpeningBrace;
@@ -76,7 +74,7 @@ class CollapseEmptyBody extends ATokenRule
         }
 
         foreach (array_slice($tokens, $from, $idx - $from) as $token) {
-            if ($token instanceof AComment || $token instanceof ADocblock) {
+            if ($token->isComment()) {
                 return null;
             }
         }

@@ -4,8 +4,6 @@ declare(strict_types=1);
 namespace PhpStyler\Rule\TokenRule;
 
 use PhpStyler\Source;
-use PhpStyler\Token\AComment;
-use PhpStyler\Token\ADocblock;
 use PhpStyler\Token\AToken;
 use PhpStyler\Token\AUseGroupCloser;
 use PhpStyler\Token\AUseGroupOpener;
@@ -226,7 +224,7 @@ class ExpandGroupedImports extends ATokenRule
                 continue;
             }
 
-            if ($t instanceof AComment || $t instanceof ADocblock) {
+            if ($t->isComment()) {
                 if ($nameParts === [] && $t->line === $commaLine) {
                     $trailing[count($segments) - 1][] = $t;
                 } else {

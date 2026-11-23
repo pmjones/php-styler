@@ -120,6 +120,11 @@ abstract class AToken extends PhpToken
         return spl_object_id($this);
     }
 
+    public function isComment() : bool
+    {
+        return $this instanceof ADocblock;
+    }
+
     public function endsStatement() : bool
     {
         return $this->text === ';'

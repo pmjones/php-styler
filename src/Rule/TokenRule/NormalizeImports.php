@@ -4,7 +4,6 @@ declare(strict_types=1);
 namespace PhpStyler\Rule\TokenRule;
 
 use PhpStyler\Source;
-use PhpStyler\Token\AComment;
 use PhpStyler\Token\ADocblock;
 use PhpStyler\Token\ALineBreaking;
 use PhpStyler\Token\AToken;
@@ -100,13 +99,7 @@ class NormalizeImports extends ATokenRule
                     $j ++;
                 }
 
-                if (
-                    $j < $count
-                    && (
-                        $tokens[$j] instanceof AComment
-                        || $tokens[$j] instanceof ADocblock
-                    )
-                ) {
+                if ($j < $count && $tokens[$j]->isComment()) {
                     array_push(
                         $currentStatement,
                         ...array_slice($tokens, $i, $j - $i + 1),
@@ -275,7 +268,7 @@ class NormalizeImports extends ATokenRule
 
             if (! $isUsed) {
                 foreach ($statementTokens as $token) {
-                    if ($token instanceof AComment || $token instanceof ADocblock) {
+                    if ($token->isComment()) {
                         $comments[] = $token;
                     }
                 }
@@ -368,8 +361,7 @@ class NormalizeImports extends ATokenRule
             || $token instanceof TFunctionName
             || $token instanceof TSpace
             || $token instanceof ALineBreaking
-            || $token instanceof AComment
-            || $token instanceof ADocblock;
+            || $token->isComment();
     }
 
     /**

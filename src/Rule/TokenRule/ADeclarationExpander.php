@@ -3,8 +3,6 @@ declare(strict_types=1);
 
 namespace PhpStyler\Rule\TokenRule;
 
-use PhpStyler\Token\AComment;
-use PhpStyler\Token\ADocblock;
 use PhpStyler\Token\ALineBreaking;
 use PhpStyler\Token\AToken;
 use PhpStyler\Token\TBlankLine;
@@ -135,7 +133,7 @@ abstract class ADeclarationExpander extends ATokenRule
         $length = $this->findName($statement);
 
         foreach (array_slice($statement, 0, $length) as $token) {
-            if ($token instanceof AComment || $token instanceof ADocblock) {
+            if ($token->isComment()) {
                 while (
                     end($head) instanceof TSpace
                     || end($head) instanceof ALineBreaking
