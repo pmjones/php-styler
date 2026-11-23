@@ -43,15 +43,7 @@ class NormalizeTrailingCommas extends ATokenRule
         AToken $closer,
     ) : void
     {
-        $last = count($result) - 1;
-
-        while (
-            $last >= 0
-            && ($result[$last]->isIgnorable() || $result[$last]->isComment())
-        ) {
-            $last --;
-        }
-
+        $last = $this->findPrevItem($result, count($result) - 1);
         $token = $result[$last] ?? $opener;
 
         if ($token === $opener) {
@@ -59,12 +51,32 @@ class NormalizeTrailingCommas extends ATokenRule
         }
 
         if ($token instanceof ASplittableComma) {
-            $token->listCloser = $closer;
+            $prev = $result[$this->findPrevItem($result, $last - 1)] ?? $opener;
+
+            if ($prev !== $opener && ! $prev instanceof ASplittableComma) {
+                $token->listCloser = $closer;
+            }
+
             return;
         }
 
         $comma = new ($opener->commaClass())(ord(','), ',');
         $comma->listCloser = $closer;
         array_splice($result, $last + 1, 0, [$comma]);
+    }
+
+    /**
+     * @param AToken[] $result
+     */
+    private function findPrevItem(array $result, int $last) : int
+    {
+        while (
+            $last >= 0
+            && ($result[$last]->isIgnorable() || $result[$last]->isComment())
+        ) {
+            $last --;
+        }
+
+        return $last;
     }
 }

@@ -29,6 +29,19 @@ class NormalizeTrailingCommasTest extends TestCase
                 EXPECT,
             ],
 
+            'comma-after-empty-element-kept' => [
+                <<<'CODE'
+                <?php
+                [$a, , ] = $x;
+                list($b, , ) = $y;
+                CODE,
+                <<<'EXPECT'
+                <?php
+                [$a,,] = $x;
+                [$b,,] = $y;
+
+                EXPECT,
+            ],
             'trailing-comma-added-multi-line' => [
                 <<<'CODE'
                 <?php
