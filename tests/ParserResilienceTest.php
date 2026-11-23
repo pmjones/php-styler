@@ -37,6 +37,16 @@ class ParserResilienceTest extends TestCase
         $styler("<?php\n\$y = match (\$x) 1;\n");
     }
 
+    public function testUnmatchedClosingBraceThrowsDiagnosably() : void
+    {
+        $styler = new Styler(new DeclarationFormat());
+
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessage('Unknown kind of closing brace');
+
+        $styler("<?php\nfoo();\n}\n");
+    }
+
     public function testCommaInUnknownNestingThrowsDiagnosably() : void
     {
         $styler = new Styler(new DeclarationFormat());

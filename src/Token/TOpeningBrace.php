@@ -58,6 +58,6 @@ class TOpeningBrace extends AnOpeningStructure
             return;
         }
 
-        $parser->addNesting($source, self::class);
+        $parser->parse($source, TBlockOpeningBrace::class);
     }
 }

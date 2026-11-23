@@ -157,6 +157,15 @@ class PlainFormat extends AFormat
         Token\TBitwiseOr::class => [
             'spaceAfter' => true,
         ],
+        Token\TBlockClosingBrace::class => [
+            'spaceBefore' => false,
+            'lineBreakAfter' => true,
+            'blankLineBefore' => false,
+        ],
+        Token\TBlockOpeningBrace::class => [
+            'lineBreakAfter' => true,
+            'blankLineAfter' => false,
+        ],
         Token\TCase::class => [
             'spaceAfter' => true,
         ],

@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace PhpStyler\Token;
 
+use PhpStyler\Exception;
 use PhpStyler\Parser;
 use PhpToken;
 
@@ -73,6 +74,11 @@ class TClosingBrace extends AToken
             return;
         }
 
+        if ($parser->atNesting(TBlockOpeningBrace::class)) {
+            $parser->parse($source, TBlockClosingBrace::class);
+            return;
+        }
+
         if ($parser->atNesting(AnOpeningStructure::class)) {
             $parser->popNesting($parser->getNesting());
         }
@@ -111,6 +117,10 @@ class TClosingBrace extends AToken
             return;
         }
 
-        $parser->add($source, self::class);
+        $message = "Unknown kind of closing brace"
+            . " on line {$source->line}"
+            . " at position {$source->pos}";
+
+        throw Exception::fromParser($message, $parser, $source);
     }
 }

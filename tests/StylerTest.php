@@ -2052,6 +2052,35 @@ class StylerTest extends TestCase
                 "<?php echo \$foo; ?>\n<p>bar</p>\n",
             ],
             'html-only' => ['&nbsp;', '&nbsp;'],
+            'bare-blocks' => [
+                <<<'CODE'
+                <?php
+                {
+                    foo();
+                }
+                if ($a) {
+                    {
+                    }
+                    {
+                        bar();
+                    }
+                }
+                CODE,
+                <<<'EXPECT'
+                <?php
+                {
+                    foo();
+                }
+                if ($a) {
+                    {
+                    }
+                    {
+                        bar();
+                    }
+                }
+
+                EXPECT,
+            ],
             'braced-loop-in-braceless-if-before-else' => [
                 <<<'CODE'
                 <?php
@@ -3190,8 +3219,10 @@ class StylerTest extends TestCase
                 <?php
                 if ($a) {
                     foreach ($items as $item) {
-                        { echo $item;
-                        }}
+                        {
+                            echo $item;
+                        }
+                    }
                 } else {
                     echo "none";
                 }
