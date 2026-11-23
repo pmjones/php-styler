@@ -25,9 +25,10 @@ class Splitter
         $lines = $this->detectExpansiveAnnotations($lines);
         $lines = $this->normalizeIndents($lines);
         $result = [];
+        $pendingClosers = [];
 
         foreach ($lines as $line) {
-            $splitLines = $this->splitLine($line);
+            $splitLines = $this->splitLine($line, count($pendingClosers));
             $isSplit = count($splitLines) > 1;
 
             if ($isSplit) {
@@ -50,6 +51,14 @@ class Splitter
 
             foreach ($splitLines as $splitLine) {
                 $result[] = $splitLine;
+
+                foreach ($splitLine->getTokens() as $token) {
+                    unset($pendingClosers[$token->splObjectId()]);
+                }
+
+                foreach ($splitLine->splitOpenerClosers() as $closer) {
+                    $pendingClosers[$closer->splObjectId()] = true;
+                }
             }
         }
 
@@ -77,7 +86,7 @@ class Splitter
     /**
      * @return Line[]
      */
-    private function splitLine(Line $line) : array
+    private function splitLine(Line $line, int $pendingIndent = 0) : array
     {
         $lines = [$line];
 
@@ -94,6 +103,7 @@ class Splitter
             && (
                 $this->lineFactory->lineLen === 0
                 || $line->length() <= $this->lineFactory->lineLen
+                || $this->fitsAfterOpenerSplit($line, $pendingIndent)
             )
         ) {
             return $lines;
@@ -116,10 +126,35 @@ class Splitter
                 $splitLine->forceExpand = true;
             }
 
-            $lines = array_merge($lines, $this->splitLine($splitLine));
+            $lines = array_merge(
+                $lines,
+                $this->splitLine($splitLine, $pendingIndent),
+            );
         }
 
         return $lines;
+    }
+
+    private function fitsAfterOpenerSplit(Line $line, int $pendingIndent) : bool
+    {
+        $tokens = $line->getTokens();
+        $indent = $line->indent + $pendingIndent;
+        $i = array_key_first($line->splitOpenerClosers());
+
+        if ($i === null) {
+            return $this->createLine($tokens, $indent)->length()
+                <= $this->lineFactory->lineLen;
+        }
+
+        $before = array_slice($tokens, 0, $i + 1);
+        $after = array_slice($tokens, $i + 1);
+
+        return $this->createLine($before, $indent)->length()
+            <= $this->lineFactory->lineLen
+            && $this->fitsAfterOpenerSplit(
+                $this->createLine($after, $indent + 1),
+                0,
+            );
     }
 
     /**

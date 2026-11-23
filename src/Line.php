@@ -197,6 +197,31 @@ class Line
         return $token !== null && $token->isContent() ? $token : null;
     }
 
+    /**
+     * Closers on later lines for openers before the last content token,
+     * keyed by opener index.
+     *
+     * @return array<int, AToken>
+     */
+    public function splitOpenerClosers() : array
+    {
+        $closers = [];
+        $last = $this->lastContentIndex();
+
+        for ($i = 0; $i < $last; $i ++) {
+            $token = $this->tokens[$i];
+
+            if (
+                $token->isOpener()
+                && $this->findTokenIndex($token->closingToken) === null
+            ) {
+                $closers[$i] = $token->closingToken;
+            }
+        }
+
+        return $closers;
+    }
+
     public function lastContentIndex() : int
     {
         for ($i = count($this->tokens) - 1; $i >= 0; $i --) {

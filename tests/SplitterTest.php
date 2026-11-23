@@ -1183,6 +1183,22 @@ class SplitterTest extends TestCase
                 EXPECT,
             ],
 
+            'closure-arg-params-fit-after-args-split' => [
+                <<<'CODE'
+                <?php
+                $this->reclassifyNextIdentifierBeforeTheGivenText(function (int $keywordOffset) use ($text) : bool { return true; });
+                CODE,
+                <<<'EXPECT'
+                <?php
+                $this->reclassifyNextIdentifierBeforeTheGivenText(
+                    function (int $keywordOffset) use ($text) : bool {
+                        return true;
+                    },
+                );
+
+                EXPECT,
+            ],
+
             // Constructor promotion with trailing comma and rejoinOrphanBefore
             'comma-promoted-trailing-comma' => [
                 <<<'CODE'
