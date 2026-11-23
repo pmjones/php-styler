@@ -73,6 +73,106 @@ class TStringTest extends TTestCase
                     TFunctionClosingBrace::class,
                 ],
             ],
+            'builtin-type-member-names' => [
+                <<<'CODE'
+                <?php
+                class Foo
+                {
+                    use Baz { Baz::Object insteadof Dib; }
+                    const BOOL = 1, Null = 2;
+                    public function Int() {}
+                    public function &Bool() {}
+                }
+                enum Bar
+                {
+                    case Float;
+                }
+                $foo->Mixed;
+                $foo?->Void();
+                Foo::BOOL;
+                Foo::Int();
+                foo(Bool: true, Never: false);
+                CODE,
+                [
+                    TPhpOpeningTag::class,
+                    TClass::class,
+                    TClassName::class,
+                    TClassOpeningBrace::class,
+                    TUseTrait::class,
+                    TUnqualifiedName::class,
+                    TUseTraitOpeningBrace::class,
+                    TUnqualifiedName::class,
+                    TUseTraitDoubleColon::class,
+                    TStaticMemberName::class,
+                    TInsteadof::class,
+                    TUnqualifiedName::class,
+                    TSemicolon::class,
+                    TUseTraitClosingBrace::class,
+                    TConst::class,
+                    TConstantName::class,
+                    TAssignConst::class,
+                    TIntegerLiteral::class,
+                    TConstComma::class,
+                    TConstantName::class,
+                    TAssignConst::class,
+                    TIntegerLiteral::class,
+                    TConstEndSemicolon::class,
+                    TPublic::class,
+                    TFunction::class,
+                    TFunctionName::class,
+                    TParamsOpeningParen::class,
+                    TParamsClosingParen::class,
+                    TFunctionOpeningBrace::class,
+                    TFunctionClosingBrace::class,
+                    TPublic::class,
+                    TFunction::class,
+                    TReference::class,
+                    TFunctionName::class,
+                    TParamsOpeningParen::class,
+                    TParamsClosingParen::class,
+                    TFunctionOpeningBrace::class,
+                    TFunctionClosingBrace::class,
+                    TClassClosingBrace::class,
+                    TEnum::class,
+                    TEnumName::class,
+                    TEnumOpeningBrace::class,
+                    TEnumCase::class,
+                    TEnumCaseName::class,
+                    TEnumCaseEndSemicolon::class,
+                    TEnumClosingBrace::class,
+                    TVariable::class,
+                    TObjectOperator::class,
+                    TPropertyAccessName::class,
+                    TSemicolon::class,
+                    TVariable::class,
+                    TNullsafeObjectOperator::class,
+                    TMethodCallName::class,
+                    TArgsOpeningParen::class,
+                    TArgsClosingParen::class,
+                    TSemicolon::class,
+                    TUnqualifiedName::class,
+                    TMemberDoubleColon::class,
+                    TStaticMemberName::class,
+                    TSemicolon::class,
+                    TUnqualifiedName::class,
+                    TMemberDoubleColon::class,
+                    TStaticMethodCallName::class,
+                    TArgsOpeningParen::class,
+                    TArgsClosingParen::class,
+                    TSemicolon::class,
+                    TFunctionCallName::class,
+                    TArgsOpeningParen::class,
+                    TNamedArgName::class,
+                    TNamedArgColon::class,
+                    TTrue::class,
+                    TArgsComma::class,
+                    TNamedArgName::class,
+                    TNamedArgColon::class,
+                    TFalse::class,
+                    TArgsClosingParen::class,
+                    TSemicolon::class,
+                ],
+            ],
         ];
     }
 }

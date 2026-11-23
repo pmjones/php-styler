@@ -25,7 +25,9 @@ class TString extends AToken implements AType
             return;
         }
 
-        $parseClass = match ($text) {
+        $prev = $parser->getPrevParsed();
+
+        $parseClass = self::isMemberName($parser, $prev) ? null : match ($text) {
             'true' => TTrue::class,
             'false' => TFalse::class,
             'null' => TNull::class,
@@ -41,8 +43,6 @@ class TString extends AToken implements AType
             'object' => TObject::class,
             default => null,
         };
-
-        $prev = $parser->getPrevParsed();
 
         if (
             $prev instanceof ATypeOpener
@@ -240,5 +240,24 @@ class TString extends AToken implements AType
         }
 
         $parser->add($source, TUnknownString::class);
+    }
+
+    private static function isMemberName(Parser $parser, ?AToken $prev) : bool
+    {
+        $next = $parser->source->peek();
+
+        return match (true) {
+            $prev instanceof AnObjectOperator => true,
+            $prev instanceof TMemberDoubleColon => true,
+            $prev instanceof TUseTraitDoubleColon => true,
+            $prev instanceof TFunction => true,
+            $prev instanceof TReference => true,
+            $prev instanceof TEnumCase => true,
+            $prev instanceof TConst => (bool) $next?->is('='),
+            $prev instanceof TConstComma => (bool) $next?->is('='),
+            $prev instanceof AnArgsOpener => (bool) $next?->is(':'),
+            $prev instanceof TArgsComma => (bool) $next?->is(':'),
+            default => false,
+        };
     }
 }
