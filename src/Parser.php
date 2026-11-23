@@ -887,6 +887,10 @@ class Parser
         for (; $i >= 0 && $i < $count; $i += $step) {
             $token = $this->source->getAt($i);
 
+            if ($token->is(T_ENCAPSED_AND_WHITESPACE)) {
+                continue;
+            }
+
             $depth += match ($token->text) {
                 '(', '[', '{', '${', '#[' => $step,
                 ')', ']', '}' => -$step,
@@ -898,6 +902,11 @@ class Parser
             }
 
             if ($depth > 0) {
+                continue;
+            }
+
+            if ($step < 0 && $token->is(T_DOUBLE_ARROW)) {
+                $rivals = [T_YIELD];
                 continue;
             }
 

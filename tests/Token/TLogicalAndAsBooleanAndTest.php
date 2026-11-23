@@ -50,6 +50,30 @@ class TLogicalAndAsBooleanAndTest extends TestCase
 
                 EXPECT,
             ],
+            'and-kept-after-yield-key-or-string-punctuation' => [
+                <<<'CODE'
+                <?php
+                function g()
+                {
+                    yield $k => $v and $x;
+                }
+                $x = "$a;" and $b;
+                $x = "$a)" and $b;
+                $x = "$a," and $b;
+                CODE,
+                <<<'EXPECT'
+                <?php
+                function g()
+                {
+                    yield $k => $v and $x;
+                }
+
+                $x = "{$a};" and $b;
+                $x = "{$a})" and $b;
+                $x = "{$a}," and $b;
+
+                EXPECT,
+            ],
             'already-boolean-and' => [
                 <<<'CODE'
                 <?php
