@@ -88,6 +88,25 @@ class TArrayAsShortTest extends TTestCase
                     TFunctionClosingBrace::class,
                 ],
             ],
+            'paren-in-string' => [
+                <<<'CODE'
+                <?php
+                $x = array(" ($a)");
+                CODE,
+                [
+                    TPhpOpeningTag::class,
+                    TVariable::class,
+                    TAssign::class,
+                    TArrayOpeningBracket::class,
+                    TDoubleQuoteOpening::class,
+                    TStringFragment::class,
+                    TEncapsedVariable::class,
+                    TStringFragment::class,
+                    TDoubleQuoteClosing::class,
+                    TArrayClosingBracket::class,
+                    TSemicolon::class,
+                ],
+            ],
         ];
     }
 

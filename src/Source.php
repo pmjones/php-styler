@@ -132,11 +132,11 @@ class Source
         $count = count($this->tokens);
 
         while ($i < $count && $depth > 0) {
-            $text = $this->tokens[$i]->text;
+            $id = $this->tokens[$i]->id;
 
-            if ($text === '(') {
+            if ($id === ord('(')) {
                 $depth ++;
-            } elseif ($text === ')') {
+            } elseif ($id === ord(')')) {
                 $depth --;
             }
 
