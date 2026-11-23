@@ -95,11 +95,11 @@ class TVariableWithExplicitInterpolationTest extends TestCase
             'array-access-unquoted-key' => [
                 <<<'CODE'
                 <?php
-                $x = "$foo[bar] $foo[0] $foo[-1] $foo[01] $foo[$baz]";
+                $x = "$foo[bar] $foo[0] $foo[-1] $foo[01] $foo[$baz] $foo[-0] $foo[-01]";
                 CODE,
                 <<<'EXPECT'
                 <?php
-                $x = "{$foo['bar']} {$foo[0]} {$foo[-1]} {$foo['01']} {$foo[$baz]}";
+                $x = "{$foo['bar']} {$foo[0]} {$foo[-1]} {$foo['01']} {$foo[$baz]} {$foo['-0']} {$foo['-01']}";
 
                 EXPECT,
             ],
