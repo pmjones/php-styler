@@ -2396,6 +2396,30 @@ class StylerTest extends TestCase
 
                 EXPECT,
             ],
+            'no-blank-line-inside-brackets-around-split-line' => [
+                <<<'CODE'
+                <?php
+                foo(
+                    $a, // deletions
+                    [
+                        // changes
+                        $b => 1,
+                    ],
+                );
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                foo(
+                    $a, // deletions
+                    [
+                        // changes
+                        $b => 1,
+                    ],
+                );
+
+                EXPECT,
+            ],
             'close-tag-ends-braceless-body' => [
                 "<ul><?php foreach (\$a as \$b) echo \$b ?></ul>",
                 "<ul><?php foreach (\$a as \$b) {\n    echo \$b;\n} ?></ul>",

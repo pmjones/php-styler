@@ -771,11 +771,16 @@ class Splitter
 
     private function shouldInsertBlankLine(Line $above, Line $below) : bool
     {
+        $last = $above->lastContentToken();
+        $first = $below->firstContentToken();
+
         return $above->wasSplit !== $below->wasSplit
             && ! $above->isBlank()
             && ! $below->isBlank()
-            && $above->lastContentToken()?->style?->blankLineAfter !== false
-            && $below->firstContentToken()?->style?->blankLineBefore !== false;
+            && $last?->isOpener() !== true
+            && $first?->openingToken === null
+            && $last?->style?->blankLineAfter !== false
+            && $first?->style?->blankLineBefore !== false;
     }
 
     /**
