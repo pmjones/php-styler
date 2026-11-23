@@ -88,7 +88,6 @@ class DoctrineFormat extends DeclarationFormat
                 'spaceBefore' => false,
                 'spaceAfter' => false,
             ],
-            Token\TFunctionCallName::class => ['case' => 'strtolower'],
             Token\TReturn::class => ['blankLineBefore' => true],
             Token\TThrow::class => ['blankLineBefore' => true],
             Token\TYield::class => ['blankLineBefore' => true],

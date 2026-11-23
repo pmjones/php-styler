@@ -152,6 +152,17 @@ class DoctrineFormatTest extends TestCase
 
                 EXPECT,
             ],
+            'keep-user-function-call-case' => [
+                <<<'CODE'
+                <?php
+                $x = assertSame(Array_Map('strtolower', $a));
+                CODE,
+                <<<'EXPECT'
+                <?php
+                $x = assertSame(array_map('strtolower', $a));
+
+                EXPECT,
+            ],
             'blank-line-before-return' => [
                 <<<'CODE'
                 <?php
