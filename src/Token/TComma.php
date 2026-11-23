@@ -37,7 +37,10 @@ class TComma extends AToken
             TInterfaceOpeningBrace::class,
             TTraitOpeningBrace::class => TPropertyComma::class,
 
-            TClass::class, TEnum::class => TImplementsComma::class,
+            TClass::class,
+            TEnum::class,
+            TAnonymousClass::class => TImplementsComma::class,
+
             TInterface::class => TExtendsComma::class,
             TAttribute::class, TInlineAttribute::class => TAttributeComma::class,
             TMatchDoubleArrow::class => TMatchReturnComma::class,
