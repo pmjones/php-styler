@@ -228,7 +228,10 @@ class Parser
             $this->addSplit($splitAfter);
         }
 
-        $this->applyStyleAfter($style);
+        $ownLine = $token instanceof Token\AnOpeningStructure
+            && $style->lineBreakBefore === true;
+
+        $this->applyStyleAfter($style, takeComment: ! $ownLine);
 
         return $token;
     }
@@ -268,11 +271,11 @@ class Parser
         if ($style->blankLineBefore === true) {
             $this->blankLine();
         } elseif ($style->lineBreakBefore === true) {
-            $this->lineBreak();
+            $this->lineBreak(takeComment: false);
         }
     }
 
-    private function applyStyleAfter(Style $style) : void
+    private function applyStyleAfter(Style $style, bool $takeComment) : void
     {
         if ($style->spaceAfter === true) {
             $this->space();
@@ -281,7 +284,7 @@ class Parser
         if ($style->blankLineAfter === true) {
             $this->blankLine();
         } elseif ($style->lineBreakAfter === true) {
-            $this->lineBreak();
+            $this->lineBreak($takeComment);
         }
     }
 
@@ -413,7 +416,7 @@ class Parser
         );
     }
 
-    public function lineBreak() : void
+    public function lineBreak(bool $takeComment = true) : void
     {
         $this->removeTrailingSpaces();
 
@@ -424,7 +427,9 @@ class Parser
             return;
         }
 
-        $commentIndex = $this->source->findUpcomingInlineComment();
+        $commentIndex = $takeComment
+            ? $this->source->findUpcomingInlineComment()
+            : null;
 
         if ($commentIndex !== null) {
             $this->source->replaceCommentAt($commentIndex, blankLine: false);

@@ -434,7 +434,8 @@ class ParserBranchesTest extends TestCase
                 CODE,
                 <<<'EXPECT'
                 <?php
-                class Foo{
+                class Foo
+                {
                     /** doc */
                     public $x = 1;
                 }
@@ -450,7 +451,8 @@ class ParserBranchesTest extends TestCase
                 CODE,
                 <<<'EXPECT'
                 <?php
-                class Foo{
+                class Foo
+                {
                     // slash
                     public $x = 1;
                 }
@@ -466,9 +468,42 @@ class ParserBranchesTest extends TestCase
                 CODE,
                 <<<'EXPECT'
                 <?php
-                class Foo{
+                class Foo
+                {
                     # hash
                     public $x = 1;
+                }
+
+                EXPECT,
+            ],
+            'function-brace-then-slashed-comment' => [
+                <<<'CODE'
+                <?php
+                function foo(): ?string { // slash
+                return null;
+                }
+                CODE,
+                <<<'EXPECT'
+                <?php
+                function foo() : ?string
+                {
+                    // slash
+                    return null;
+                }
+
+                EXPECT,
+            ],
+            'same-line-brace-then-slashed-comment' => [
+                <<<'CODE'
+                <?php
+                if ($x) { // slash
+                $y = 1;
+                }
+                CODE,
+                <<<'EXPECT'
+                <?php
+                if ($x) { // slash
+                    $y = 1;
                 }
 
                 EXPECT,
