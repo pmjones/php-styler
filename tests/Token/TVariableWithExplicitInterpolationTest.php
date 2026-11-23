@@ -162,6 +162,17 @@ class TVariableWithExplicitInterpolationTest extends TestCase
 
                 EXPECT,
             ],
+            'variables-inside-explicit-unchanged' => [
+                <<<'CODE'
+                <?php
+                $x = "{$a->$b} {$a?->$b} {$a::$b} {$a->b->$c->d}";
+                CODE,
+                <<<'EXPECT'
+                <?php
+                $x = "{$a->$b} {$a?->$b} {$a::$b} {$a->b->$c->d}";
+
+                EXPECT,
+            ],
         ];
     }
 

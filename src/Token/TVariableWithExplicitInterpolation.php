@@ -16,12 +16,12 @@ class TVariableWithExplicitInterpolation extends AToken
         }
 
         // Already wrapped in curlies?
-        $prev = $parser->getPrevParsed();
-
-        if ($prev instanceof TCurlyOpen) {
+        if ($parser->atNesting(TCurlyOpen::class)) {
             $parser->add($source, TEncapsedVariable::class);
             return;
         }
+
+        $prev = $parser->getPrevParsed();
 
         if ($prev !== null && str_ends_with($prev->text, '$')) {
             TVariable::parse($parser, $source);
