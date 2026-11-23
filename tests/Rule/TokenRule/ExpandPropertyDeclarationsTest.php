@@ -33,6 +33,37 @@ class ExpandPropertyDeclarationsTest extends TestCase
 
                 EXPECT,
             ],
+            'comments-in-head-take-their-spacing' => [
+                <<<'CODE'
+                <?php
+                class Foo
+                {
+                    #[Attr] // c
+                    public $c, $d;
+                    #[Attr]
+                    /** doc */
+                    public $e, $f;
+                }
+                CODE,
+                <<<'EXPECT'
+                <?php
+                class Foo
+                {
+                    #[Attr] // c
+                    public $c;
+                    #[Attr]
+                    public $d;
+
+                    #[Attr]
+
+                    /** doc */
+                    public $e;
+                    #[Attr]
+                    public $f;
+                }
+
+                EXPECT,
+            ],
             'untyped' => [
                 <<<'CODE'
                 <?php
