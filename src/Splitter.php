@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 namespace PhpStyler;
 
-use PhpStyler\Token\ACommaListOpener;
 use PhpStyler\Token\AComment;
 use PhpStyler\Token\ASplittable;
 use PhpStyler\Token\AToken;
@@ -128,10 +127,6 @@ class Splitter
         $lines = [];
 
         foreach ($split as $splitLine) {
-            if ($line->forceExpand) {
-                $splitLine->forceExpand = true;
-            }
-
             $lines = array_merge(
                 $lines,
                 $this->splitLine($splitLine, $pendingIndent),
@@ -143,19 +138,16 @@ class Splitter
 
     private function fitsAfterOpenerSplit(Line $line, int $pendingIndent) : bool
     {
-        $tokens = $line->getTokens();
         $indent = $line->indent + $pendingIndent;
         $i = array_key_first($line->splitOpenerClosers());
 
         if ($i === null) {
-            $whole = $this->createLine($tokens, $indent);
-            $whole->closesList = $line->closesList;
+            $whole = $line->slice(0, null, $indent);
             return $whole->length() <= $this->lineFactory->lineLen;
         }
 
-        $before = $this->createLine(array_slice($tokens, 0, $i + 1), $indent);
-        $after = $this->createLine(array_slice($tokens, $i + 1), $indent + 1);
-        $after->closesList = $line->closesList;
+        $before = $line->slice(0, $i + 1, $indent);
+        $after = $line->slice($i + 1, null, $indent + 1);
 
         return $before->length() <= $this->lineFactory->lineLen
             && $this->fitsAfterOpenerSplit($after, 0);
@@ -332,6 +324,7 @@ class Splitter
         $indent = $line->indent;
         $contIndent = $continuation ? $line->continuationIndent() : $indent;
         $lines = [];
+        $prevStart = 0;
         $start = 0;
 
         foreach ($positions as $pos) {
@@ -348,8 +341,11 @@ class Splitter
             $segment = array_slice($tokens, $start, $end - $start);
 
             if ($segment !== []) {
-                $segLine = $this->lineFactory
-                    ->new($segment, $start === 0 ? $indent : $contIndent);
+                $segLine = $line->slice(
+                    $start,
+                    $end - $start,
+                    $start === 0 ? $indent : $contIndent,
+                );
 
                 if (
                     $start === 0
@@ -363,32 +359,27 @@ class Splitter
                 }
 
                 $lines[] = $segLine;
+                $prevStart = $start;
             }
 
             $start = $end;
         }
 
         // Remaining tokens
-        $segment = array_slice($tokens, $start);
-
-        if ($segment !== []) {
-            $segLine = $this->lineFactory->new($segment, $contIndent);
+        if ($start < count($tokens)) {
+            $segLine = $line->slice($start, null, $contIndent);
 
             if ($segLine->contentTokenCount() > 0 || $lines === []) {
                 $lines[] = $segLine;
             } else {
                 $prev = array_pop($lines);
-
-                $lines[] = $this->lineFactory
-                    ->new(array_merge($prev->getTokens(), $segment), $prev->indent);
+                $lines[] = $line->slice($prevStart, null, $prev->indent);
             }
         }
 
         if (count($lines) <= 1) {
             return null;
         }
-
-        $lines[count($lines) - 1]->closesList = $line->closesList;
 
         return $lines;
     }
@@ -400,29 +391,25 @@ class Splitter
     private function splitAtParens(Line $line, array $pair) : array
     {
         [$openerPos, $closerPos, $commaList] = $pair;
-        $tokens = $line->getTokens();
         $indent = $line->indent;
         $extra = $line->extraParenIndent;
-        $before = array_slice($tokens, 0, $openerPos + 1);
-        $inside = array_slice($tokens, $openerPos + 1, $closerPos - $openerPos - 1);
-        $after = array_slice($tokens, $closerPos);
+        $beforeLine = $line->slice(0, $openerPos + 1, $indent);
+        $afterLine = $line->slice($closerPos, null, $indent + $extra);
 
-        $afterLine = $this->lineFactory->new($after, $indent + $extra);
-        $afterLine->closesList = $line->closesList;
-
-        if ($inside === []) {
-            return [$this->lineFactory->new($before, $indent), $afterLine];
+        if ($closerPos === $openerPos + 1) {
+            return [$beforeLine, $afterLine];
         }
 
-        $contentLine = $this->lineFactory->new($inside, $indent + 1 + $extra);
-        $contentLine->isExpanded = ! $commaList;
-        $contentLine->closesList = $tokens[$openerPos] instanceof ACommaListOpener;
+        $contentLine = $line->slice(
+            $openerPos + 1,
+            $closerPos - $openerPos - 1,
+            $indent + 1 + $extra,
+        );
 
-        return [
-            $this->lineFactory->new($before, $indent),
-            $contentLine,
-            $afterLine,
-        ];
+        $contentLine->isExpanded = ! $commaList;
+        $contentLine->closesList = $commaList;
+
+        return [$beforeLine, $contentLine, $afterLine];
     }
 
     /**
@@ -569,12 +556,9 @@ class Splitter
         $indent = $line->indent;
         $openerToken = $tokens[$openerTokenIndex];
 
-        $before = array_slice($tokens, 0, $openerTokenIndex + 1);
-        $after = array_slice($tokens, $openerTokenIndex + 1);
+        $lines[$openerLineIndex] = $line->slice(0, $openerTokenIndex + 1, $indent);
 
-        $lines[$openerLineIndex] = $this->createLine($before, $indent, $line);
-
-        $afterLine = $this->createLine($after, $indent + 1, $line);
+        $afterLine = $line->slice($openerTokenIndex + 1, null, $indent + 1);
         array_splice($lines, $openerLineIndex + 1, 0, [$afterLine]);
 
         // Bump indent of all content lines between opener and closer
@@ -604,12 +588,8 @@ class Splitter
     ) : array
     {
         $line = $lines[$closerLineIndex];
-        $tokens = $line->getTokens();
-
-        $before = array_slice($tokens, 0, $closerTokenIndex);
-        $after = array_slice($tokens, $closerTokenIndex);
-
-        $beforeLine = $this->createLine($before, $line->indent, $line);
+        $beforeLine = $line->slice(0, $closerTokenIndex, $line->indent);
+        $afterLine = $line->slice($closerTokenIndex, null, $openerIndent);
 
         // @codeCoverageIgnoreStart
         // defensive: splitBeforeCloser is only invoked when the closer token
@@ -618,27 +598,16 @@ class Splitter
         if ($beforeLine->contentTokenCount() === 0 && $closerLineIndex > 0) {
             $prev = $lines[$closerLineIndex - 1];
 
-            $lines[$closerLineIndex - 1] = $this->createLine(
-                array_merge($prev->getTokens(), $before),
-                $prev->indent,
-                $prev,
-            );
+            foreach ($beforeLine->getTokens() as $token) {
+                $prev->addToken($token);
+            }
 
-            $lines[$closerLineIndex] = $this->createLine(
-                $after,
-                $openerIndent,
-                $line,
-            );
+            $lines[$closerLineIndex] = $afterLine;
         } else {
             // @codeCoverageIgnoreEnd
             $lines[$closerLineIndex] = $beforeLine;
 
-            array_splice(
-                $lines,
-                $closerLineIndex + 1,
-                0,
-                [$this->createLine($after, $openerIndent, $line)],
-            );
+            array_splice($lines, $closerLineIndex + 1, 0, [$afterLine]);
         }
 
         return array_values($lines);
@@ -744,20 +713,13 @@ class Splitter
 
             // @codeCoverageIgnoreEnd
 
-            $segment = array_slice($tokens, $start, $splitAt - $start);
-
-            if ($segment !== []) {
-                $segIndent = $start === 0 ? $indent : $contentIndent;
-                $newLines[] = $this->createLine($segment, $segIndent, $line);
-            }
-
+            $segIndent = $start === 0 ? $indent : $contentIndent;
+            $newLines[] = $line->slice($start, $splitAt - $start, $segIndent);
             $start = $splitAt;
         }
 
-        $remaining = array_slice($tokens, $start);
-
-        if ($remaining !== []) {
-            $newLines[] = $this->createLine($remaining, $contentIndent, $line);
+        if ($start < count($tokens)) {
+            $newLines[] = $line->slice($start, null, $contentIndent);
         }
 
         // @codeCoverageIgnoreStart
@@ -772,24 +734,6 @@ class Splitter
         array_splice($lines, $lineIndex, 1, $newLines);
 
         return $lines;
-    }
-
-    /**
-     * @param AToken[] $tokens
-     */
-    private function createLine(
-        array $tokens,
-        int $indent,
-        ?Line $inheritFrom = null,
-    ) : Line
-    {
-        $line = $this->lineFactory->new($tokens, $indent);
-
-        if ($inheritFrom !== null) {
-            $line->wasSplit = $inheritFrom->wasSplit;
-        }
-
-        return $line;
     }
 
     private function shouldInsertBlankLine(Line $above, Line $below) : bool

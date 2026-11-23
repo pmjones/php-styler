@@ -116,6 +116,30 @@ class Line
         $this->tokenIndex = null;
     }
 
+    /**
+     * A line of this line's tokens from $offset, carrying the state that
+     * belongs to its fragments; only a fragment that reaches the end of
+     * this line closes its list.
+     */
+    public function slice(int $offset, ?int $length, int $indent) : self
+    {
+        $line = new self(
+            array_slice($this->tokens, $offset, $length),
+            $indent,
+            $this->indentStr,
+            $this->indentLen,
+        );
+
+        $line->forceExpand = $this->forceExpand;
+        $line->wasSplit = $this->wasSplit;
+        $line->trailingCommas = $this->trailingCommas;
+
+        $line->closesList = $this->closesList
+            && ($length === null || $offset + $length >= count($this->tokens));
+
+        return $line;
+    }
+
     public function hasTokens() : bool
     {
         return $this->tokens !== [];
