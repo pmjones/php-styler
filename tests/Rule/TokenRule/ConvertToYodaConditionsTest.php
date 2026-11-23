@@ -171,6 +171,45 @@ class ConvertToYodaConditionsTest extends TestCase
 
                 EXPECT,
             ],
+            'variable-not-whole-operand' => [
+                <<<'CODE'
+                <?php
+                $a = (string) $foo === 'bar';
+                $b = Foo::$bar === 1;
+                $c = $foo . $bar === 'baz';
+                CODE,
+                <<<'EXPECT'
+                <?php
+                $a = (string) $foo === 'bar';
+                $b = Foo::$bar === 1;
+                $c = $foo . $bar === 'baz';
+
+                EXPECT,
+            ],
+            'literal-not-whole-operand' => [
+                <<<'CODE'
+                <?php
+                $a = $foo === 1 + $bar;
+                $b = $foo === 'bar' . $baz;
+                CODE,
+                <<<'EXPECT'
+                <?php
+                $a = $foo === 1 + $bar;
+                $b = $foo === 'bar' . $baz;
+
+                EXPECT,
+            ],
+            'bounded-operands' => [
+                <<<'CODE'
+                <?php
+                $a = $foo === null && $bar == 1 || [$baz !== 2, $dib != 3];
+                CODE,
+                <<<'EXPECT'
+                <?php
+                $a = null === $foo && 1 == $bar || [2 !== $baz, 3 != $dib];
+
+                EXPECT,
+            ],
         ];
     }
 

@@ -10,7 +10,7 @@ use PhpStyler\Token\AUnaryPrefixOperator;
 use PhpStyler\Token\TSpace;
 use PhpStyler\Token\TVariable;
 
-class ConvertFromYodaConditions extends ATokenRule
+class ConvertFromYodaConditions extends AYodaConverter
 {
     /**
      * @param AToken[] $tokens
@@ -33,7 +33,12 @@ class ConvertFromYodaConditions extends ATokenRule
             $variableIdx = $this->findVariableAfter($tokens, $i + 1, $count);
             $literalInfo = $this->findLiteralBefore($result);
 
-            if ($variableIdx === null || $literalInfo === null) {
+            if (
+                $variableIdx === null
+                || $literalInfo === null
+                || ! $this->endsOperand($tokens, $variableIdx, $count)
+                || ! $this->startsOperand($result, $literalInfo['spliceFrom'])
+            ) {
                 $result[] = $token;
                 continue;
             }

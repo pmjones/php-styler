@@ -6,11 +6,10 @@ namespace PhpStyler\Rule\TokenRule;
 use PhpStyler\Token\AComparisonOperator;
 use PhpStyler\Token\ALiteral;
 use PhpStyler\Token\AToken;
-use PhpStyler\Token\AUnaryPrefixOperator;
 use PhpStyler\Token\TSpace;
 use PhpStyler\Token\TVariable;
 
-class ConvertToYodaConditions extends ATokenRule
+class ConvertToYodaConditions extends AYodaConverter
 {
     /**
      * @param AToken[] $tokens
@@ -33,7 +32,12 @@ class ConvertToYodaConditions extends ATokenRule
             $literalIdx = $this->findLiteralAfter($tokens, $i + 1, $count);
             $variableIdx = $this->findVariableBefore($result);
 
-            if ($literalIdx === null || $variableIdx === null) {
+            if (
+                $literalIdx === null
+                || $variableIdx === null
+                || ! $this->endsOperand($tokens, $literalIdx, $count)
+                || ! $this->startsOperand($result, $variableIdx)
+            ) {
                 $result[] = $token;
                 continue;
             }
@@ -77,15 +81,6 @@ class ConvertToYodaConditions extends ATokenRule
         $idx = $this->findPrevContent($result);
 
         if ($idx === null || ! ($result[$idx] instanceof TVariable)) {
-            return null;
-        }
-
-        $beforeIdx = $this->findPrevContent(array_slice($result, 0, $idx));
-
-        if (
-            $beforeIdx !== null
-            && $result[$beforeIdx] instanceof AUnaryPrefixOperator
-        ) {
             return null;
         }
 

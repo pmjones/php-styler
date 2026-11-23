@@ -119,6 +119,50 @@ class ConvertFromYodaConditionsTest extends TestCase
 
                 EXPECT,
             ],
+            'variable-not-whole-operand' => [
+                <<<'CODE'
+                <?php
+                while (false !== $line = fgets($fp)) {
+                }
+                $a = null === $foo['bar'];
+                $b = null === $foo->bar;
+                $c = 0 === $foo + 1;
+                CODE,
+                <<<'EXPECT'
+                <?php
+                while (false !== $line = fgets($fp)) {
+                }
+
+                $a = null === $foo['bar'];
+                $b = null === $foo->bar;
+                $c = 0 === $foo + 1;
+
+                EXPECT,
+            ],
+            'literal-not-whole-operand' => [
+                <<<'CODE'
+                <?php
+                $a = $foo . 'bar' === $baz;
+                $b = $foo * 2 === $baz;
+                CODE,
+                <<<'EXPECT'
+                <?php
+                $a = $foo . 'bar' === $baz;
+                $b = $foo * 2 === $baz;
+
+                EXPECT,
+            ],
+            'bounded-operands' => [
+                <<<'CODE'
+                <?php
+                $a = null === $foo && 1 == $bar || [2 !== $baz, 3 != $dib];
+                CODE,
+                <<<'EXPECT'
+                <?php
+                $a = $foo === null && $bar == 1 || [$baz !== 2, $dib != 3];
+
+                EXPECT,
+            ],
         ];
     }
 
