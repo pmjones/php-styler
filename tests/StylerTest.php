@@ -2052,6 +2052,35 @@ class StylerTest extends TestCase
                 "<?php echo \$foo; ?>\n<p>bar</p>\n",
             ],
             'html-only' => ['&nbsp;', '&nbsp;'],
+            'yield-in-expressions' => [
+                <<<'CODE'
+                <?php
+                function foo()
+                {
+                    if ($a) {
+                        $b = (yield $c);
+                        bar(yield $d, yield $e => $f);
+                        $g = [yield $h, yield $i];
+                    }
+
+                    yield $j => $k;
+                }
+                CODE,
+                <<<'EXPECT'
+                <?php
+                function foo()
+                {
+                    if ($a) {
+                        $b = (yield $c);
+                        bar(yield $d, yield $e => $f);
+                        $g = [yield $h, yield $i];
+                    }
+
+                    yield $j => $k;
+                }
+
+                EXPECT,
+            ],
             'no-space-after-opener' => [
                 <<<'CODE'
                 <?php

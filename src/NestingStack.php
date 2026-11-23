@@ -7,6 +7,7 @@ use PhpStyler\Token\AFnNesting;
 use PhpStyler\Token\AnEncapsedStringOpening;
 use PhpStyler\Token\ATernaryNesting;
 use PhpStyler\Token\AToken;
+use PhpStyler\Token\TYield;
 
 class NestingStack
 {
@@ -136,7 +137,7 @@ class NestingStack
         while ($this->nesting !== []) {
             $token = end($this->nesting)->token;
 
-            if ($token instanceof ATernaryNesting) {
+            if ($token instanceof ATernaryNesting || $token instanceof TYield) {
                 array_pop($this->nesting);
             } elseif ($token instanceof AFnNesting) {
                 array_pop($this->nesting); // TFnDoubleArrow
