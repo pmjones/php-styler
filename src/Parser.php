@@ -558,7 +558,15 @@ class Parser
 
     private function removeParsedAt(int $index) : void
     {
-        array_splice($this->parsed, $index, 1);
+        $tail = array_slice($this->parsed, $index + 1);
+
+        for ($i = count($this->parsed); $i > $index; $i --) {
+            array_pop($this->parsed);
+        }
+
+        foreach ($tail as $token) {
+            $this->parsed[] = $token;
+        }
     }
 
     private function noSpace() : void
