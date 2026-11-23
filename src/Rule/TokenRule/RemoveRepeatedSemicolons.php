@@ -37,6 +37,13 @@ class RemoveRepeatedSemicolons extends ATokenRule
                 && $lastContentIdx !== null
                 && $this->isSemicolon($result[$lastContentIdx])
             ) {
+                $last = end($result);
+
+                while ($last instanceof TSpace || $last instanceof ALineBreaking) {
+                    array_pop($result);
+                    $last = end($result);
+                }
+
                 continue; // skip duplicate
             }
 

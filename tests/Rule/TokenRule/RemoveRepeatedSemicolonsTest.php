@@ -26,6 +26,53 @@ class RemoveRepeatedSemicolonsTest extends TestCase
 
                 EXPECT,
             ],
+            'duplicate-after-property' => [
+                <<<'CODE'
+                <?php
+                $o = new class {
+                    public $a;;
+                    public $b;
+                };
+                CODE,
+                <<<'EXPECT'
+                <?php
+                $o = new class {
+                    public $a;
+
+                    public $b;
+                };
+
+                EXPECT,
+            ],
+            'duplicate-before-blank-line' => [
+                <<<'CODE'
+                <?php
+                $x = 1;;
+
+                $y = 2;
+                CODE,
+                <<<'EXPECT'
+                <?php
+                $x = 1;
+
+                $y = 2;
+
+                EXPECT,
+            ],
+            'duplicate-after-comment' => [
+                <<<'CODE'
+                <?php
+                $x = 1; // one
+                ;
+                $y = 2;
+                CODE,
+                <<<'EXPECT'
+                <?php
+                $x = 1; // one
+                $y = 2;
+
+                EXPECT,
+            ],
             'single-kept' => [
                 <<<'CODE'
                 <?php
