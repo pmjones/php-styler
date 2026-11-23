@@ -338,6 +338,21 @@ GitHub's blame UI will also respect this file.
 Even after all splitting rules are applied, a line may still be too long — for
 example, if it contains a very long string literal.
 
+### Line-Scoped Directives
+
+Some tools read comments as directives that apply to one specific line, such
+as `// @phpstan-ignore`, `// @codeCoverageIgnore`, and `// phpcs:ignore`.
+PHP-Styler does not recognize these, so reformatting can separate a directive
+from the code it covers:
+
+- When a statement is split across lines, the code a directive refers to may
+  land on a later line than the one the directive covers.
+- When a brace moves to the next line, an end-of-line comment after the brace
+  moves into the body.
+
+Re-run those tools after styling. PHPStan, for example, reports an ignore
+directive that no longer matches an error, which shows where to move it.
+
 ### Things PHP-Styler Does Not Do
 
 - Split or reformat comment lines
