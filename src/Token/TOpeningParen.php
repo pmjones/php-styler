@@ -52,9 +52,10 @@ class TOpeningParen extends AToken
             return;
         }
 
+        $prev = $parser->getPrevParsed();
+
         if (
-            $parser->getPrevParsed()
-            ?->is([
+            $prev?->is([
                 T_EXIT,
                 T_HALT_COMPILER,
                 T_ISSET,
@@ -68,8 +69,9 @@ class TOpeningParen extends AToken
                 T_VARIABLE,
                 ')',
                 ']',
-                '}',
             ])
+                || $prev instanceof TDynamicMemberClosingBrace
+                || $prev instanceof TDynamicVariableClosingBrace
         ) {
             $parser->parse($source, TArgsOpeningParen::class);
             return;

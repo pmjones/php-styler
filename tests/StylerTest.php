@@ -2052,6 +2052,25 @@ class StylerTest extends TestCase
                 "<?php echo \$foo; ?>\n<p>bar</p>\n",
             ],
             'html-only' => ['&nbsp;', '&nbsp;'],
+            'expression-paren-after-block' => [
+                <<<'CODE'
+                <?php
+                if ($a) {
+                }
+                (function () {})();
+                CODE,
+                <<<'EXPECT'
+                <?php
+                if ($a) {
+                }
+
+                (
+                    function () {
+                    }
+                )();
+
+                EXPECT,
+            ],
             'bare-blocks' => [
                 <<<'CODE'
                 <?php
