@@ -3,13 +3,13 @@
     <p><?= $x ?></p>
     <p><?= htmlspecialchars($longVariableName) ?></p>
     <script>var data = <?= json_encode($everything) ?>;</script>
-    <?php  if ($show): ?>
+    <?php if ($show): ?>
         <span>visible</span>
     <?php endif; ?>
-    <?php  if ($a) { ?>
+    <?php if ($a) { ?>
         <span>yes</span>
-    <?php  } else { ?>
+    <?php } else { ?>
         <span>no</span>
     <?php } ?>
 </div>
-<?php  echo "done";
+<?php echo "done";

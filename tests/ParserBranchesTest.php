@@ -328,7 +328,7 @@ class ParserBranchesTest extends TestCase
                 <?php
                 echo 1;
                 ?>trailing html<?php
-                 echo 2;
+                echo 2;
 
                 EXPECT,
             ],

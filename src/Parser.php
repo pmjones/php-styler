@@ -466,7 +466,8 @@ class Parser
         $found = $this->scanParsedTrail(
             fn (AToken $token) : ?bool => match (true) {
                 $token instanceof Token\TSpace,
-                $token instanceof Token\TLineBreak => true,
+                $token instanceof Token\TLineBreak,
+                $token instanceof Token\TPhpOpeningTagContinuation => true,
 
                 $token->is([AToken::SYNTHETIC, T_WHITESPACE]) => null,
                 default => false,

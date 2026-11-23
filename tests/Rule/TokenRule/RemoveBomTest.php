@@ -19,11 +19,11 @@ class RemoveBomTest extends TestCase
         return [
             'bom-only-inline-html' => [
                 $bom . "<?php\necho 1;\n",
-                "<?php\n echo 1;\n",
+                "<?php\necho 1;\n",
             ],
             'bom-with-trailing-html' => [
                 $bom . "html<?php\necho 2;\n",
-                "html<?php\n echo 2;\n",
+                "html<?php\necho 2;\n",
             ],
             'no-bom-unchanged' => ["<?php\necho 3;\n", "<?php\necho 3;\n"],
             'empty-input' => ['', "\n"],

@@ -2031,6 +2031,18 @@ class StylerTest extends TestCase
                 EXPECT,
             ],
 
+            'continuation-open-tag-before-spaced-keyword' => [
+                <<<'CODE'
+                <li><?php echo $foo; ?></li>
+                <?php
+                CODE,
+                <<<'EXPECT'
+                <li><?php echo $foo; ?></li>
+                <?php
+
+                EXPECT,
+            ],
+
             // Alt syntax (additional)
             'alt-while' => [
                 <<<'CODE'
