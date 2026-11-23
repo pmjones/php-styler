@@ -27,7 +27,7 @@ class TColon extends AToken
             $nesting = $parser->getNesting();
         }
 
-        if ($parser->atCaseLabel()) {
+        if ($parser->atNesting(ACaseNesting::class)) {
             $parser->parse($source, TCaseColon::class);
             return;
         }

@@ -6,7 +6,7 @@ namespace PhpStyler\Token;
 use PhpStyler\Parser;
 use PhpToken;
 
-class TDefaultAfterCase extends AToken
+class TDefaultAfterCase extends AToken implements ACaseNesting
 {
     public static function parse(Parser $parser, PhpToken $source) : void
     {

@@ -17,11 +17,7 @@ class TFullyQualifiedName extends AToken implements AType
 {
     public static function parse(Parser $parser, PhpToken $source) : void
     {
-        if (
-            $parser->atNesting(TUse::class)
-            || $parser->atNesting(TUseFunction::class)
-            || $parser->atNesting(TUseConst::class)
-        ) {
+        if ($parser->atNesting(AUseNesting::class)) {
             $source->text = ltrim($source->text, '\\');
             $parser->add($source, TQualifiedName::class);
             return;

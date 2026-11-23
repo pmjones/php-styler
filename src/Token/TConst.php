@@ -17,8 +17,8 @@ class TConst extends AToken
 {
     public static function parse(Parser $parser, PhpToken $source) : void
     {
-        if ($parser->atUse()) {
-            $parser->popNesting(TUse::class, TUseFunction::class, TUseConst::class);
+        if ($parser->atNesting(AUseNesting::class)) {
+            $parser->popNesting(AUseNesting::class);
             $parser->addNesting($source, TUseConst::class);
             return;
         }

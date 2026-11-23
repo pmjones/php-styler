@@ -739,19 +739,23 @@ class Parser
     public function popNesting(string $expect, string ...$expects) : AToken
     {
         $token = $this->nestingStack->pop();
-        $expects = [$expect, ...$expects];
+        $expected = false;
+
+        foreach ([$expect, ...$expects] as $class) {
+            $expected = $expected || $token instanceof $class;
+        }
 
         // Safety net for parser bugs: a well-formed parse always pops
         // one of the expected nesting types. Reaching this throw means
         // the parser's internal invariants are violated — fail loud
         // with a diagnosable message instead of silently producing
         // misaligned output. Pinned by ParserInvariantsTest.
-        if ($token === null || ! in_array(get_class($token), $expects, true)) {
+        if ($token === null || ! $expected) {
             $actual = $token !== null ? get_class($token) : '';
 
             throw Exception::fromParser(
                 "Expected to pop "
-                    . implode('|', $expects)
+                    . implode('|', [$expect, ...$expects])
                     . ", got {$actual} instead",
                 $this,
                 $this->source->current(),
@@ -829,21 +833,6 @@ class Parser
                 default => false,
             },
         );
-    }
-
-    public function atUse() : bool
-    {
-        return $this->atNesting(Token\TUse::class)
-            || $this->atNesting(Token\TUseFunction::class)
-            || $this->atNesting(Token\TUseConst::class);
-    }
-
-    public function atCaseLabel() : bool
-    {
-        return $this->atNesting(Token\TCase::class)
-            || $this->atNesting(Token\TDefaultCase::class)
-            || $this->atNesting(Token\TCaseAfterCase::class)
-            || $this->atNesting(Token\TDefaultAfterCase::class);
     }
 
     public function atClassBody() : bool

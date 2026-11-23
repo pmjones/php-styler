@@ -10,7 +10,7 @@ class TSemicolon extends AToken
 {
     public static function parse(Parser $parser, PhpToken $source) : void
     {
-        if ($parser->atCaseLabel()) {
+        if ($parser->atNesting(ACaseNesting::class)) {
             $parser->parse($source, TCaseColon::class);
             return;
         }

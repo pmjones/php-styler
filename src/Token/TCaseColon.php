@@ -11,12 +11,7 @@ class TCaseColon extends AnOpeningStructure
     public static function parse(Parser $parser, PhpToken $source) : void
     {
         if ($parser->source->peek()?->is([T_CASE, T_DEFAULT])) {
-            $parser->popNesting(
-                TCase::class,
-                TDefaultCase::class,
-                TCaseAfterCase::class,
-                TDefaultAfterCase::class,
-            );
+            $parser->popNesting(ACaseNesting::class);
 
             $parser->add($source, TCaseFallthroughColon::class);
             return;

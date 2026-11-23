@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace PhpStyler\Token;
 
-class TUseConst extends AToken
+class TUseConst extends AToken implements AUseNesting
 {
     public const OPENING_BRACE = TUseConstOpeningBrace::class;
 

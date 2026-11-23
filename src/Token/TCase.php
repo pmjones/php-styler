@@ -13,7 +13,7 @@ use PhpToken;
  *
  * Reference: https://www.php.net/manual/en/control-structures.switch.php switch
  */
-class TCase extends AToken
+class TCase extends AToken implements ACaseNesting
 {
     public static function parse(Parser $parser, PhpToken $source) : void
     {
@@ -25,12 +25,7 @@ class TCase extends AToken
         if ($parser->atNesting(TCaseColon::class)) {
             $parser->popNesting(TCaseColon::class);
 
-            $parser->popNesting(
-                TCase::class,
-                TDefaultCase::class,
-                TCaseAfterCase::class,
-                TDefaultAfterCase::class,
-            );
+            $parser->popNesting(ACaseNesting::class);
 
             $parser->parse($source, TCaseAfterCase::class);
             return;

@@ -13,7 +13,7 @@ use PhpToken;
  *
  * Reference: https://www.php.net/manual/en/language.namespaces.php namespaces
  */
-class TUse extends AToken
+class TUse extends AToken implements AUseNesting
 {
     public const OPENING_BRACE = TUseOpeningBrace::class;
 
