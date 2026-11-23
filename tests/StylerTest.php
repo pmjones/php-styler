@@ -2074,6 +2074,17 @@ class StylerTest extends TestCase
                 "<?php echo \$foo; ?>\n<p>bar</p>\n",
             ],
             'html-only' => ['&nbsp;', '&nbsp;'],
+            'dollar-brace-interpolation-with-offset' => [
+                <<<'CODE'
+                <?php
+                $a = "robot-${policy['index']} ${b[0]}";
+                CODE,
+                <<<'EXPECT'
+                <?php
+                $a = "robot-${policy['index']} ${b[0]}";
+
+                EXPECT,
+            ],
             'closure-returning-by-reference' => [
                 <<<'CODE'
                 <?php

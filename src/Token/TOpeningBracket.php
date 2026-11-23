@@ -16,6 +16,7 @@ class TOpeningBracket extends AToken
             $prev?->is([
                 T_VARIABLE,
                 T_STRING,
+                T_STRING_VARNAME,
                 ']',
                 ')',
             ])
