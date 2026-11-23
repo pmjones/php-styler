@@ -27,6 +27,18 @@ class TPhpClosingTagRemovedTest extends TestCase
 
                 EXPECT,
             ],
+            'implied-semicolon-kept' => [
+                "<?php if (\$a): ?>\nx\n<?php endif ?>",
+                "<?php if (\$a): ?>\nx\n<?php endif;\n",
+            ],
+            'implied-semicolon-ends-echo' => [
+                '<?php echo $a ?>',
+                "<?php echo \$a;\n",
+            ],
+            'implied-semicolon-ends-braceless-body' => [
+                '<?php if ($a) foo() ?>',
+                "<?php if (\$a) {\n    foo();\n}\n",
+            ],
             'no-closing-tag' => [
                 <<<'CODE'
                 <?php
