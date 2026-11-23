@@ -14,7 +14,7 @@ class TPhpClosingTagContinuation extends AToken
 
         // closing tag acts as semicolon for short echo tags
         if ($parser->atNesting(TEcho::class)) {
-            $parser->parse($source, TEchoEndSemicolon::class);
+            $parser->popNesting(TEcho::class);
         }
 
         // only remove style-inserted line breaks; keep source-originating ones

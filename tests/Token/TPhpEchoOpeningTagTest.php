@@ -35,7 +35,6 @@ class TPhpEchoOpeningTagTest extends TTestCase
                     TPhpOpeningTagInline::class,
                     TEcho::class,
                     TVariable::class,
-                    TEchoEndSemicolon::class,
                     TPhpClosingTagContinuation::class,
                     TInlineHtml::class,
                 ],

@@ -2043,6 +2043,18 @@ class StylerTest extends TestCase
                 EXPECT,
             ],
 
+            'close-tag-ends-echo' => [
+                <<<'CODE'
+                <li><?php echo $foo ?></li>
+                <?php
+                CODE,
+                <<<'EXPECT'
+                <li><?php echo $foo ?></li>
+                <?php
+
+                EXPECT,
+            ],
+
             // Alt syntax (additional)
             'alt-while' => [
                 <<<'CODE'
