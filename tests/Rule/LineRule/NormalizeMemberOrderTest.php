@@ -701,6 +701,31 @@ class NormalizeMemberOrderTest extends TestCase
 
                 EXPECT,
             ],
+            'trailing-comment-on-member' => [
+                <<<'CODE'
+                <?php
+                class Foo
+                {
+                    protected $a;
+
+                    protected $b = 1; // note
+
+                    const C = 1;
+                }
+                CODE,
+                <<<'EXPECT'
+                <?php
+                class Foo
+                {
+                    public const C = 1;
+
+                    protected $a;
+
+                    protected $b = 1; // note
+                }
+
+                EXPECT,
+            ],
         ];
     }
 

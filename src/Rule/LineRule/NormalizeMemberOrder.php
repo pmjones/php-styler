@@ -67,7 +67,7 @@ class NormalizeMemberOrder extends AMemberNormalizer
                 continue;
             }
 
-            $lastToken = $line->lastContentToken();
+            $lastToken = $line->lastNonCommentToken();
 
             if ($lastToken instanceof AMemberClosing) {
                 $memberEndings[] = [
@@ -154,7 +154,7 @@ class NormalizeMemberOrder extends AMemberNormalizer
         foreach ($sorted as $block) {
             if ($prevBlockLines !== null && $prevBlockLines !== []) {
                 $lastLine = $prevBlockLines[array_key_last($prevBlockLines)];
-                $lastToken = $lastLine->lastContentToken();
+                $lastToken = $lastLine->lastNonCommentToken();
 
                 if ($lastToken !== null && $lastToken->wantsBlankLineAfter()) {
                     $newRegionLines[] = $this->createBlankLine($refLine);
@@ -170,7 +170,7 @@ class NormalizeMemberOrder extends AMemberNormalizer
 
         if ($trailingLines !== [] && $prevBlockLines !== []) {
             $lastLine = $prevBlockLines[array_key_last($prevBlockLines)];
-            $lastToken = $lastLine->lastContentToken();
+            $lastToken = $lastLine->lastNonCommentToken();
 
             if ($lastToken !== null && $lastToken->wantsBlankLineAfter()) {
                 $newRegionLines[] = $this->createBlankLine($refLine);

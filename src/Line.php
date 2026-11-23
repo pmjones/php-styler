@@ -197,6 +197,23 @@ class Line
         return $token !== null && $token->isContent() ? $token : null;
     }
 
+    public function lastNonCommentToken() : ?AToken
+    {
+        for ($i = count($this->tokens) - 1; $i >= 0; $i --) {
+            $token = $this->tokens[$i];
+
+            if (
+                $token->isContent()
+                && ! $token instanceof AComment
+                && ! $token instanceof Token\ADocblock
+            ) {
+                return $token;
+            }
+        }
+
+        return null;
+    }
+
     /**
      * Closers on later lines for openers before the last content token,
      * keyed by opener index.
