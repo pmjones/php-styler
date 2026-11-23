@@ -315,6 +315,25 @@ class NormalizeImportsTest extends TestCase
 
                 EXPECT,
             ],
+            'function-import-named-like-type-used' => [
+                <<<'CODE'
+                <?php
+                use function Foo\object;
+                use function Foo\string;
+
+                $a = string('b');
+                $c = foo(object());
+                CODE,
+                <<<'EXPECT'
+                <?php
+                use function Foo\object;
+                use function Foo\string;
+
+                $a = string('b');
+                $c = foo(object());
+
+                EXPECT,
+            ],
             'function-import-unqualified-used' => [
                 <<<'CODE'
                 <?php

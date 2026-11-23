@@ -19,15 +19,15 @@ class TString extends AToken implements AType
     public static function parse(Parser $parser, PhpToken $source) : void
     {
         $text = strtolower($source->text);
+        $prev = $parser->getPrevParsed();
+        $isName = self::isMemberName($parser, $prev);
 
-        if ($text === 'string') {
+        if ($text === 'string' && ! $isName) {
             $parser->add($source, static::class);
             return;
         }
 
-        $prev = $parser->getPrevParsed();
-
-        $parseClass = self::isMemberName($parser, $prev) ? null : match ($text) {
+        $parseClass = $isName ? null : match ($text) {
             'true' => TTrue::class,
             'false' => TFalse::class,
             'null' => TNull::class,
@@ -256,6 +256,7 @@ class TString extends AToken implements AType
             $prev instanceof TFunction => true,
             $prev instanceof TReference => true,
             $prev instanceof TEnumCase => true,
+            $next?->is('(') === true => ! $prev instanceof TNew,
             $prev instanceof TConst => (bool) $next?->is('='),
             $prev instanceof TConstComma => (bool) $next?->is('='),
             $prev instanceof AnArgsOpener => (bool) $next?->is(':'),
