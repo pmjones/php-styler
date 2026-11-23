@@ -10,6 +10,11 @@ class TSemicolon extends AToken
 {
     public static function parse(Parser $parser, PhpToken $source) : void
     {
+        if ($parser->atCaseLabel()) {
+            $parser->parse($source, TCaseColon::class);
+            return;
+        }
+
         if ($parser->atNesting(TOpeningBraceless::class)) {
             $parser->parse($source, TClosingBraceless::class);
             return;

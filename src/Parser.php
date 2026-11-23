@@ -815,6 +815,14 @@ class Parser
         );
     }
 
+    public function atCaseLabel() : bool
+    {
+        return $this->atNesting(Token\TCase::class)
+            || $this->atNesting(Token\TDefaultCase::class)
+            || $this->atNesting(Token\TCaseAfterCase::class)
+            || $this->atNesting(Token\TDefaultAfterCase::class);
+    }
+
     public function atClassBody() : bool
     {
         return $this->atNesting(Token\TClasslikeOpeningBrace::class)
