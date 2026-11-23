@@ -157,6 +157,85 @@ class TConstTest extends TTestCase
                     TClassClosingBrace::class,
                 ],
             ],
+            'class-const-ternary-before-method' => [
+                <<<'CODE'
+                <?php
+                class Foo
+                {
+                    const A = 1 ? 2 : 3;
+                    const B = 1 ?: 2 ?: 3;
+
+                    public function f()
+                    {
+                    }
+                }
+                CODE,
+                [
+                    TPhpOpeningTag::class,
+                    TClass::class,
+                    TClassName::class,
+                    TClassOpeningBrace::class,
+                    TConst::class,
+                    TConstantName::class,
+                    TAssignConst::class,
+                    TIntegerLiteral::class,
+                    TTernaryQuestion::class,
+                    TIntegerLiteral::class,
+                    TTernaryColon::class,
+                    TIntegerLiteral::class,
+                    TConstEndSemicolon::class,
+                    TConst::class,
+                    TConstantName::class,
+                    TAssignConst::class,
+                    TIntegerLiteral::class,
+                    TElvisQuestion::class,
+                    TElvisColon::class,
+                    TIntegerLiteral::class,
+                    TElvisQuestion::class,
+                    TElvisColon::class,
+                    TIntegerLiteral::class,
+                    TConstEndSemicolon::class,
+                    TPublic::class,
+                    TFunction::class,
+                    TFunctionName::class,
+                    TParamsOpeningParen::class,
+                    TParamsClosingParen::class,
+                    TFunctionOpeningBrace::class,
+                    TFunctionClosingBrace::class,
+                    TClassClosingBrace::class,
+                ],
+            ],
+            'namespace-const-ternary-before-function' => [
+                <<<'CODE'
+                <?php
+                namespace X {
+                    const A = 1 ? 2 : 3;
+                    function f() {}
+                }
+                CODE,
+                [
+                    TPhpOpeningTag::class,
+                    TNamespace::class,
+                    TUnqualifiedName::class,
+                    TNamespaceOpeningBrace::class,
+                    TConst::class,
+                    TConstantName::class,
+                    TAssignConst::class,
+                    TIntegerLiteral::class,
+                    TTernaryQuestion::class,
+                    TIntegerLiteral::class,
+                    TTernaryColon::class,
+                    TIntegerLiteral::class,
+                    TNamespaceConstEndSemicolon::class,
+                    TFunction::class,
+                    TFunctionName::class,
+                    TParamsOpeningParen::class,
+                    TParamsClosingParen::class,
+                    TFunctionOpeningBrace::class,
+                    TFunctionClosingBrace::class,
+                    TNamespaceClosingBrace::class,
+                ],
+            ],
             'use-const-import' => [
                 <<<'CODE'
                 <?php

@@ -20,6 +20,10 @@ class TSemicolon extends AToken
             return;
         }
 
+        if ($parser->atNesting(ATernaryNesting::class, TConst::class)) {
+            $parser->popTernaryNesting();
+        }
+
         // TConst conditional: class body vs namespace
         if ($parser->getNesting() === TConst::class) {
             $parseClass = (
