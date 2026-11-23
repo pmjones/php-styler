@@ -51,6 +51,12 @@ class Source
     public function __construct(string $code)
     {
         $this->tokens = PhpToken::tokenize($code);
+
+        foreach ($this->tokens as $token) {
+            if ($token->is(T_COMMENT) && ! str_starts_with($token->text, '/*')) {
+                $token->text = rtrim($token->text);
+            }
+        }
     }
 
     public function offset() : int

@@ -2328,6 +2328,10 @@ class StylerTest extends TestCase
 
                 EXPECT,
             ],
+            'line-comment-trailing-whitespace-removed' => [
+                "<?php\n\$a = 1; // foo   \n# bar  \n\$b = 2; // baz ?>\n",
+                "<?php\n\$a = 1; // foo\n# bar\n\$b = 2; // baz\n?>\n",
+            ],
             'close-tag-ends-braceless-body' => [
                 "<ul><?php foreach (\$a as \$b) echo \$b ?></ul>",
                 "<ul><?php foreach (\$a as \$b) {\n    echo \$b;\n} ?></ul>",
