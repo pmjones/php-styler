@@ -654,6 +654,11 @@ class PlainFormat extends AFormat
             'spaceBefore' => false,
             'spaceAfter' => true,
         ],
+        Token\TForEndSemicolon::class => [
+            'spaceBefore' => false,
+            'spaceAfter' => true,
+            'lineBreakAfter' => true,
+        ],
         Token\TForOpeningBrace::class => [
             'lineBreakAfter' => true,
             'blankLineAfter' => false,
@@ -690,6 +695,11 @@ class PlainFormat extends AFormat
             'spaceAfter' => true,
             'lineBreakAfter' => true,
             'blankLineAfter' => false,
+        ],
+        Token\TForeachEndSemicolon::class => [
+            'spaceBefore' => false,
+            'spaceAfter' => true,
+            'lineBreakAfter' => true,
         ],
         Token\TForeachOpeningBrace::class => [
             'lineBreakAfter' => true,
@@ -1582,7 +1592,9 @@ class PlainFormat extends AFormat
             Token\TEnumClosingBrace::class,
             Token\TFinallyClosingBrace::class,
             Token\TForClosingBrace::class,
+            Token\TForEndSemicolon::class,
             Token\TForeachClosingBrace::class,
+            Token\TForeachEndSemicolon::class,
             Token\TFunctionClosingBrace::class,
             Token\TMagicMethodClosingBrace::class,
             Token\TIfClosingBrace::class,

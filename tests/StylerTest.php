@@ -2052,6 +2052,23 @@ class StylerTest extends TestCase
                 "<?php echo \$foo; ?>\n<p>bar</p>\n",
             ],
             'html-only' => ['&nbsp;', '&nbsp;'],
+            'loops-with-empty-bodies' => [
+                <<<'CODE'
+                <?php
+                for ($i = 0; $a[$i]; $i ++);
+                foreach ($a as $b);
+                $c = foo() . "x";
+                CODE,
+                <<<'EXPECT'
+                <?php
+                for ($i = 0; $a[$i]; $i ++);
+
+                foreach ($a as $b);
+
+                $c = foo() . "x";
+
+                EXPECT,
+            ],
             'expression-paren-after-block' => [
                 <<<'CODE'
                 <?php
