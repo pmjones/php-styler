@@ -10,13 +10,6 @@ class TPhpClosingTagContinuation extends AToken
 {
     public static function parse(Parser $parser, PhpToken $source) : void
     {
-        $parser->popTernaryNesting();
-
-        // closing tag acts as semicolon for short echo tags
-        if ($parser->atNesting(TEcho::class)) {
-            $parser->popNesting(TEcho::class);
-        }
-
         // only remove style-inserted line breaks; keep source-originating ones
         if (! $parser->source->hasPrevEol()) {
             $parser->removeTrailingLineBreaks();

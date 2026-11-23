@@ -2052,6 +2052,14 @@ class StylerTest extends TestCase
                 "<?php echo \$foo; ?>\n<p>bar</p>\n",
             ],
             'html-only' => ['&nbsp;', '&nbsp;'],
+            'close-tag-ends-braceless-body' => [
+                "<ul><?php foreach (\$a as \$b) echo \$b ?></ul>",
+                "<ul><?php foreach (\$a as \$b) {\n    echo \$b;\n} ?></ul>",
+            ],
+            'close-tag-at-end-ends-braceless-body' => [
+                "<?php if (\$a) foo() ?>",
+                "<?php if (\$a) {\n    foo();\n}\n\n?>\n",
+            ],
             'close-tag-newline-kept-as-written' => [
                 "<?php echo \"test\"; ?>\n",
                 "<?php echo \"test\";\n?>\n",
