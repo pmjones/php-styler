@@ -12,6 +12,7 @@ class TContinuationBraceless extends AToken
     public static function parse(Parser $parser, PhpToken $source) : void
     {
         $parser->add($source, TSemicolon::class);
+        $parser->parseTakenComment();
         $parser->popNesting(TOpeningBraceless::class);
 
         // The default arm enforces the invariant that a braceless-body

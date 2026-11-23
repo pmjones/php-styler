@@ -308,6 +308,29 @@ class Source
         return null;
     }
 
+    /**
+     * The index of a comment on the current line that an earlier line break
+     * has already taken, if any.
+     */
+    public function findTakenInlineComment() : ?int
+    {
+        $count = count($this->tokens);
+
+        for ($i = $this->offset + 1; $i < $count; $i ++) {
+            $token = $this->tokens[$i];
+
+            if (! $token->is(T_WHITESPACE)) {
+                return $token instanceof AToken && $token->isComment() ? $i : null;
+            }
+
+            if (self::hasEol($token->text)) {
+                return null;
+            }
+        }
+
+        return null;
+    }
+
     private function isInlineComment(PhpToken $token, int $index) : bool
     {
         if (! $token->is(T_COMMENT) && ! $token->is(T_DOC_COMMENT)) {

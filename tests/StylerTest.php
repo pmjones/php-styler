@@ -2297,6 +2297,37 @@ class StylerTest extends TestCase
                 "<pre><?php\n    /* foo */\n    for (\$i = 0; \$i < 1; \$i ++) {\n    }\n?></pre>",
                 "<pre><?php\n/* foo */\nfor (\$i = 0; \$i < 1; \$i ++) {\n}\n\n?></pre>",
             ],
+            'braceless-body-keeps-trailing-comment' => [
+                <<<'CODE'
+                <?php
+                if ($a) foo(); // c1
+                if ($a) return $b; // c2
+                if ($a) foo(); // c3
+                else bar(); // c4
+                while ($a) $a--; // c5
+                CODE,
+                <<<'EXPECT'
+                <?php
+                if ($a) {
+                    foo(); // c1
+                }
+
+                if ($a) {
+                    return $b; // c2
+                }
+
+                if ($a) {
+                    foo(); // c3
+                } else {
+                    bar(); // c4
+                }
+
+                while ($a) {
+                    $a --; // c5
+                }
+
+                EXPECT,
+            ],
             'close-tag-ends-braceless-body' => [
                 "<ul><?php foreach (\$a as \$b) echo \$b ?></ul>",
                 "<ul><?php foreach (\$a as \$b) {\n    echo \$b;\n} ?></ul>",

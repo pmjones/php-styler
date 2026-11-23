@@ -654,8 +654,29 @@ class Parser
             );
     }
 
+    /**
+     * Parse now the comment that the last statement's line break took, so
+     * a closing brace added after the statement comes after the comment.
+     */
+    public function parseTakenComment() : void
+    {
+        $index = $this->source->findTakenInlineComment();
+
+        if ($index === null) {
+            return;
+        }
+
+        $this->source->setOffset($index);
+        $comment = $this->source->current();
+
+        /** @var class-string<AToken> $tokenClass */
+        $tokenClass = $this->getTokenClass($comment);
+        $this->parse($comment, $tokenClass);
+    }
+
     public function endBracelessBody(PhpToken $source) : void
     {
+        $this->parseTakenComment();
         $isContinuation = $this->continuesBracelessIf();
         $this->popNesting(Token\TOpeningBraceless::class);
 
