@@ -143,7 +143,7 @@ class NormalizeImports extends ATokenRule
                 || $token instanceof TConstName
                 || $token instanceof TUnknownString
             ) {
-                $usedNames[$token->text] = true;
+                $usedNames[strtolower($token->text)] = true;
             }
 
             if (
@@ -151,7 +151,7 @@ class NormalizeImports extends ATokenRule
                 || $token instanceof TFunctionCallQualified
             ) {
                 $parts = explode('\\', $token->text);
-                $usedNames[$parts[0]] = true;
+                $usedNames[strtolower($parts[0])] = true;
             }
 
             if ($token instanceof ADocblock) {
@@ -227,7 +227,10 @@ class NormalizeImports extends ATokenRule
         foreach ($block as $statementTokens) {
             $effectiveName = $this->effectiveName($statementTokens);
 
-            if ($effectiveName === null || ! isset($usedNames[$effectiveName])) {
+            if (
+                $effectiveName === null
+                || ! isset($usedNames[strtolower($effectiveName)])
+            ) {
                 continue;
             }
 
@@ -372,7 +375,7 @@ class NormalizeImports extends ATokenRule
                 $segment = rtrim($segment, '.');
 
                 if ($segment !== '' && $segment[0] !== '$') {
-                    $usedNames[$segment] = true;
+                    $usedNames[strtolower($segment)] = true;
                 }
             }
         }

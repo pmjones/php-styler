@@ -274,6 +274,26 @@ class NormalizeImportsTest extends TestCase
 
                 EXPECT,
             ],
+            'imports-used-in-another-case' => [
+                <<<'CODE'
+                <?php
+                use Foo\Bar;
+                use function Foo\bazDib;
+
+                new bar();
+                BAZDIB();
+                CODE,
+                <<<'EXPECT'
+                <?php
+                use Foo\Bar;
+
+                use function Foo\bazDib;
+
+                new bar();
+                BAZDIB();
+
+                EXPECT,
+            ],
             'function-import-unqualified-used' => [
                 <<<'CODE'
                 <?php
