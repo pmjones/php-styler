@@ -523,6 +523,10 @@ class Splitter
                 $lines[$i]->indent += $bump;
                 $lines[$i]->isExpanded = true;
             }
+
+            if ($closerFirst === $lastToken->closingToken) {
+                $closerLine->indent = max($closerLine->indent, $expectedIndent - 1);
+            }
         }
 
         return $lines;

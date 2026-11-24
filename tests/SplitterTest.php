@@ -75,6 +75,46 @@ class SplitterTest extends TestCase
                 <?php //c ?><p>aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa</p>
                 EXPECT,
             ],
+            'closer-follows-opener-on-continuation-line' => [
+                <<<'CODE'
+                <?php
+                $x = $aaaaaaaaaaaaaaaa + $bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb + [1, 2, 3, 4];
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                $x = $aaaaaaaaaaaaaaaa
+                    + $bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+                    + [
+                        1,
+                        2,
+                        3,
+                        4,
+                    ];
+
+                EXPECT,
+            ],
+            'closer-stays-under-opener-around-own-line-comment' => [
+                <<<'CODE'
+                <?php
+                function f()
+                {
+                    return new User(
+                        /* ... */
+                    );
+                }
+                CODE,
+                <<<'EXPECT'
+                <?php
+                function f()
+                {
+                    return new User(
+                        /* ... */
+                    );
+                }
+
+                EXPECT,
+            ],
             'dynamic-method-call-splits-with-its-chain' => [
                 <<<'CODE'
                 <?php
