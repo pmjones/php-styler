@@ -17,6 +17,10 @@ class RemoveLeadingWhitespaceTest extends TestCase
         return [
             'leading-spaces' => ["   <?php\necho 1;\n", "<?php\necho 1;\n"],
             'leading-newlines' => ["\n\n<?php\necho 2;\n", "<?php\necho 2;\n"],
+            'leading-spaces-before-split-line' => [
+                "  <?php\necho \$a->bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb()->ccccccccccccccccccccccccccccccc();\n",
+                "<?php\n\necho \$a->bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb()\n    ->ccccccccccccccccccccccccccccccc();\n",
+            ],
             'leading-mixed-whitespace' => [
                 " \t\n \t <?php\necho 3;\n",
                 "<?php\necho 3;\n",
