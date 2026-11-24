@@ -2113,6 +2113,10 @@ class StylerTest extends TestCase
                 "<?php echo \$foo; ?>\n<p>bar</p>\n",
             ],
             'html-only' => ['&nbsp;', '&nbsp;'],
+            'closing-brace-in-tag-after-closing-tag-keeps-space' => [
+                "<?php if (\$a) { ?>\n<?php } ?>\n<p>bar</p>",
+                "<?php if (\$a) { ?>\n<?php } ?>\n<p>bar</p>",
+            ],
             'dollar-brace-interpolation-with-offset' => [
                 <<<'CODE'
                 <?php
