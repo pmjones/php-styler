@@ -859,6 +859,31 @@ class SplitterTest extends TestCase
 
                 EXPECT,
             ],
+            'in-string-method-call-leaves-earlier-splits' => [
+                <<<'CODE'
+                <?php
+                $a = $bbbbbbbbbbbbbbbb . $cccccccccccccccc . $dddddddd;
+                $e = "{$f->g()}";
+                $h = $iiiiiiiiiiiiiiii . $jjjjjjjjjjjjjjjj . $kkkkkkkk;
+                $l = "{$m->{$n}()}";
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                $a = $bbbbbbbbbbbbbbbb
+                    . $cccccccccccccccc
+                    . $dddddddd;
+
+                $e = "{$f->g()}";
+
+                $h = $iiiiiiiiiiiiiiii
+                    . $jjjjjjjjjjjjjjjj
+                    . $kkkkkkkk;
+
+                $l = "{$m->{$n}()}";
+
+                EXPECT,
+            ],
             'own-line-comments-in-sibling-arrays' => [
                 <<<'CODE'
                 <?php

@@ -16,7 +16,11 @@ class TDynamicMemberClosingBrace extends AToken implements AnExpressionClosingBr
             TDynamicMemberOpeningBrace::class,
         );
 
-        if ($parser->source->peek()?->is('(') && $parser->lastSplit !== null) {
+        if (
+            $parser->source->peek()?->is('(')
+            && $parser->lastSplit !== null
+            && ! $parser->inEncapsedString()
+        ) {
             if ($parser->lastSplit instanceof TSplitStaticMember) {
                 $parser->replaceLastSplit(
                     new TSplitStaticMethodCall(AToken::SYNTHETIC, ''),

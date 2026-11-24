@@ -214,7 +214,7 @@ class TString extends AToken implements AType
 
         if ($parser->source->peek()?->is('(')) {
             if ($prev?->is([T_OBJECT_OPERATOR, T_NULLSAFE_OBJECT_OPERATOR])) {
-                if ($parser->lastSplit !== null) {
+                if ($prev instanceof AnObjectOperator) {
                     $parser->replaceLastSplit(
                         new TSplitMethodCall(AToken::SYNTHETIC, ''),
                     );
