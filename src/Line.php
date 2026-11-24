@@ -5,6 +5,7 @@ namespace PhpStyler;
 
 use PhpStyler\Token\ACommaListOpener;
 use PhpStyler\Token\AComment;
+use PhpStyler\Token\AnOpeningStructure;
 use PhpStyler\Token\ASplittable;
 use PhpStyler\Token\ASplittableComma;
 use PhpStyler\Token\AToken;
@@ -226,6 +227,18 @@ class Line
         $token = $this->tokens[$i] ?? null;
 
         return $token !== null && $token->isContent() ? $token : null;
+    }
+
+    /**
+     * Whether the line's last code token ends a statement or opens a
+     * block, so that a blank line may follow it.
+     */
+    public function endsStatement() : bool
+    {
+        $last = $this->lastNonCommentToken();
+
+        return $last?->endsStatement() === true
+            || $last instanceof AnOpeningStructure;
     }
 
     public function lastNonCommentToken() : ?AToken

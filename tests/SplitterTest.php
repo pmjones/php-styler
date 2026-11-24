@@ -840,6 +840,25 @@ class SplitterTest extends TestCase
 
                 EXPECT,
             ],
+            'adjacent-split-statements-separated' => [
+                <<<'CODE'
+                <?php
+                $a = $bbbbbbbbbbbbbbbb . $cccccccccccccccc . $dddddddd;
+                $e = $ffffffffffffffff . $gggggggggggggggg . $hhhhhhhh;
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                $a = $bbbbbbbbbbbbbbbb
+                    . $cccccccccccccccc
+                    . $dddddddd;
+
+                $e = $ffffffffffffffff
+                    . $gggggggggggggggg
+                    . $hhhhhhhh;
+
+                EXPECT,
+            ],
             'own-line-comments-in-sibling-arrays' => [
                 <<<'CODE'
                 <?php
@@ -934,7 +953,6 @@ class SplitterTest extends TestCase
                         ],
                         2,
                     ],
-
                     // comment
                     'b' => 1,
                 ];

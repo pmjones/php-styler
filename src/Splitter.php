@@ -853,8 +853,7 @@ class Splitter
         return $above->wasSplit !== $below->wasSplit
             && ! $above->isBlank()
             && ! $below->isBlank()
-            && $last?->isOpener() !== true
-            && $first?->openingToken === null
+            && $above->endsStatement()
             && $last?->style?->blankLineAfter !== false
             && $first?->style?->blankLineBefore !== false;
     }

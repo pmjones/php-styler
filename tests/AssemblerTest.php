@@ -1096,9 +1096,6 @@ class AssemblerTest extends \PHPUnit\Framework\TestCase
                         TMatchReturnComma::class,
                     ],
                     [
-                        TBlankLine::class,
-                    ],
-                    [
                         TDefaultMatch::class,
                     ],
                     [
