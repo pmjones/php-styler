@@ -1687,6 +1687,26 @@ class StylerTest extends TestCase
 
                 EXPECT,
             ],
+            'alt-switch-ends-at-switch-indent' => [
+                <<<'CODE'
+                <?php switch ($a): case 1: b(); break; default: c(); endswitch;
+                switch ($d): endswitch;
+                e();
+                CODE,
+                <<<'EXPECT'
+                <?php switch ($a):
+                    case 1:
+                        b();
+                        break;
+                    default:
+                        c();
+                endswitch;
+                switch ($d):
+                endswitch;
+                e();
+
+                EXPECT,
+            ],
             'alt-foreach' => [
                 <<<'CODE'
                 <?php foreach ($arr as $v): echo $v; endforeach;
@@ -2495,7 +2515,7 @@ class StylerTest extends TestCase
                         break;
                     default:
                         break;
-                    endswitch;
+                endswitch;
 
                 EXPECT,
             ],

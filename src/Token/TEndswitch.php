@@ -32,6 +32,10 @@ class TEndswitch extends AToken implements AClosingStructure
         $parser->popNesting(TSwitch::class);
         $parser->indentDecr();
 
+        if ($closesCase) {
+            $parser->indentDecr();
+        }
+
         $parser->add(
             $source,
             $closesCase ? TEndswitchAfterCase::class : self::class,
