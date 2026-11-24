@@ -10,26 +10,26 @@ class TDynamicMemberClosingBrace extends AToken implements AnExpressionClosingBr
 {
     public static function parse(Parser $parser, PhpToken $source) : void
     {
-        $parser->closeNesting(
+        $closer = $parser->closeNesting(
             $source,
             self::class,
             TDynamicMemberOpeningBrace::class,
         );
 
+        $opener = $closer->openingToken;
+
         if (
-            $parser->source->peek()?->is('(')
-            && $parser->lastSplit !== null
+            $opener instanceof TDynamicMemberOpeningBrace
+            && $opener->memberSplit !== null
+            && $parser->source->peek()?->is('(')
             && ! $parser->inEncapsedString()
         ) {
-            if ($parser->lastSplit instanceof TSplitStaticMember) {
-                $parser->replaceLastSplit(
-                    new TSplitStaticMethodCall(AToken::SYNTHETIC, ''),
-                );
-            } else {
-                $parser->replaceLastSplit(
-                    new TSplitMethodCall(AToken::SYNTHETIC, ''),
-                );
-            }
+            $parser->replaceSplit(
+                $opener->memberSplit,
+                $opener->memberSplit instanceof TSplitStaticMember
+                    ? new TSplitStaticMethodCall(AToken::SYNTHETIC, '')
+                    : new TSplitMethodCall(AToken::SYNTHETIC, ''),
+            );
         }
     }
 }

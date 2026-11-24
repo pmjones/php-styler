@@ -50,6 +50,20 @@ class SplitterTest extends TestCase
 
                 EXPECT,
             ],
+            'dynamic-method-call-splits-with-its-chain' => [
+                <<<'CODE'
+                <?php
+                $foo->getRenderer()->viewBuilder()->{'set' . ucfirst($method)}($config);
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                $foo->getRenderer()
+                    ->viewBuilder()
+                    ->{'set' . ucfirst($method)}($config);
+
+                EXPECT,
+            ],
             'first-class-callable-not-expanded' => [
                 <<<'CODE'
                 <?php
@@ -1027,6 +1041,21 @@ class SplitterTest extends TestCase
                 someLongFunctionName(
                     $firstObject->someLongMethodName(),
                     $secondObject->anotherLongMethodName(),
+                );
+
+                EXPECT,
+            ],
+
+            'dynamic-method-name-kept-whole' => [
+                <<<'CODE'
+                <?php
+                $this->_tableMetadata[$rawName][$type] = $this->{'loadTable' . ucfirst($type)}($rawName);
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                $this->_tableMetadata[$rawName][$type] = $this->{'loadTable' . ucfirst($type)}(
+                    $rawName,
                 );
 
                 EXPECT,

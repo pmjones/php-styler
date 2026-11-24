@@ -345,16 +345,53 @@ class Parser
             && $this->lastSplitIndex < count($this->parsed)
             && $this->parsed[$this->lastSplitIndex] === $this->lastSplit
         ) {
-            if (
-                $this->lastSplit instanceof Token\TSplitFluent
-                && $replacement instanceof Token\TSplitFluent
-            ) {
-                $replacement->chainIndex = $this->lastSplit->chainIndex;
-                $replacement->chainPosition = $this->lastSplit->chainPosition;
-            }
+            $this->replaceSplitAt(
+                $this->lastSplitIndex,
+                $this->lastSplit,
+                $replacement,
+            );
+        }
+    }
 
-            $replacement->depth = $this->lastSplit->depth;
-            $this->parsed[$this->lastSplitIndex] = $replacement;
+    public function replaceSplit(
+        Token\TSplit $split,
+        Token\TSplit $replacement,
+    ) : void
+    {
+        $this->scanParsedTrail(
+            function (
+                AToken $token,
+                int $index,
+            ) use ($split, $replacement) : ?bool {
+                if ($token !== $split) {
+                    return null;
+                }
+
+                $this->replaceSplitAt($index, $split, $replacement);
+
+                return true;
+            },
+        );
+    }
+
+    private function replaceSplitAt(
+        int $index,
+        Token\TSplit $split,
+        Token\TSplit $replacement,
+    ) : void
+    {
+        if (
+            $split instanceof Token\TSplitFluent
+            && $replacement instanceof Token\TSplitFluent
+        ) {
+            $replacement->chainIndex = $split->chainIndex;
+            $replacement->chainPosition = $split->chainPosition;
+        }
+
+        $replacement->depth = $split->depth;
+        $this->parsed[$index] = $replacement;
+
+        if ($split === $this->lastSplit) {
             $this->lastSplit = $replacement;
         }
     }

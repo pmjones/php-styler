@@ -45,5 +45,14 @@ interface ASplittable
 
     public const OTHER_PAREN = 170;
 
-    public const ELEMENT_BRACKET = 180;
+    /**
+     * Ranks after every split inside a deferred group except an element
+     * bracket.
+     */
+    public const ELEMENT_BRACKET = 400;
+
+    /**
+     * Added to the priority of a split inside a deferred group.
+     */
+    public const DEFERRED = 200;
 }

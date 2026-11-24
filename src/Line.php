@@ -5,6 +5,7 @@ namespace PhpStyler;
 
 use PhpStyler\Token\ACommaListOpener;
 use PhpStyler\Token\AComment;
+use PhpStyler\Token\ADeferredGroupOpener;
 use PhpStyler\Token\AnOpeningStructure;
 use PhpStyler\Token\ASplittable;
 use PhpStyler\Token\ASplittableComma;
@@ -562,11 +563,37 @@ class Line
     }
 
     /**
+     * @return array<int, int> extra split priority, keyed by token index
+     */
+    private function deferredOffsets() : array
+    {
+        $offsets = [];
+
+        foreach ($this->tokens as $i => $token) {
+            if (
+                ! $token instanceof ADeferredGroupOpener
+                || $token->closingToken === null
+            ) {
+                continue;
+            }
+
+            $closerPos = $this->findTokenIndex($token->closingToken) ?? $i;
+
+            for ($j = $i + 1; $j < $closerPos; $j ++) {
+                $offsets[$j] = ($offsets[$j] ?? 0) + ASplittable::DEFERRED;
+            }
+        }
+
+        return $offsets;
+    }
+
+    /**
      * @return array<int, array{int, int, bool}>
      */
     public function collectExpansionPairs() : array
     {
         $result = [];
+        $deferred = $this->deferredOffsets();
 
         foreach ($this->topLevelPairs() as [$openerPos, $closerPos, $opener]) {
             $first = $this->tokens[$openerPos + 1];
@@ -575,7 +602,9 @@ class Line
                 continue;
             }
 
-            $priority = $opener->expandPriority() ?? ASplittable::OTHER_PAREN;
+            $priority = ($opener->expandPriority() ?? ASplittable::OTHER_PAREN)
+                + ($deferred[$openerPos] ?? 0);
+
             $commaList = $opener instanceof ACommaListOpener;
             $result[$priority] ??= [$openerPos, $closerPos, $commaList];
         }
@@ -595,6 +624,7 @@ class Line
         $splits = [];
         $depth = PHP_INT_MAX;
         $last = array_key_last($tokens);
+        $deferred = $this->deferredOffsets();
 
         foreach ($this->getTopLevelTokens() as $i => $token) {
             if ($i > 0 && $token instanceof TSplit) {
@@ -611,7 +641,7 @@ class Line
                 continue;
             }
 
-            $order = $token->splitPriority();
+            $order = $token->splitPriority() + ($deferred[$i] ?? 0);
 
             $groups[$order] ??= [
                 'priority' => $order,
