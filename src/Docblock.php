@@ -63,4 +63,15 @@ class Docblock
         public readonly array $tags,
     ) {
     }
+
+    public function hasTag(string $name) : bool
+    {
+        foreach ($this->tags as $tag) {
+            if ($tag->name === $name) {
+                return true;
+            }
+        }
+
+        return false;
+    }
 }

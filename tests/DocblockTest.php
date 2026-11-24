@@ -58,4 +58,12 @@ class DocblockTest extends TestCase
         $this->assertStringContainsString('summary', $doc->text);
         $this->assertNotEmpty($doc->tags);
     }
+
+    public function testHasTag() : void
+    {
+        $doc = Docblock::parse("/**\n * see @foo\n * @bar-baz\n */");
+        $this->assertTrue($doc->hasTag('bar-baz'));
+        $this->assertFalse($doc->hasTag('bar'));
+        $this->assertFalse($doc->hasTag('foo'));
+    }
 }

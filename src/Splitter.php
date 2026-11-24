@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace PhpStyler;
 
 use PhpStyler\Token\AComment;
+use PhpStyler\Token\ADocblock;
 use PhpStyler\Token\ASplittable;
 use PhpStyler\Token\AToken;
 use PhpStyler\Token\TBlankLine;
@@ -455,8 +456,8 @@ class Splitter
 
             foreach ($line->getTokens() as $token) {
                 if (
-                    $token->isComment()
-                    && str_contains($token->text, '@php-styler-expansive')
+                    $token instanceof ADocblock
+                    && $token->getDocblock()->hasTag('php-styler-expansive')
                 ) {
                     $markNext = true;
                     break;
