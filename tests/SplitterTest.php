@@ -134,6 +134,173 @@ class SplitterTest extends TestCase
 
                 EXPECT,
             ],
+            'own-line-directive-keeps-next-line-whole' => [
+                <<<'CODE'
+                <?php
+                // @phpstan-ignore booleanOr.alwaysTrue
+                assert($alphaaaaaa || $bravoooooo || $charlie);
+                CODE,
+                <<<'EXPECT'
+                <?php
+                // @phpstan-ignore booleanOr.alwaysTrue
+                assert($alphaaaaaa || $bravoooooo || $charlie);
+
+                EXPECT,
+            ],
+            'trailing-directive-keeps-its-line-whole' => [
+                <<<'CODE'
+                <?php
+                $result = foo($alphaaaa, $bravoooo); // @phpstan-ignore argument.type
+                CODE,
+                <<<'EXPECT'
+                <?php
+                $result = foo($alphaaaa, $bravoooo); // @phpstan-ignore argument.type
+
+                EXPECT,
+            ],
+            'directive-keeps-its-line-whole-inside-split-statement' => [
+                <<<'CODE'
+                <?php
+                $a = [
+                    'x' => 1,
+                    // @phpstan-ignore argument.type
+                    'y' => foo($alphaaaaaaa, $bravoooooooo, $c),
+                ];
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                $a = [
+                    'x' => 1,
+                    // @phpstan-ignore argument.type
+                    'y' => foo($alphaaaaaaa, $bravoooooooo, $c),
+                ];
+
+                EXPECT,
+            ],
+            'directive-keeps-commas-of-its-line' => [
+                <<<'CODE'
+                <?php
+                $a = foo(
+                    $b, $c, // @phpstan-ignore argument.type
+                    $d,
+                );
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                $a = foo(
+                    $b, $c, // @phpstan-ignore argument.type
+                    $d,
+                );
+
+                EXPECT,
+            ],
+            'phpcs-ignore-keeps-line-whole' => [
+                <<<'CODE'
+                <?php
+                // phpcs:ignore Generic.Foo
+                $result = foo($alphaaaaa, $bravoooo, $charlie);
+                $result = foo($alphaaaaa, $bravoooo); // phpcs:ignore
+                CODE,
+                <<<'EXPECT'
+                <?php
+                // phpcs:ignore Generic.Foo
+                $result = foo($alphaaaaa, $bravoooo, $charlie);
+                $result = foo($alphaaaaa, $bravoooo); // phpcs:ignore
+
+                EXPECT,
+            ],
+            'code-coverage-ignore-keeps-only-its-own-line' => [
+                <<<'CODE'
+                <?php
+                // @codeCoverageIgnore
+                $result = foo($alphaaaaa, $bravoooo, $charlie);
+                $result = foo($alphaaaa, $bravo); // @codeCoverageIgnore
+                CODE,
+                <<<'EXPECT'
+                <?php
+                // @codeCoverageIgnore
+                $result = foo(
+                    $alphaaaaa,
+                    $bravoooo,
+                    $charlie,
+                );
+
+                $result = foo($alphaaaa, $bravo); // @codeCoverageIgnore
+
+                EXPECT,
+            ],
+            'pieces-under-a-directive-opener-indent' => [
+                <<<'CODE'
+                <?php
+                // @phpstan-ignore x
+                if (fooooooooooooo($alphaaaaaaa, $bravo)
+                    // @phpstan-ignore y
+                    || barrrrrrrrrrr($charlieeeeee, $delta)
+                ) {
+                    return;
+                }
+                if ($alphaaaaaaaaaaaa // @phpstan-ignore x
+                    || $bravooooooooooooooooo) {
+                    return;
+                }
+                CODE,
+                <<<'EXPECT'
+                <?php
+                // @phpstan-ignore x
+                if (fooooooooooooo($alphaaaaaaa, $bravo)
+                    // @phpstan-ignore y
+                    || barrrrrrrrrrr($charlieeeeee, $delta)
+                ) {
+                    return;
+                }
+
+                if ($alphaaaaaaaaaaaa // @phpstan-ignore x
+                    || $bravooooooooooooooooo
+                ) {
+                    return;
+                }
+
+                EXPECT,
+            ],
+            'pieces-above-a-directive-closer-indent' => [
+                <<<'CODE'
+                <?php
+                if ($alphaaaaaaaaaaaa
+                    // @phpstan-ignore x
+                    || $bravooooooooooooooooo || $charlie) {
+                    return;
+                }
+                CODE,
+                <<<'EXPECT'
+                <?php
+                if ($alphaaaaaaaaaaaa
+                    // @phpstan-ignore x
+                    || $bravooooooooooooooooo || $charlie) {
+                    return;
+                }
+
+                EXPECT,
+            ],
+            'non-directive-docblock-does-not-keep-line-whole' => [
+                <<<'CODE'
+                <?php
+                /** @var Foo $result */
+                $result = foo($alphaaaaa, $bravoooo, $charlie);
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                /** @var Foo $result */
+                $result = foo(
+                    $alphaaaaa,
+                    $bravoooo,
+                    $charlie,
+                );
+
+                EXPECT,
+            ],
             'dynamic-method-call-splits-with-its-chain' => [
                 <<<'CODE'
                 <?php
@@ -1182,6 +1349,38 @@ class SplitterTest extends TestCase
 
                 /** Not @php-styler-expansive */
                 $d = [3, 4];
+
+                EXPECT,
+            ],
+
+            'directive-line-not-split-around-a-later-closer' => [
+                <<<'CODE'
+                <?php
+                foo($b, [1, 2], function () { // @phpstan-ignore x
+                    return 1;
+                });
+                CODE,
+                <<<'EXPECT'
+                <?php
+                foo($b, [1, 2], function () { // @phpstan-ignore x
+                    return 1;
+                });
+
+                EXPECT,
+            ],
+
+            'brace-before-trailing-directive-stays-on-its-line' => [
+                <<<'CODE'
+                <?php
+                function foo() : ?string { // @phpstan-ignore return.unusedType
+                    return 'a';
+                }
+                CODE,
+                <<<'EXPECT'
+                <?php
+                function foo() : ?string { // @phpstan-ignore return.unusedType
+                    return 'a';
+                }
 
                 EXPECT,
             ],

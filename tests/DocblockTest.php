@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace PhpStyler;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class DocblockTest extends TestCase
@@ -65,5 +66,36 @@ class DocblockTest extends TestCase
         $this->assertTrue($doc->hasTag('bar-baz'));
         $this->assertFalse($doc->hasTag('bar'));
         $this->assertFalse($doc->hasTag('foo'));
+    }
+
+    /** @return array<string, array{string, bool, bool}> */
+    public static function provideLineDirectives() : array
+    {
+        return [
+            'phpstan-ignore' => ['// @phpstan-ignore a.b', true, true],
+            'phpstan-ignore-line' => ['// @phpstan-ignore-line', true, false],
+            'phpstan-ignore-next-line' => ['/** @phpstan-ignore-next-line */', false, true],
+            'code-coverage-ignore' => ['# @codeCoverageIgnore', true, false],
+            'code-coverage-ignore-start' => ['// @codeCoverageIgnoreStart', false, false],
+            'coding-standards-ignore-line' => ['// @codingStandardsIgnoreLine', true, true],
+            'phpcs-ignore' => ['// phpcs:ignore Generic.Foo', true, true],
+            'phpcs-ignore-file' => ['// phpcs:ignoreFile', false, false],
+            'phpcs-disable' => ['// phpcs:disable', false, false],
+            'phpcs-not-first' => ['// see phpcs:ignore', false, false],
+            'var' => ['/** @var Foo $foo */', false, false],
+            'not-first' => ['// see @phpstan-ignore', false, false],
+        ];
+    }
+
+    #[DataProvider('provideLineDirectives')]
+    public function testLineDirectives(
+        string $comment,
+        bool $coversOwnLine,
+        bool $coversNextLine,
+    ) : void
+    {
+        $doc = Docblock::parse($comment);
+        $this->assertSame($coversOwnLine, $doc->coversOwnLine());
+        $this->assertSame($coversNextLine, $doc->coversNextLine());
     }
 }

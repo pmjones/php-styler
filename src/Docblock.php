@@ -74,4 +74,34 @@ class Docblock
 
         return false;
     }
+
+    /**
+     * Whether a tool reads this comment, at the end of a line of code, as a
+     * directive for that line.
+     */
+    public function coversOwnLine() : bool
+    {
+        return $this->hasTag('phpstan-ignore')
+            || $this->hasTag('phpstan-ignore-line')
+            || $this->hasTag('codeCoverageIgnore')
+            || $this->hasTag('codingStandardsIgnoreLine')
+            || $this->isPhpcsIgnore();
+    }
+
+    /**
+     * Whether a tool reads this comment, on a line of its own, as a directive
+     * for the line after it.
+     */
+    public function coversNextLine() : bool
+    {
+        return $this->hasTag('phpstan-ignore')
+            || $this->hasTag('phpstan-ignore-next-line')
+            || $this->hasTag('codingStandardsIgnoreLine')
+            || $this->isPhpcsIgnore();
+    }
+
+    private function isPhpcsIgnore() : bool
+    {
+        return preg_match('/^phpcs:ignore(\s|$)/', $this->text) === 1;
+    }
 }

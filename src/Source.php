@@ -319,6 +319,18 @@ class Source
     }
 
     /**
+     * Whether the comment that ends the current line is a directive for
+     * that line.
+     */
+    public function hasUpcomingLineDirective() : bool
+    {
+        $index = $this->findUpcomingInlineComment();
+
+        return $index !== null
+            && Docblock::parse($this->tokens[$index]->text)->coversOwnLine();
+    }
+
+    /**
      * The index of a comment on the current line that an earlier line break
      * has already taken, if any.
      */

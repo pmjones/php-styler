@@ -29,7 +29,7 @@ PHP code formatter that parses source into custom token objects, applies transfo
 1. **Parse** (`Parser`) — tokenizes PHP into `AToken` objects, tracking nesting and paren depth. The Parser also handles modifier ordering and missing-visibility insertion directly during tokenization (via `handleModifier()`, `atClassBody()`, `hasPrevVisibility()`), and always adds control structure braces. Token classes can detect abstract property hooks via nesting (`atNesting()`) and parsed-token inspection (`hasPrev()`, `getParsedAt()`), and reorder hook tokens at the closing brace (`swapParsedAt()`).
 2. **TokenRules** — `TokenRule` implementations transform the token array (e.g., `NormalizeImports`, `NormalizeTypeOrder`)
 3. **Assemble** (`Assembler`) — groups tokens into `Line` objects by indent level
-4. **Split** (`Splitter`) — enforces line-length limits via prioritized split points; runs `normalizeIndents` twice (before and after expansion)
+4. **Split** (`Splitter`) — enforces line-length limits via prioritized split points; runs `normalizeIndents` twice (before and after expansion). Every pass that breaks a line asks `Line::mayBreakAt()` first, which refuses to break a source line that a tool directive covers (`Docblock::coversOwnLine()` / `coversNextLine()`)
 5. **LineRules** — `LineRule` implementations transform lines (e.g., `MergeParenBrace`, `NormalizeMemberSpacing`)
 6. **Render** — each `Line` renders its tokens to string with indentation
 

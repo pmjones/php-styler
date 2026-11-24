@@ -79,6 +79,9 @@ abstract class AToken extends PhpToken
 
     public ?Style $style = null;
 
+    /** Whether a directive comment covers the source line this token starts on. */
+    public bool $pinned = false;
+
     // @codeCoverageIgnoreStart
     // __debugInfo is only invoked by var_dump / print_r during interactive
     // debugging; the production pipeline never calls it
@@ -99,6 +102,12 @@ abstract class AToken extends PhpToken
     }
 
     // @codeCoverageIgnoreEnd
+
+    /** The source line this token ends on. */
+    public function lastLine() : int
+    {
+        return $this->line + substr_count(rtrim($this->text, "\r\n"), "\n");
+    }
 
     public function isIgnorable() : bool
     {

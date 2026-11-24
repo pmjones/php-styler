@@ -21,6 +21,7 @@ class TTest extends \PHPUnit\Framework\TestCase
             'openingToken' => null,
             'closingToken' => null,
             'style' => null,
+            'pinned' => false,
         ];
 
         $this->assertSame($expect, $fake->__debugInfo());

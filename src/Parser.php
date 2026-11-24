@@ -229,7 +229,18 @@ class Parser
     public function add(PhpToken $source, string $tokenClass) : AToken
     {
         $style = $this->getStyle($tokenClass);
-        $this->applyStyleBefore($style);
+
+        $keepOnLine = $style->lineBreakBefore === true
+            && is_a($tokenClass, Token\AnOpeningStructure::class, true)
+            && $this->source->hasUpcomingLineDirective();
+
+        if ($keepOnLine) {
+            $this->removePrevWhitespace();
+            $this->space();
+        } else {
+            $this->applyStyleBefore($style);
+        }
+
         $token = $this->createToken($source, $tokenClass, $style);
 
         $splitBefore = $token->splitBefore($this);
@@ -247,7 +258,8 @@ class Parser
         }
 
         $ownLine = $token instanceof Token\AnOpeningStructure
-            && $style->lineBreakBefore === true;
+            && $style->lineBreakBefore === true
+            && ! $keepOnLine;
 
         $this->applyStyleAfter($style, takeComment: ! $ownLine);
 

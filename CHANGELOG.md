@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Added
+
+- Lines covered by a line-scoped tool directive are kept whole: no split
+  inside them, and no brace moved off a line that a directive ends. The
+  directives are `@phpstan-ignore`, `@phpstan-ignore-line`,
+  `@phpstan-ignore-next-line`, `@codeCoverageIgnore`, `phpcs:ignore` and
+  `@codingStandardsIgnoreLine`. A directive at the end of a line covers that
+  line, and one on a line of its own covers the next line. A covered line
+  may be longer than the maximum line length.
+
 ### Renamed (potentially breaking for custom styles and library extenders)
 
 - `NormalizeTrailingCommas` is now a token rule:

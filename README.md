@@ -341,18 +341,24 @@ example, if it contains a very long string literal.
 
 ### Line-Scoped Directives
 
-Some tools read comments as directives that apply to one specific line, such
-as `// @phpstan-ignore`, `// @codeCoverageIgnore`, and `// phpcs:ignore`.
-PHP-Styler does not recognize these, so reformatting can separate a directive
-from the code it covers:
+Some tools read a comment as a directive for one line of code. PHP-Styler
+keeps each line these directives cover whole: it does not split the line, and
+it does not move a brace off a line that a directive ends.
 
-- When a statement is split across lines, the code a directive refers to may
-  land on a later line than the one the directive covers.
-- When a brace moves to the next line, an end-of-line comment after the brace
-  moves into the body.
+- `@phpstan-ignore`, `@phpstan-ignore-line`, `@phpstan-ignore-next-line`
+- `@codeCoverageIgnore`
+- `phpcs:ignore`, `@codingStandardsIgnoreLine`
 
-Re-run those tools after styling. PHPStan, for example, reports an ignore
-directive that no longer matches an error, which shows where to move it.
+A directive at the end of a line covers that line. A directive on a line of
+its own covers the next line, except `@phpstan-ignore-line` and
+`@codeCoverageIgnore`, which cover only a line they end. As with
+`@php-styler-expansive`, the directive must come first in its comment line.
+
+A covered line may end up longer than the maximum line length. PHP-Styler
+still moves code that its styles always put on a line of its own, such as a
+closure body, or a second statement on the line. Re-run those tools after
+styling. PHPStan, for example, reports an ignore directive that no longer
+matches an error, which shows where to move it.
 
 ### Things PHP-Styler Does Not Do
 

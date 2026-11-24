@@ -23,6 +23,7 @@ class Splitter
     public function split(array $lines) : array
     {
         $lines = $this->detectExpansiveAnnotations($lines);
+        $this->pinDirectiveLines($lines);
         $lines = $this->normalizeIndents($lines);
         $result = [];
         $pendingClosers = [];
@@ -364,6 +365,11 @@ class Splitter
             // @codeCoverageIgnoreEnd
 
             $end = $this->positionPastTrailingComment($tokens, $pos);
+
+            if (! $line->mayBreakAt($end)) {
+                continue;
+            }
+
             $segment = array_slice($tokens, $start, $end - $start);
 
             if ($segment !== []) {
@@ -412,11 +418,18 @@ class Splitter
 
     /**
      * @param array{int, int, bool} $pair
-     * @return Line[]
+     * @return ?Line[]
      */
-    private function splitAtParens(Line $line, array $pair) : array
+    private function splitAtParens(Line $line, array $pair) : ?array
     {
         [$openerPos, $closerPos, $commaList] = $pair;
+
+        if (
+            ! $line->mayBreakAt($openerPos + 1) || ! $line->mayBreakAt($closerPos)
+        ) {
+            return null;
+        }
+
         $indent = $line->indent;
         $extra = $line->extraParenIndent;
         $beforeLine = $line->slice(0, $openerPos + 1, $indent);
@@ -468,6 +481,51 @@ class Splitter
     }
 
     /**
+     * Marks the tokens of each source line that a directive comment covers:
+     * the line a directive ends, or the line after a directive on its own.
+     *
+     * @param Line[] $lines
+     */
+    private function pinDirectiveLines(array $lines) : void
+    {
+        $pinned = [];
+        $codeLine = null;
+
+        foreach ($lines as $line) {
+            foreach ($line->getTokens() as $token) {
+                if ($token->line < 1) {
+                    continue;
+                }
+
+                if (! $token instanceof ADocblock) {
+                    $codeLine = $token->lastLine();
+                    continue;
+                }
+
+                $docblock = $token->getDocblock();
+
+                if ($codeLine === $token->line) {
+                    if ($docblock->coversOwnLine()) {
+                        $pinned[$token->line] = true;
+                    }
+                } elseif ($docblock->coversNextLine()) {
+                    $pinned[$token->lastLine() + 1] = true;
+                }
+            }
+        }
+
+        if ($pinned === []) {
+            return;
+        }
+
+        foreach ($lines as $line) {
+            foreach ($line->getTokens() as $token) {
+                $token->pinned = isset($pinned[$token->line]);
+            }
+        }
+    }
+
+    /**
      * @param Line[] $lines
      * @return Line[]
      */
@@ -488,6 +546,12 @@ class Splitter
             }
 
             $lastToken = $line->lastContentToken();
+            $held = null;
+
+            if ($lastToken === null || ! $lastToken->isOpener()) {
+                $held = $this->heldOpenerIndex($line, $lines, $tokenLineMap);
+                $lastToken = $held === null ? null : $line->getTokens()[$held];
+            }
 
             if ($lastToken === null || ! $lastToken->isOpener()) {
                 continue;
@@ -495,8 +559,9 @@ class Splitter
 
             $closerId = $lastToken->closingToken->splObjectId();
             $closerLineIndex = $tokenLineMap[$closerId] ?? null;
+            $firstCloserLine = $lineIndex + ($held === null ? 2 : 1);
 
-            if ($closerLineIndex === null || $closerLineIndex <= $lineIndex + 1) {
+            if ($closerLineIndex === null || $closerLineIndex < $firstCloserLine) {
                 continue;
             }
 
@@ -528,6 +593,40 @@ class Splitter
         }
 
         return $lines;
+    }
+
+    /**
+     * The index of the line's last opener, when a directive keeps the line
+     * from breaking after it or before its closer, so that the lines up to
+     * the closer indent as if it had.
+     *
+     * @param Line[] $lines
+     * @param array<int, int> $tokenLineMap
+     */
+    private function heldOpenerIndex(
+        Line $line,
+        array $lines,
+        array $tokenLineMap,
+    ) : ?int
+    {
+        $i = $line->lastOpenerIndex();
+        $opener = $i === null ? null : $line->getTokens()[$i];
+
+        if ($opener === null || ! $opener->isOpener()) {
+            return null;
+        }
+
+        if (! $line->mayBreakAt($i + 1)) {
+            return $i;
+        }
+
+        $closer = $opener->closingToken;
+        $closerLine = $lines[$tokenLineMap[$closer->splObjectId()] ?? -1] ?? null;
+        $closerIndex = $closerLine?->findTokenIndex($closer);
+
+        return $closerIndex !== null && ! $closerLine->mayBreakAt($closerIndex)
+            ? $i
+            : null;
     }
 
     /**
@@ -580,9 +679,25 @@ class Splitter
             }
 
             $line = $lines[$lineIndex];
+            $closerLine = $lines[$closerLineIndex];
+            $closerTokenIndex = $closerLine->findTokenIndex($closer);
+            $splitsAfter = $tokenIndex < $line->lastContentIndex();
+            $splitsBefore = $closerTokenIndex !== null && $closerTokenIndex > 0;
+
+            if ($splitsBefore && ! $closerLine->mayBreakAt($closerTokenIndex)) {
+                continue;
+            }
+
+            if ($splitsAfter && ! $line->mayBreakAt($tokenIndex + 1)) {
+                if (! $splitsBefore || $tokenIndex !== $line->lastOpenerIndex()) {
+                    continue;
+                }
+
+                $splitsAfter = false;
+            }
 
             // Split after opener if it's not the last token on its line
-            if ($tokenIndex < $line->lastContentIndex()) {
+            if ($splitsAfter) {
                 $lines = $this->splitAfterOpener(
                     $lines,
                     $lineIndex,
@@ -594,9 +709,7 @@ class Splitter
             }
 
             // Split before closer if it's not the first token on its line
-            $closerTokenIndex = $lines[$closerLineIndex]->findTokenIndex($closer);
-
-            if ($closerTokenIndex !== null && $closerTokenIndex > 0) {
+            if ($splitsBefore) {
                 $lines = $this->splitBeforeCloser(
                     $lines,
                     $closerLineIndex,
@@ -767,7 +880,15 @@ class Splitter
         $splitPoints = [];
 
         foreach ($commaPositions as $commaPos) {
-            $splitPoints[] = $this->advancePastComma($tokens, $commaPos);
+            $splitAt = $this->advancePastComma($tokens, $commaPos);
+
+            if ($line->mayBreakAt($splitAt)) {
+                $splitPoints[] = $splitAt;
+            }
+        }
+
+        if ($splitPoints === []) {
+            return $lines;
         }
 
         // Split at all points

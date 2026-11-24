@@ -288,6 +288,35 @@ class Line
     }
 
     /**
+     * The index of the last token whose closer is on a later line, when that
+     * token is an opener before the last content token.
+     */
+    public function lastOpenerIndex() : ?int
+    {
+        $open = [];
+
+        for ($i = 0; $i < count($this->tokens); $i ++) {
+            $token = $this->tokens[$i];
+
+            if ($token->openingToken !== null) {
+                unset($open[$token->openingToken->splObjectId()]);
+            }
+
+            if ($token->closingToken !== null) {
+                $open[$token->splObjectId()] = $i;
+            }
+        }
+
+        $i = $open === [] ? null : max($open);
+
+        return $i !== null
+            && $i < $this->lastContentIndex()
+            && $this->tokens[$i]->isOpener()
+            ? $i
+            : null;
+    }
+
+    /**
      * Openers on earlier lines whose closers come after this line's
      * leading closers, keyed by closer id, in line order.
      *
@@ -405,6 +434,33 @@ class Line
 
         return $this->tokens[$next] instanceof Token\TPhpClosingTag
             || $this->tokens[$next] instanceof Token\TPhpClosingTagContinuation;
+    }
+
+    /**
+     * Whether the line may break before the token at $pos: not between two
+     * tokens of a source line that a directive comment covers.
+     */
+    public function mayBreakAt(int $pos) : bool
+    {
+        $count = count($this->tokens);
+        $after = $pos;
+
+        while ($after < $count && $this->tokens[$after]->line < 1) {
+            $after ++;
+        }
+
+        if ($after === $count || ! $this->tokens[$after]->pinned) {
+            return true;
+        }
+
+        $before = $pos - 1;
+
+        while ($before >= 0 && $this->tokens[$before]->line < 1) {
+            $before --;
+        }
+
+        return $before < 0
+            || $this->tokens[$before]->lastLine() !== $this->tokens[$after]->line;
     }
 
     public function contentTokenCount() : int
