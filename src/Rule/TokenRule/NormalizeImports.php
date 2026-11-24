@@ -62,7 +62,7 @@ class NormalizeImports extends ATokenRule
             $i = $nextI;
             $remainingTokens = array_slice($tokens, $i);
             $usedNames = $this->collectUsedNames($remainingTokens);
-            $this->emitBlock($block, $usedNames, $result);
+            $this->emitBlock($block, $usedNames, $tokens[$i] ?? null, $result);
         }
 
         return $result;
@@ -189,6 +189,7 @@ class NormalizeImports extends ATokenRule
     private function emitBlock(
         array $block,
         array $usedNames,
+        ?AToken $next,
         array &$result,
     ) : void
     {
@@ -202,7 +203,13 @@ class NormalizeImports extends ATokenRule
         }
 
         if ($statements === []) {
-            if ($comments !== []) {
+            $wantsBlankLine = $comments !== []
+                || (
+                    $next?->style?->blankLineBefore === true
+                    && ! $this->endsWithBlankLine($result)
+                );
+
+            if ($wantsBlankLine) {
                 $result[] = new TBlankLine(AToken::SYNTHETIC, '');
                 $result[] = new TLineBreak(AToken::SYNTHETIC, '');
             }
@@ -240,6 +247,26 @@ class NormalizeImports extends ATokenRule
         $result[] = new TLineBreak(AToken::SYNTHETIC, '');
         $result[] = new TBlankLine(AToken::SYNTHETIC, '');
         $result[] = new TLineBreak(AToken::SYNTHETIC, '');
+    }
+
+    /**
+     * @param AToken[] $result
+     */
+    private function endsWithBlankLine(array $result) : bool
+    {
+        for ($i = count($result) - 1; $i >= 0; $i --) {
+            $token = $result[$i];
+
+            if ($token instanceof TBlankLine) {
+                return true;
+            }
+
+            if (! $token instanceof ALineBreaking && ! $token instanceof TSpace) {
+                break;
+            }
+        }
+
+        return false;
     }
 
     /**

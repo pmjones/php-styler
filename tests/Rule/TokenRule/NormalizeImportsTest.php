@@ -604,6 +604,59 @@ class NormalizeImportsTest extends TestCase
 
                 EXPECT,
             ],
+            'all-imports-unused-before-docblock' => [
+                <<<'CODE'
+                <?php
+                // license
+                use Foo\Alpha;
+
+                /**
+                 * Baz
+                 */
+                class Baz
+                {
+                }
+                CODE,
+                <<<'EXPECT'
+                <?php
+                // license
+
+                /**
+                 * Baz
+                 */
+                class Baz
+                {
+                }
+
+                EXPECT,
+            ],
+            'all-imports-unused-after-namespace-before-docblock' => [
+                <<<'CODE'
+                <?php
+                namespace Qux;
+
+                use Foo\Alpha;
+
+                /**
+                 * Baz
+                 */
+                class Baz
+                {
+                }
+                CODE,
+                <<<'EXPECT'
+                <?php
+                namespace Qux;
+
+                /**
+                 * Baz
+                 */
+                class Baz
+                {
+                }
+
+                EXPECT,
+            ],
 
             // --- closure use is not an import ---
             'closure-use-not-treated-as-import' => [
