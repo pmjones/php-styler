@@ -75,6 +75,55 @@ class TTernaryColonTest extends TTestCase
                     TTernaryEndSemicolon::class,
                 ],
             ],
+            'after-yield' => [
+                <<<'CODE'
+                <?php
+                $foo = $bar ? yield 1 : 2;
+                $foo = $bar ? yield : 2;
+                CODE,
+                [
+                    TPhpOpeningTag::class,
+                    TVariable::class,
+                    TAssign::class,
+                    TVariable::class,
+                    TTernaryQuestion::class,
+                    TYield::class,
+                    TIntegerLiteral::class,
+                    TTernaryColon::class,
+                    TIntegerLiteral::class,
+                    TTernaryEndSemicolon::class,
+                    TVariable::class,
+                    TAssign::class,
+                    TVariable::class,
+                    TTernaryQuestion::class,
+                    TYield::class,
+                    TTernaryColon::class,
+                    TIntegerLiteral::class,
+                    TTernaryEndSemicolon::class,
+                ],
+            ],
+            'after-arrow-function-yield' => [
+                <<<'CODE'
+                <?php
+                $foo = $bar ? fn () => yield 1 : 2;
+                CODE,
+                [
+                    TPhpOpeningTag::class,
+                    TVariable::class,
+                    TAssign::class,
+                    TVariable::class,
+                    TTernaryQuestion::class,
+                    TFn::class,
+                    TParamsOpeningParen::class,
+                    TParamsClosingParen::class,
+                    TFnDoubleArrow::class,
+                    TYield::class,
+                    TIntegerLiteral::class,
+                    TTernaryColon::class,
+                    TIntegerLiteral::class,
+                    TTernaryEndSemicolon::class,
+                ],
+            ],
         ];
     }
 }

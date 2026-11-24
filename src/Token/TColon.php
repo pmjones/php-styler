@@ -17,6 +17,7 @@ class TColon extends AToken
             $nesting === TTernaryColon::class
             || $nesting === TElvisColon::class
             || $nesting === TFnDoubleArrow::class
+            || $nesting === TYield::class
         ) {
             $parser->popNesting($nesting);
 
