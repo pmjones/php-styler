@@ -71,9 +71,16 @@ class RemoveLanguageConstructParens extends ATokenRule
             }
 
             // only remove parens when they wrap the entire expression before ;
+            // or a closing tag
             $afterIdx = $this->findNextContent($tokens, $closerIdx + 1, $count);
 
-            if ($afterIdx === null || $tokens[$afterIdx]->text !== ';') {
+            if (
+                $afterIdx === null
+                || (
+                    $tokens[$afterIdx]->text !== ';'
+                    && ! str_starts_with($tokens[$afterIdx]->text, '?>')
+                )
+            ) {
                 $result[] = $token;
                 continue;
             }

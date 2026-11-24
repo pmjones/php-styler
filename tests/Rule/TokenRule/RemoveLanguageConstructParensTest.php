@@ -217,6 +217,25 @@ class RemoveLanguageConstructParensTest extends TestCase
 
                 EXPECT,
             ],
+            'include-parens-removed-before-final-closing-tag' => [
+                <<<'CODE'
+                <?php
+                include(dirname(__FILE__) . '/x.html')?>
+                CODE,
+                <<<'EXPECT'
+                <?php
+                include dirname(__FILE__) . '/x.html';
+
+                EXPECT,
+            ],
+            'include-parens-removed-before-closing-tag' => [
+                <<<'CODE'
+                <p><?php include($file) ?></p>
+                CODE,
+                <<<'EXPECT'
+                <p><?php include $file ?></p>
+                EXPECT,
+            ],
             'print-as-method-call-keeps-parens' => [
                 <<<'CODE'
                 <?php
