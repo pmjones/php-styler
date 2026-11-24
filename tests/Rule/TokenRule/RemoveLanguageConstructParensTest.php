@@ -71,6 +71,21 @@ class RemoveLanguageConstructParensTest extends TestCase
 
                 EXPECT,
             ],
+            'nested-parens' => [
+                <<<'CODE'
+                <?php
+                echo (($x));
+                return (($a && ($b)));
+                return (($a) + $b);
+                CODE,
+                <<<'EXPECT'
+                <?php
+                echo $x;
+                return $a && ($b);
+                return ($a) + $b;
+
+                EXPECT,
+            ],
             'include-parens' => [
                 <<<'CODE'
                 <?php

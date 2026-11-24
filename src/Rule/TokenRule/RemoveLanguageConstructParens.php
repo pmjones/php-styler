@@ -78,14 +78,23 @@ class RemoveLanguageConstructParens extends ATokenRule
                 continue;
             }
 
+            $pair = $this->findInnermostPair(
+                $tokens,
+                $indexMap,
+                $openerIdx,
+                $closerIdx,
+            );
+
+            [$from, $to] = $pair;
+
             // emit construct + space + contents (without parens)
             $result[] = $token;
 
-            if (! $tokens[$openerIdx + 1] instanceof ALineBreaking) {
+            if (! $tokens[$from + 1] instanceof ALineBreaking) {
                 $result[] = new TSpace(AToken::SYNTHETIC, ' ');
             }
 
-            for ($j = $openerIdx + 1; $j < $closerIdx; $j ++) {
+            for ($j = $from + 1; $j < $to; $j ++) {
                 $result[] = $tokens[$j];
             }
 
@@ -93,5 +102,48 @@ class RemoveLanguageConstructParens extends ATokenRule
         }
 
         return $result;
+    }
+
+    /**
+     * Steps in from a paren pair to the innermost pair that alone wraps
+     * the same contents, as in `((...))`.
+     *
+     * @param AToken[] $tokens
+     * @param array<int, int> $indexMap
+     * @return array{int, int}
+     */
+    private function findInnermostPair(
+        array $tokens,
+        array $indexMap,
+        int $openerIdx,
+        int $closerIdx,
+    ) : array
+    {
+        while (true) {
+            $innerIdx = $this->findNextContent($tokens, $openerIdx + 1, $closerIdx);
+            $inner = $tokens[$innerIdx ?? $closerIdx];
+
+            if (
+                ! $inner instanceof TExpressionOpeningParen
+                || $inner->closingToken === null
+            ) {
+                return [$openerIdx, $closerIdx];
+            }
+
+            $innerCloserIdx = $indexMap[$inner->closingToken->splObjectId()];
+
+            $afterIdx = $this->findNextContent(
+                $tokens,
+                $innerCloserIdx + 1,
+                $closerIdx + 1,
+            );
+
+            if ($afterIdx !== $closerIdx) {
+                return [$openerIdx, $closerIdx];
+            }
+
+            $openerIdx = (int) $innerIdx;
+            $closerIdx = $innerCloserIdx;
+        }
     }
 }
