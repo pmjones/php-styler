@@ -2348,7 +2348,6 @@ class StylerTest extends TestCase
                 CODE,
                 <<<'EXPECT'
                 <?php
-
                 $x = $db->getRecords(
                     // hint
                     "SELECT a FROM b",
@@ -2385,7 +2384,6 @@ class StylerTest extends TestCase
                 CODE,
                 <<<'EXPECT'
                 <?php
-
                 $this->editTest(
                     $file,
                     [
@@ -2393,6 +2391,26 @@ class StylerTest extends TestCase
                         $testInfo['test'] => ['op' => 'update'],
                     ],
                 );
+
+                EXPECT,
+            ],
+            'line-comment-after-block-comment-splits-off-first' => [
+                <<<'CODE'
+                <?php
+                $x = [
+                    A => 'a',
+                    /*B, */ // later
+                    C => 'c',
+                ];
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                $x = [
+                    A => 'a', /*B, */
+                    // later
+                    C => 'c',
+                ];
 
                 EXPECT,
             ],

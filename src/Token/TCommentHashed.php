@@ -12,6 +12,10 @@ class TCommentHashed extends AToken implements ADocblock
 
     public static function parse(Parser $parser, PhpToken $source) : void
     {
+        if (in_array($parser->getPrevParsed()?->text, ['(', '['], true)) {
+            $parser->lineBreak(false);
+        }
+
         if ($parser->hasPrevLineBreak()) {
             $parser->add($source, TCommentHashed::class);
             return;

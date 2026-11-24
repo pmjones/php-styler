@@ -42,6 +42,33 @@ class TCommentSlashedTest extends TTestCase
                     TCommentSlashed::class,
                 ],
             ],
+            'after-opener' => [
+                <<<'CODE'
+                <?php
+                foo( // foo
+                    $a
+                );
+                $b = [ // bar
+                    1
+                ];
+                CODE,
+                [
+                    TPhpOpeningTag::class,
+                    TFunctionCallName::class,
+                    TArgsOpeningParen::class,
+                    TCommentSlashed::class,
+                    TVariable::class,
+                    TArgsClosingParen::class,
+                    TSemicolon::class,
+                    TVariable::class,
+                    TAssign::class,
+                    TArrayOpeningBracket::class,
+                    TCommentSlashed::class,
+                    TIntegerLiteral::class,
+                    TArrayClosingBracket::class,
+                    TSemicolon::class,
+                ],
+            ],
         ];
     }
 }
