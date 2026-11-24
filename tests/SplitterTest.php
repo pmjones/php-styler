@@ -1032,6 +1032,28 @@ class SplitterTest extends TestCase
                 EXPECT,
             ],
 
+            'directive-in-string-not-expansive' => [
+                <<<'CODE'
+                <?php
+                $a = '@php-styler-expansive';
+                $b = [1, 2];
+                $c = <<<TXT
+                @php-styler-expansive
+                TXT;
+                $d = [3, 4];
+                CODE,
+                <<<'EXPECT'
+                <?php
+                $a = '@php-styler-expansive';
+                $b = [1, 2];
+                $c = <<<TXT
+                @php-styler-expansive
+                TXT;
+                $d = [3, 4];
+
+                EXPECT,
+            ],
+
             'line-over-limit-after-later-indent-split-again' => [
                 <<<'CODE'
                 <?php

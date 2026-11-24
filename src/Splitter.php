@@ -454,7 +454,10 @@ class Splitter
             }
 
             foreach ($line->getTokens() as $token) {
-                if (str_contains($token->text, '@php-styler-expansive')) {
+                if (
+                    $token->isComment()
+                    && str_contains($token->text, '@php-styler-expansive')
+                ) {
                     $markNext = true;
                     break;
                 }
