@@ -420,13 +420,13 @@ class Line
         return $count;
     }
 
-    private function lastTopLevelContentIndex() : int
+    private function lastTopLevelContentIndex(int $before = PHP_INT_MAX) : int
     {
         $topLevel = $this->getTopLevelTokens();
         $keys = array_keys($topLevel);
 
         for ($i = count($keys) - 1; $i >= 0; $i --) {
-            if ($topLevel[$keys[$i]]->isContent()) {
+            if ($keys[$i] < $before && $topLevel[$keys[$i]]->isContent()) {
                 return $keys[$i];
             }
         }
@@ -515,14 +515,15 @@ class Line
         $lastIndex = $this->lastTopLevelContentIndex();
         $result = [];
 
+        $beforeComment = ($topLevel[$lastIndex] ?? null) instanceof AComment
+            ? $this->lastTopLevelContentIndex($lastIndex)
+            : null;
+
         foreach ($topLevel as $i => $token) {
             if ($token instanceof ASplittableComma && $i !== $lastIndex) {
                 // For actual commas (not semicolons), skip if the only remaining
                 // content after the comma is an inline comment
-                if (
-                    $token->text === ','
-                    && $topLevel[$lastIndex] instanceof AComment
-                ) {
+                if ($token->text === ',' && $i === $beforeComment) {
                     continue;
                 }
 

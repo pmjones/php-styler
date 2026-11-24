@@ -115,6 +115,25 @@ class SplitterTest extends TestCase
 
                 EXPECT,
             ],
+            'commas-split-on-line-ending-in-comment' => [
+                <<<'CODE'
+                <?php
+                $b = array_filter($c, function ($d) { // note
+                    return $d;
+                });
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                $b = array_filter(
+                    $c,
+                    function ($d) { // note
+                        return $d;
+                    },
+                );
+
+                EXPECT,
+            ],
             'dynamic-method-call-splits-with-its-chain' => [
                 <<<'CODE'
                 <?php
