@@ -2423,6 +2423,7 @@ class StylerTest extends TestCase
                 CODE,
                 <<<'EXPECT'
                 <?php
+
                 $this->editTest(
                     $file,
                     [

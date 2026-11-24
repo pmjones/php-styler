@@ -77,9 +77,9 @@ class Line
 
     public bool $expandSingletons = false;
 
-    public bool $wasSplit = false;
-
     public int $extraParenIndent = 0;
+
+    private ?self $source = null;
 
     private ?int $length = null;
 
@@ -121,8 +121,7 @@ class Line
 
     /**
      * A line of this line's tokens from $offset, carrying the state that
-     * belongs to its fragments; only a fragment that reaches the end of
-     * this line closes its list.
+     * belongs to its fragments and the line they came from.
      */
     public function slice(int $offset, ?int $length, int $indent) : self
     {
@@ -136,9 +135,17 @@ class Line
         $line->forceExpand = $this->forceExpand;
         $line->forcedByComment = $this->forcedByComment;
         $line->expandSingletons = $this->expandSingletons;
-        $line->wasSplit = $this->wasSplit;
+        $line->source = $this->source();
 
         return $line;
+    }
+
+    /**
+     * The assembled line this line was split from, or this line itself.
+     */
+    public function source() : self
+    {
+        return $this->source ?? $this;
     }
 
     public function hasTokens() : bool

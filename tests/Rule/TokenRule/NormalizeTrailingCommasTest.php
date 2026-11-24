@@ -157,6 +157,7 @@ class NormalizeTrailingCommasTest extends TestCase
                 CODE,
                 <<<'EXPECT'
                 <?php
+
                 $k->with(
                     foo(
                         function () {

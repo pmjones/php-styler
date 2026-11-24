@@ -908,6 +908,7 @@ class SplitterTest extends TestCase
                 CODE,
                 <<<'EXPECT'
                 <?php
+
                 $codes = [
                     'A' => [
                         // odd
@@ -926,6 +927,60 @@ class SplitterTest extends TestCase
                         'one' => 1,
                     ],
                 ];
+
+                EXPECT,
+            ],
+            'statement-split-by-later-passes-separated' => [
+                <<<'CODE'
+                <?php
+                $a = 1;
+                foo([1, 2, function () {
+                    return 1;
+                }]);
+                $b = 2;
+                CODE,
+                <<<'EXPECT'
+                <?php
+                $a = 1;
+
+                foo(
+                    [
+                        1,
+                        2,
+                        function () {
+                            return 1;
+                        },
+                    ],
+                );
+
+                $b = 2;
+
+                EXPECT,
+            ],
+            'statement-ending-in-closure-separated-below' => [
+                <<<'CODE'
+                <?php
+                $a = 1;
+                $c = foo([$bbbbbbbbbbbbbbbb, $cccccccccccccccc, function () {
+                    return 1;
+                }]);
+                $d = 2;
+                CODE,
+                <<<'EXPECT'
+                <?php
+                $a = 1;
+
+                $c = foo(
+                    [
+                        $bbbbbbbbbbbbbbbb,
+                        $cccccccccccccccc,
+                        function () {
+                            return 1;
+                        },
+                    ],
+                );
+
+                $d = 2;
 
                 EXPECT,
             ],
@@ -1001,6 +1056,7 @@ class SplitterTest extends TestCase
                 CODE,
                 <<<'EXPECT'
                 <?php
+
                 $codes = [
                     'A' => [
                         // c1
@@ -1436,6 +1492,7 @@ class SplitterTest extends TestCase
                 CODE,
                 <<<'EXPECT'
                 <?php
+
                 $this->reclassifyNextIdentifierBeforeTheGivenText(
                     function (int $keywordOffset) use ($text) : bool {
                         return true;

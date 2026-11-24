@@ -30,26 +30,6 @@ class Splitter
 
         foreach ($lines as $line) {
             $splitLines = $this->splitLine($line, count($pendingClosers));
-            $isSplit = count($splitLines) > 1;
-
-            if ($isSplit) {
-                // blank line between adjacent split groups
-                $prev = $result !== [] ? end($result) : null;
-
-                if (
-                    $prev !== null
-                    && $this->shouldInsertBlankLine($prev, $splitLines[0])
-                ) {
-                    $result[] = new Line(
-                        [new TBlankLine(AToken::SYNTHETIC, "\n\n")],
-                    );
-                }
-
-                foreach ($splitLines as $sl) {
-                    $sl->wasSplit = true;
-                }
-            }
-
             $indents = $this->indentsAt($line, $openerIndents);
 
             foreach ($splitLines as $splitLine) {
@@ -845,12 +825,22 @@ class Splitter
         return $changed ? $this->expandCommas($result) : $result;
     }
 
-    private function shouldInsertBlankLine(Line $above, Line $below) : bool
+    /**
+     * @param array<int, true> $split ids of the source lines that were split
+     */
+    private function shouldInsertBlankLine(
+        Line $above,
+        Line $below,
+        array $split,
+    ) : bool
     {
         $last = $above->lastContentToken();
         $first = $below->firstContentToken();
+        $aboveId = spl_object_id($above->source());
+        $belowId = spl_object_id($below->source());
 
-        return $above->wasSplit !== $below->wasSplit
+        return $aboveId !== $belowId
+            && (isset($split[$aboveId]) || isset($split[$belowId]))
             && ! $above->isBlank()
             && ! $below->isBlank()
             && $above->endsStatement()
@@ -864,11 +854,24 @@ class Splitter
      */
     private function insertBlankLinesAroundSplits(array $lines) : array
     {
+        $seen = [];
+        $split = [];
+
+        foreach ($lines as $line) {
+            $id = spl_object_id($line->source());
+
+            if (isset($seen[$id])) {
+                $split[$id] = true;
+            }
+
+            $seen[$id] = true;
+        }
+
         for ($i = count($lines) - 1; $i > 0; $i --) {
             $above = $lines[$i - 1];
             $below = $lines[$i];
 
-            if (! $this->shouldInsertBlankLine($above, $below)) {
+            if (! $this->shouldInsertBlankLine($above, $below, $split)) {
                 continue;
             }
 
@@ -878,10 +881,6 @@ class Splitter
                 0,
                 [new Line([new TBlankLine(AToken::SYNTHETIC, "\n\n")])],
             );
-        }
-
-        foreach ($lines as $line) {
-            $line->wasSplit = false;
         }
 
         return array_values($lines);
