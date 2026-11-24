@@ -24,11 +24,18 @@
 - `Parser::isPrevStaticPropertyAccess()` (public); `Parser::followsChainLink()`
   replaces it and also covers the `::$prop` case
 
+- `Line::$wasSplit` (public); `Line::source()` names the assembled line a
+  split line came from
+
 ### Changed (potentially breaking for library extenders)
 
 - `Line::collectExpansionPairs()` (public): the third element of each pair is
   now `bool $commaList`, whether the opener holds a comma-separated list,
   instead of the opener's `int $argCount`
+
+- `ASplittable::ELEMENT_BRACKET` is now 400 (was 180). A split inside a
+  dynamic member name (`->{...}`, `::{...}`) ranks after every split outside
+  it, by `ASplittable::DEFERRED`, and element brackets stay the last resort.
 
 ### Changed (potentially breaking for custom formats)
 
