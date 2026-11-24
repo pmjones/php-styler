@@ -1342,6 +1342,25 @@ class StylerTest extends TestCase
 
                 EXPECT,
             ],
+            'empty-nowdoc' => [
+                <<<'CODE'
+                <?php
+                function f()
+                {
+                    return <<<'EOT'
+                        EOT;
+                }
+                CODE,
+                <<<'EXPECT'
+                <?php
+                function f()
+                {
+                    return <<<'EOT'
+                        EOT;
+                }
+
+                EXPECT,
+            ],
 
             // Nullsafe operator
             'nullsafe' => [

@@ -779,7 +779,6 @@ class PlainFormat extends AFormat
         ],
         Token\THeredocStart::class => [
             'spaceBefore' => true,
-            'spaceAfter' => true,
         ],
         Token\TIf::class => [
             'spaceBefore' => true,
