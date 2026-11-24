@@ -49,6 +49,28 @@ class RemoveLanguageConstructParensTest extends TestCase
 
                 EXPECT,
             ],
+            'return-parens-around-own-line-comment' => [
+                <<<'CODE'
+                <?php
+                function f()
+                {
+                    return (
+                        // first
+                        $a
+                    );
+                }
+                CODE,
+                <<<'EXPECT'
+                <?php
+                function f()
+                {
+                    return
+                    // first
+                    $a;
+                }
+
+                EXPECT,
+            ],
             'include-parens' => [
                 <<<'CODE'
                 <?php

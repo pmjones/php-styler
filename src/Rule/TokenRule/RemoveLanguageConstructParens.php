@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace PhpStyler\Rule\TokenRule;
 
 use PhpStyler\Token\ALanguageConstruct;
+use PhpStyler\Token\ALineBreaking;
 use PhpStyler\Token\AToken;
 use PhpStyler\Token\TExpressionClosingParen;
 use PhpStyler\Token\TExpressionOpeningParen;
@@ -79,7 +80,10 @@ class RemoveLanguageConstructParens extends ATokenRule
 
             // emit construct + space + contents (without parens)
             $result[] = $token;
-            $result[] = new TSpace(AToken::SYNTHETIC, ' ');
+
+            if (! $tokens[$openerIdx + 1] instanceof ALineBreaking) {
+                $result[] = new TSpace(AToken::SYNTHETIC, ' ');
+            }
 
             for ($j = $openerIdx + 1; $j < $closerIdx; $j ++) {
                 $result[] = $tokens[$j];
