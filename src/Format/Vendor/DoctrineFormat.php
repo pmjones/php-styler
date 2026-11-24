@@ -47,6 +47,7 @@ class DoctrineFormat extends DeclarationFormat
         TokenRule\MergeParenBracket::class => [],
         TokenRule\ConvertFromYodaConditions::class => [],
         TokenRule\NormalizeTrailingCommas::class => [],
+        LineRule\InsertBlankLinesAroundSplits::class => [],
         LineRule\NormalizeMemberSpacing::class => [],
         LineRule\MergeParenBrace::class => [],
         LineRule\RemoveTrailingBlankLines::class => [],

@@ -42,6 +42,7 @@ class Percs30Format extends DeclarationFormat
         TokenRule\MergeParenBracket::class => [],
         TokenRule\CollapseEmptyBody::class => [],
         TokenRule\NormalizeTrailingCommas::class => [],
+        LineRule\InsertBlankLinesAroundSplits::class => [],
         LineRule\NormalizeMemberSpacing::class => [],
         LineRule\MergeParenBrace::class => [],
         LineRule\RemoveTrailingBlankLines::class => [],

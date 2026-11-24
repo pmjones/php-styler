@@ -729,9 +729,6 @@ class AssemblerTest extends \PHPUnit\Framework\TestCase
                         TPhpOpeningTag::class,
                     ],
                     [
-                        TBlankLine::class,
-                    ],
-                    [
                         TFor::class,
                         TForOpeningParen::class,
                     ],
@@ -811,9 +808,6 @@ class AssemblerTest extends \PHPUnit\Framework\TestCase
                         TPhpOpeningTag::class,
                     ],
                     [
-                        TBlankLine::class,
-                    ],
-                    [
                         TForeach::class,
                         TForeachOpeningParen::class,
                     ],
@@ -863,9 +857,6 @@ class AssemblerTest extends \PHPUnit\Framework\TestCase
                         TPhpOpeningTag::class,
                     ],
                     [
-                        TBlankLine::class,
-                    ],
-                    [
                         TWhile::class,
                         TWhileOpeningParen::class,
                     ],
@@ -909,9 +900,6 @@ class AssemblerTest extends \PHPUnit\Framework\TestCase
                 [
                     [
                         TPhpOpeningTag::class,
-                    ],
-                    [
-                        TBlankLine::class,
                     ],
                     [
                         TIf::class,
@@ -1015,9 +1003,6 @@ class AssemblerTest extends \PHPUnit\Framework\TestCase
                         TPhpOpeningTag::class,
                     ],
                     [
-                        TBlankLine::class,
-                    ],
-                    [
                         TSwitch::class,
                         TSwitchOpeningParen::class,
                     ],
@@ -1075,9 +1060,6 @@ class AssemblerTest extends \PHPUnit\Framework\TestCase
                 [
                     [
                         TPhpOpeningTag::class,
-                    ],
-                    [
-                        TBlankLine::class,
                     ],
                     [
                         TVariable::class,
@@ -1212,9 +1194,6 @@ class AssemblerTest extends \PHPUnit\Framework\TestCase
                 [
                     [
                         TPhpOpeningTag::class,
-                    ],
-                    [
-                        TBlankLine::class,
                     ],
                     [
                         TVariable::class,

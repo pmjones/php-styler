@@ -30,6 +30,14 @@
   now `bool $commaList`, whether the opener holds a comma-separated list,
   instead of the opener's `int $argCount`
 
+### Changed (potentially breaking for custom formats)
+
+- The blank lines around a statement the Splitter breaks across lines now
+  come from a line rule, `InsertBlankLinesAroundSplits`, instead of the
+  Splitter. Every bundled format lists it first among its line rules; a
+  custom format that overrides `$rules` must list it to keep those blank
+  lines, or can leave it out to drop them.
+
 ## 0.22.0
 
 - **Reached 100% line coverage.** Added several rounds of tests (resilience

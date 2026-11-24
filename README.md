@@ -301,7 +301,8 @@ priority order:
 If the first applicable rule does not make the line short enough, the next rule
 is applied in addition, and so on.
 
-Split lines receive one blank line of margin above and below.
+Split lines receive one blank line of margin above and below, from the
+`InsertBlankLinesAroundSplits` line rule that every bundled format lists.
 
 #### Annotated
 

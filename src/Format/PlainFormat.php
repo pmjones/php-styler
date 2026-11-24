@@ -1365,6 +1365,7 @@ class PlainFormat extends AFormat
      */
     public array $rules = [
         TokenRule\RemoveBom::class => [],
+        LineRule\InsertBlankLinesAroundSplits::class => [],
         LineRule\MergeParenBrace::class => [],
         LineRule\RemoveTrailingBlankLines::class => [],
     ];

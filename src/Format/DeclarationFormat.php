@@ -41,6 +41,7 @@ class DeclarationFormat extends PlainFormat
         TokenRule\NormalizeTypeOrder::class => [],
         TokenRule\MergeParenBracket::class => [],
         TokenRule\NormalizeTrailingCommas::class => [],
+        LineRule\InsertBlankLinesAroundSplits::class => [],
         LineRule\MergeParenBrace::class => [],
         LineRule\NormalizeMemberOrder::class => [],
         LineRule\RemoveTrailingBlankLines::class => [],

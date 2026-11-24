@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace PhpStyler;
 
 use PhpStyler\Format\DeclarationFormat;
+use PhpStyler\Rule\LineRule\InsertBlankLinesAroundSplits;
 use PhpStyler\Token;
 
 class TestFormat extends DeclarationFormat
@@ -12,7 +13,9 @@ class TestFormat extends DeclarationFormat
         Token\TElse::class => Token\TElseAsElseIf::class,
     ];
 
-    public array $rules = [];
+    public array $rules = [
+        InsertBlankLinesAroundSplits::class => [],
+    ];
 
     /**
      * @param array<class-string<\PhpStyler\Token\AToken>, class-string<\PhpStyler\Token\AToken>> $parseAs

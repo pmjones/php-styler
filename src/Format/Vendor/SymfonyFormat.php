@@ -43,6 +43,7 @@ class SymfonyFormat extends DeclarationFormat
         TokenRule\MergeParenBracket::class => [],
         TokenRule\ConvertToYodaConditions::class => [],
         TokenRule\NormalizeTrailingCommas::class => [],
+        LineRule\InsertBlankLinesAroundSplits::class => [],
         LineRule\NormalizeMemberSpacing::class => [],
         LineRule\MergeParenBrace::class => [],
         LineRule\RemoveTrailingBlankLines::class => [],
