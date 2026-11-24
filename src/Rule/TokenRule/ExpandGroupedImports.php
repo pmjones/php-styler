@@ -115,12 +115,14 @@ class ExpandGroupedImports extends ATokenRule
 
             // parse segments from inside braces
             $trailing = [];
+            $after = [];
 
             $segments = $this->parseSegments(
                 $tokens,
                 $braceIndex + 1,
                 $closeBraceIndex,
                 $trailing,
+                $after,
             );
 
             // Resilience guard: malformed grouped imports with no
@@ -175,6 +177,11 @@ class ExpandGroupedImports extends ATokenRule
                 }
             }
 
+            foreach ($after as $comment) {
+                $result[] = new TLineBreak(AToken::SYNTHETIC, '');
+                $result[] = $comment;
+            }
+
             $i = $semicolonIndex;
         }
 
@@ -186,6 +193,7 @@ class ExpandGroupedImports extends ATokenRule
      *
      * @param AToken[] $tokens
      * @param array<int, AToken[]> $trailing
+     * @param AToken[] $after
      * @return list<Segment>
      */
     private function parseSegments(
@@ -193,6 +201,7 @@ class ExpandGroupedImports extends ATokenRule
         int $from,
         int $to,
         array &$trailing,
+        array &$after,
     ) : array
     {
         $segments = [];
@@ -201,7 +210,9 @@ class ExpandGroupedImports extends ATokenRule
         $keyword = null;
         $inAs = false;
         $leading = [];
+        $afterName = [];
         $commaLine = null;
+        $nameLine = null;
 
         for ($j = $from; $j < $to; $j ++) {
             $t = $tokens[$j];
@@ -212,7 +223,7 @@ class ExpandGroupedImports extends ATokenRule
                     $nameParts,
                     $keyword,
                     $alias,
-                    $leading,
+                    [...$leading, ...$afterName],
                 );
 
                 $nameParts = [];
@@ -220,6 +231,7 @@ class ExpandGroupedImports extends ATokenRule
                 $keyword = null;
                 $inAs = false;
                 $leading = [];
+                $afterName = [];
                 $commaLine = $t->line;
                 continue;
             }
@@ -227,6 +239,10 @@ class ExpandGroupedImports extends ATokenRule
             if ($t->isComment()) {
                 if ($nameParts === [] && $t->line === $commaLine) {
                     $trailing[count($segments) - 1][] = $t;
+                } elseif ($nameParts !== [] && $t->line === $nameLine) {
+                    $trailing[count($segments)][] = $t;
+                } elseif ($nameParts !== []) {
+                    $afterName[] = $t;
                 } else {
                     $leading[] = $t;
                 }
@@ -250,10 +266,21 @@ class ExpandGroupedImports extends ATokenRule
                 $alias = $t->text;
             } elseif ($this->isNameToken($t) || $t instanceof TNamespaceSeparator) {
                 $nameParts[] = $t->text;
+                $nameLine = $t->line;
             }
         }
 
-        $this->flushSegment($segments, $nameParts, $keyword, $alias, $leading);
+        $named = $nameParts !== [];
+
+        $this->flushSegment(
+            $segments,
+            $nameParts,
+            $keyword,
+            $alias,
+            $named ? $leading : [],
+        );
+
+        $after = $named ? $afterName : $leading;
 
         return $segments;
     }

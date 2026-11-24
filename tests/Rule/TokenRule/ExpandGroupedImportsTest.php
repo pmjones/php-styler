@@ -213,6 +213,70 @@ class ExpandGroupedImportsTest extends TestCase
 
                 EXPECT,
             ],
+            'comment-after-trailing-comma-kept' => [
+                <<<'CODE'
+                <?php
+                use Foo\{
+                    Bar,
+                    Baz,
+                    // more later
+                };
+                new Bar();
+                new Baz();
+                CODE,
+                <<<'EXPECT'
+                <?php
+                use Foo\Bar;
+                use Foo\Baz;
+
+                // more later
+                new Bar();
+                new Baz();
+
+                EXPECT,
+            ],
+            'comment-after-last-item-stays-after-it' => [
+                <<<'CODE'
+                <?php
+                use Foo\{
+                    Bar,
+                    Baz
+                    // more later
+                };
+                new Bar();
+                new Baz();
+                CODE,
+                <<<'EXPECT'
+                <?php
+                use Foo\Bar;
+                use Foo\Baz;
+
+                // more later
+                new Bar();
+                new Baz();
+
+                EXPECT,
+            ],
+            'comment-on-last-item-line-trails-it' => [
+                <<<'CODE'
+                <?php
+                use Foo\{
+                    Bar,
+                    Baz // about Baz
+                };
+                new Bar();
+                new Baz();
+                CODE,
+                <<<'EXPECT'
+                <?php
+                use Foo\Bar;
+                use Foo\Baz; // about Baz
+
+                new Bar();
+                new Baz();
+
+                EXPECT,
+            ],
             'per-item-const-in-group' => [
                 <<<'CODE'
                 <?php
