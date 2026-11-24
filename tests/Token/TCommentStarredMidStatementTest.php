@@ -92,6 +92,20 @@ class TCommentStarredMidStatementTest extends TTestCase
                     TCommentStarredLineBreak::class,
                 ],
             ],
+            'own-line-followed-by-code' => [
+                <<<'CODE'
+                <?php
+                /* foo */$foo = 1;
+                CODE,
+                [
+                    TPhpOpeningTag::class,
+                    TCommentStarredMidStatement::class,
+                    TVariable::class,
+                    TAssign::class,
+                    TIntegerLiteral::class,
+                    TSemicolon::class,
+                ],
+            ],
         ];
     }
 }

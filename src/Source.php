@@ -194,7 +194,11 @@ class Source
     {
         $token = $this->tokens[$this->offset + 1] ?? null;
 
-        if ($token?->is(T_WHITESPACE)) {
+        if ($token === null) {
+            return true;
+        }
+
+        if ($token->is(T_WHITESPACE)) {
             return self::hasEol($token->text);
         }
 

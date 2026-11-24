@@ -46,7 +46,7 @@ class TCommentStarredTest extends TTestCase
                 CODE,
                 [
                     TPhpOpeningTag::class,
-                    TCommentStarredMidStatement::class,
+                    TCommentStarred::class,
                 ],
             ],
             'oneline-basic' => [

@@ -43,6 +43,18 @@ class TDocCommentTest extends TTestCase
                     TSemicolon::class,
                 ],
             ],
+            'end-of-file' => [
+                <<<'CODE'
+                <?php
+                /**
+                 * Foo
+                 */
+                CODE,
+                [
+                    TPhpOpeningTag::class,
+                    TDocComment::class,
+                ],
+            ],
             'oneline-basic' => [
                 <<<'CODE'
                 <?php
