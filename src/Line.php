@@ -478,8 +478,13 @@ class Line
 
             $skipLeading = false;
 
-            if ($token instanceof TInlineHtml) {
-                // advance column to position after last newline in HTML
+            if (
+                $token instanceof TInlineHtml
+                || $token instanceof Token\TPhpClosingTag
+                || $token instanceof Token\TPhpClosingTagContinuation
+                || $token instanceof Token\TPhpOpeningTagContinuation
+            ) {
+                // advance column to position after last newline in HTML or a tag
                 $lastNewline = strrpos($token->text, "\n");
 
                 if ($lastNewline !== false) {

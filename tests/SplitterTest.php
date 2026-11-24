@@ -50,6 +50,23 @@ class SplitterTest extends TestCase
 
                 EXPECT,
             ],
+            'template-measured-from-last-closing-tag' => [
+                <<<'CODE'
+                <p>
+                  <?php if ($c['b']) { ?>
+                    <?php foo() ?>
+                  <?php } ?>
+                  <?php bar() ?>
+                CODE,
+                <<<'EXPECT'
+                <p>
+                  <?php if ($c['b']) { ?>
+                    <?php foo() ?>
+                  <?php } ?>
+                  <?php bar() ?>
+
+                EXPECT,
+            ],
             'dynamic-method-call-splits-with-its-chain' => [
                 <<<'CODE'
                 <?php
