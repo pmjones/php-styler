@@ -834,7 +834,7 @@ class Splitter
         array $split,
     ) : bool
     {
-        $last = $above->lastContentToken();
+        $last = $above->lastNonCommentToken();
         $first = $below->firstContentToken();
         $aboveId = spl_object_id($above->source());
         $belowId = spl_object_id($below->source());

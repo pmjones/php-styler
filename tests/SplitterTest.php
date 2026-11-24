@@ -984,6 +984,29 @@ class SplitterTest extends TestCase
 
                 EXPECT,
             ],
+            'no-blank-line-after-brace-with-comment' => [
+                <<<'CODE'
+                <?php
+                $a = 1;
+                $b = array_map(function ($d) { // note
+                    return $d;
+                });
+                $e = 2;
+                CODE,
+                <<<'EXPECT'
+                <?php
+                $a = 1;
+
+                $b = array_map(
+                    function ($d) { // note
+                        return $d;
+                    },
+                );
+
+                $e = 2;
+
+                EXPECT,
+            ],
 
         ];
     }
