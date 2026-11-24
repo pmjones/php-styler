@@ -67,6 +67,14 @@ class SplitterTest extends TestCase
 
                 EXPECT,
             ],
+            'line-comment-before-closing-tag-not-split' => [
+                <<<'CODE'
+                <?php //c ?><p>aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa</p>
+                CODE,
+                <<<'EXPECT'
+                <?php //c ?><p>aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa</p>
+                EXPECT,
+            ],
             'dynamic-method-call-splits-with-its-chain' => [
                 <<<'CODE'
                 <?php

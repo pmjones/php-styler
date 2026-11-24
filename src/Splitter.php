@@ -236,6 +236,7 @@ class Splitter
             if (
                 $token instanceof AComment
                 && $i < $lastIdx
+                && ! $line->endsAtClosingTag($i)
                 && (
                     str_starts_with($token->text, '//')
                     || str_starts_with($token->text, '#')

@@ -395,7 +395,7 @@ class Line
         return false;
     }
 
-    private function endsAtClosingTag(int $index) : bool
+    public function endsAtClosingTag(int $index) : bool
     {
         $next = $index + 1;
 
