@@ -248,8 +248,9 @@ adjustments:
 | `returnTypeColonSpacing` | `true` | `true` (` : Type`), `false` (`: Type`) |
 | `blankLineAfterBlock` | `false` | `true` (blank line after closing braces/semicolons), `false` |
 
-You can also pass `styles`, `rules`, and `parseAs` arrays to override or extend
-the defaults.
+You can also pass `styles`, `rules`, `parseAs`, and `lineDirectives` arrays to
+override or extend the defaults. (See [Line-Scoped
+Directives](#line-scoped-directives) for `lineDirectives`.)
 
 #### DeclarationFormat
 
@@ -279,8 +280,8 @@ return new Config(
 );
 ```
 
-All vendor formats accept `styles` and `rules` arrays to override their
-defaults.
+All vendor formats accept `styles`, `rules`, and `lineDirectives` arrays to
+override their defaults.
 
 ### Line Splitting
 
@@ -345,14 +346,38 @@ Some tools read a comment as a directive for one line of code. PHP-Styler
 keeps each line these directives cover whole: it does not split the line, and
 it does not move a brace off a line that a directive ends.
 
-- `@phpstan-ignore`, `@phpstan-ignore-line`, `@phpstan-ignore-next-line`
-- `@codeCoverageIgnore`
-- `phpcs:ignore`, `@codingStandardsIgnoreLine`
+The format's `lineDirectives` array names these directives, each with the
+lines it covers: `'line'` for the line of code that a directive ends, and
+`'next-line'` for the line after a directive that is on a line of its own.
+The defaults are:
 
-A directive at the end of a line covers that line. A directive on a line of
-its own covers the next line, except `@phpstan-ignore-line` and
-`@codeCoverageIgnore`, which cover only a line they end. As with
-`@php-styler-expansive`, the directive must come first in its comment line.
+```php
+[
+    '@phpstan-ignore' => ['line', 'next-line'],
+    '@phpstan-ignore-line' => ['line'],
+    '@phpstan-ignore-next-line' => ['next-line'],
+    '@codeCoverageIgnore' => ['line'],
+    '@codingStandardsIgnoreLine' => ['line', 'next-line'],
+    'phpcs:ignore' => ['line', 'next-line'],
+]
+```
+
+Pass `lineDirectives` to the format constructor to add a directive, to change
+the lines one covers, or to turn one off with an empty array:
+
+```php
+format: new DeclarationFormat(
+    lineDirectives: [
+        '@my-tool-ignore' => ['line', 'next-line'],
+        '@codeCoverageIgnore' => [],
+    ],
+),
+```
+
+A comment holds a directive when one of its lines starts with the directive
+text, and the next character is not a letter, digit, underscore, or hyphen. As
+with `@php-styler-expansive`, the directive must come first in its comment
+line.
 
 A covered line may end up longer than the maximum line length. PHP-Styler
 still moves code that its styles always put on a line of its own, such as a

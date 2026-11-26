@@ -29,6 +29,8 @@ use PhpStyler\Token\AToken;
  * @phpstan-type rule_args array<string, mixed>
  *
  * @phpstan-type rules_array array<rule_class_string, rule_args>
+ *
+ * @phpstan-type line_directives_array array<string, list<'line'|'next-line'>>
  */
 abstract class AFormat
 {
@@ -48,4 +50,20 @@ abstract class AFormat
 
     /** @var rules_array */
     public array $rules = [];
+
+    /**
+     * Comments that a tool reads as a directive for one line of code, each
+     * with the lines it covers: 'line' for the line of code it ends, and
+     * 'next-line' for the line after it when it is on a line of its own.
+     *
+     * @var line_directives_array
+     */
+    public array $lineDirectives = [
+        '@phpstan-ignore' => ['line', 'next-line'],
+        '@phpstan-ignore-line' => ['line'],
+        '@phpstan-ignore-next-line' => ['next-line'],
+        '@codeCoverageIgnore' => ['line'],
+        '@codingStandardsIgnoreLine' => ['line', 'next-line'],
+        'phpcs:ignore' => ['line', 'next-line'],
+    ];
 }

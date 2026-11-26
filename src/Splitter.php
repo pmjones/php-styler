@@ -11,8 +11,12 @@ use PhpStyler\Token\TSplit;
 
 class Splitter
 {
+    /**
+     * @param array<string, list<string>> $lineDirectives
+     */
     public function __construct(
         private LineFactory $lineFactory = new LineFactory(),
+        private array $lineDirectives = [],
     ) {
     }
 
@@ -505,10 +509,10 @@ class Splitter
                 $docblock = $token->getDocblock();
 
                 if ($codeLine === $token->line) {
-                    if ($docblock->coversOwnLine()) {
+                    if ($docblock->coversOwnLine($this->lineDirectives)) {
                         $pinned[$token->line] = true;
                     }
-                } elseif ($docblock->coversNextLine()) {
+                } elseif ($docblock->coversNextLine($this->lineDirectives)) {
                     $pinned[$token->lastLine() + 1] = true;
                 }
             }

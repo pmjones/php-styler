@@ -1921,7 +1921,15 @@ class SplitterTest extends TestCase
         ];
     }
 
-    private function assertSplit(string $code, string $expect, int $lineLen) : void
+    /**
+     * @param array<string, list<'line'|'next-line'>> $lineDirectives
+     */
+    private function assertSplit(
+        string $code,
+        string $expect,
+        int $lineLen,
+        array $lineDirectives = [],
+    ) : void
     {
         $styler = new Styler(
             new TestFormat(
@@ -1931,6 +1939,7 @@ class SplitterTest extends TestCase
                     NormalizeTrailingCommas::class,
                     RemoveTrailingBlankLines::class,
                 ],
+                lineDirectives: $lineDirectives,
             ),
         );
 
@@ -1948,5 +1957,47 @@ class SplitterTest extends TestCase
     public function test88(string $code, string $expect) : void
     {
         $this->assertSplit($code, $expect, 88);
+    }
+
+    public function testAddedLineDirective() : void
+    {
+        $this->assertSplit(
+            <<<'CODE'
+            <?php
+            $result = foo($alphaaaa, $bravoooo); // @tool-ignore
+            // tool:skip
+            assert($alphaaaaaa || $bravoooooo || $charlie);
+            CODE,
+            <<<'EXPECT'
+            <?php
+            $result = foo($alphaaaa, $bravoooo); // @tool-ignore
+            // tool:skip
+            assert($alphaaaaaa || $bravoooooo || $charlie);
+
+            EXPECT,
+            44,
+            ['@tool-ignore' => ['line'], 'tool:skip' => ['next-line']],
+        );
+    }
+
+    public function testRemovedLineDirective() : void
+    {
+        $this->assertSplit(
+            <<<'CODE'
+            <?php
+            // @phpstan-ignore booleanOr.alwaysTrue
+            assert($alphaaaaaa || $bravoooooo || $charlie);
+            CODE,
+            <<<'EXPECT'
+            <?php
+            // @phpstan-ignore booleanOr.alwaysTrue
+            assert(
+                $alphaaaaaa || $bravoooooo || $charlie,
+            );
+
+            EXPECT,
+            44,
+            ['@phpstan-ignore' => []],
+        );
     }
 }

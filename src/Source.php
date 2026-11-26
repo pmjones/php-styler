@@ -321,13 +321,19 @@ class Source
     /**
      * Whether the comment that ends the current line is a directive for
      * that line.
+     *
+     * @param array<string, list<string>> $directives
      */
-    public function hasUpcomingLineDirective() : bool
+    public function hasUpcomingLineDirective(array $directives) : bool
     {
         $index = $this->findUpcomingInlineComment();
 
-        return $index !== null
-            && Docblock::parse($this->tokens[$index]->text)->coversOwnLine();
+        if ($index === null) {
+            return false;
+        }
+
+        $docblock = Docblock::parse($this->tokens[$index]->text);
+        return $docblock->coversOwnLine($directives);
     }
 
     /**

@@ -59,6 +59,7 @@ class SymfonyFormat extends DeclarationFormat
         bool $indentTab = false,
         array $styles = [],
         array $rules = [],
+        array $lineDirectives = [],
     ) {
         $symfonyStyles = [Token\TReturn::class => ['blankLineBefore' => true]];
 
@@ -76,6 +77,7 @@ class SymfonyFormat extends DeclarationFormat
             indentTab: $indentTab,
             styles: $symfonyStyles,
             rules: $rules,
+            lineDirectives: $lineDirectives,
         );
 
         $this->setConcatenationSpacing(false);

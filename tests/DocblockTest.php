@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace PhpStyler;
 
+use PhpStyler\Format\PlainFormat;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -84,6 +85,7 @@ class DocblockTest extends TestCase
             'phpcs-not-first' => ['// see phpcs:ignore', false, false],
             'var' => ['/** @var Foo $foo */', false, false],
             'not-first' => ['// see @phpstan-ignore', false, false],
+            'phpcs-ignore-on-later-line' => ["/*\n * note\n * phpcs:ignore\n */", true, true],
         ];
     }
 
@@ -94,8 +96,33 @@ class DocblockTest extends TestCase
         bool $coversNextLine,
     ) : void
     {
+        $directives = (new PlainFormat())->lineDirectives;
         $doc = Docblock::parse($comment);
-        $this->assertSame($coversOwnLine, $doc->coversOwnLine());
-        $this->assertSame($coversNextLine, $doc->coversNextLine());
+        $this->assertSame($coversOwnLine, $doc->coversOwnLine($directives));
+        $this->assertSame($coversNextLine, $doc->coversNextLine($directives));
+    }
+
+    public function testCustomLineDirectives() : void
+    {
+        $directives = [
+            '@tool-ignore' => ['line'],
+            'tool:skip' => ['next-line'],
+            '@phpstan-ignore' => [],
+        ];
+
+        $doc = Docblock::parse('// @tool-ignore');
+        $this->assertTrue($doc->coversOwnLine($directives));
+        $this->assertFalse($doc->coversNextLine($directives));
+
+        $doc = Docblock::parse('// tool:skip all');
+        $this->assertFalse($doc->coversOwnLine($directives));
+        $this->assertTrue($doc->coversNextLine($directives));
+
+        $doc = Docblock::parse('// tool:skipped');
+        $this->assertFalse($doc->coversNextLine($directives));
+
+        $doc = Docblock::parse('// @phpstan-ignore a.b');
+        $this->assertFalse($doc->coversOwnLine($directives));
+        $this->assertFalse($doc->coversNextLine($directives));
     }
 }

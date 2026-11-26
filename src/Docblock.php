@@ -52,15 +52,17 @@ class Docblock
         $text = trim(implode("\n", $textLines));
         $tags = DocblockTag::parseAll($comment);
 
-        return new self($text, $tags);
+        return new self($text, $tags, $lines);
     }
 
     /**
      * @param list<DocblockTag> $tags
+     * @param list<string> $lines
      */
     public function __construct(
         public readonly string $text,
         public readonly array $tags,
+        public readonly array $lines = [],
     ) {
     }
 
@@ -78,30 +80,43 @@ class Docblock
     /**
      * Whether a tool reads this comment, at the end of a line of code, as a
      * directive for that line.
+     *
+     * @param array<string, list<string>> $directives
      */
-    public function coversOwnLine() : bool
+    public function coversOwnLine(array $directives) : bool
     {
-        return $this->hasTag('phpstan-ignore')
-            || $this->hasTag('phpstan-ignore-line')
-            || $this->hasTag('codeCoverageIgnore')
-            || $this->hasTag('codingStandardsIgnoreLine')
-            || $this->isPhpcsIgnore();
+        return $this->hasDirective($directives, 'line');
     }
 
     /**
      * Whether a tool reads this comment, on a line of its own, as a directive
      * for the line after it.
+     *
+     * @param array<string, list<string>> $directives
      */
-    public function coversNextLine() : bool
+    public function coversNextLine(array $directives) : bool
     {
-        return $this->hasTag('phpstan-ignore')
-            || $this->hasTag('phpstan-ignore-next-line')
-            || $this->hasTag('codingStandardsIgnoreLine')
-            || $this->isPhpcsIgnore();
+        return $this->hasDirective($directives, 'next-line');
     }
 
-    private function isPhpcsIgnore() : bool
+    /**
+     * @param array<string, list<string>> $directives
+     */
+    private function hasDirective(array $directives, string $scope) : bool
     {
-        return preg_match('/^phpcs:ignore(\s|$)/', $this->text) === 1;
+        $lines = implode("\n", $this->lines);
+
+        foreach ($directives as $directive => $scopes) {
+            $pattern = '/^' . preg_quote($directive, '/') . '(?![\w-])/m';
+
+            if (
+                in_array($scope, $scopes, true)
+                && preg_match($pattern, $lines) === 1
+            ) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

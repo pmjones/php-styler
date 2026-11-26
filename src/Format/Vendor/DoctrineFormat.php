@@ -63,6 +63,7 @@ class DoctrineFormat extends DeclarationFormat
         bool $indentTab = false,
         array $styles = [],
         array $rules = [],
+        array $lineDirectives = [],
     ) {
         $doctrineStyles = [
             Token\TNot::class => ['spaceAfter' => true],
@@ -109,6 +110,7 @@ class DoctrineFormat extends DeclarationFormat
             indentTab: $indentTab,
             styles: $doctrineStyles,
             rules: $rules,
+            lineDirectives: $lineDirectives,
         );
 
         $this->setReturnTypeColonSpacing(false);
