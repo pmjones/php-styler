@@ -459,6 +459,67 @@ class NormalizeMemberOrderTest extends TestCase
 
                 EXPECT,
             ],
+            'split-member-keeps-its-place' => [
+                <<<'CODE'
+                <?php
+                class A
+                {
+                    public function f()
+                    {
+                    }
+
+                    const EMPTY_ALL = self::EMPTY_STRING | self::EMPTY_ARRAY | self::EMPTY_FILE | self::EMPTY_DATE;
+                }
+                CODE,
+                <<<'EXPECT'
+                <?php
+                class A
+                {
+                    public const EMPTY_ALL = self::EMPTY_STRING
+                        | self::EMPTY_ARRAY
+                        | self::EMPTY_FILE
+                        | self::EMPTY_DATE;
+
+                    public function f()
+                    {
+                    }
+                }
+
+                EXPECT,
+            ],
+            'member-ending-on-continuation-line-keeps-its-place' => [
+                <<<'CODE'
+                <?php
+                class A
+                {
+                    public function f()
+                    {
+                    }
+
+                    public $p = $alpha
+                        // c
+                        . $bravo;
+
+                    const C = 1;
+                }
+                CODE,
+                <<<'EXPECT'
+                <?php
+                class A
+                {
+                    public const C = 1;
+
+                    public $p = $alpha
+                        // c
+                        . $bravo;
+
+                    public function f()
+                    {
+                    }
+                }
+
+                EXPECT,
+            ],
             'nested-class' => [
                 <<<'CODE'
                 <?php

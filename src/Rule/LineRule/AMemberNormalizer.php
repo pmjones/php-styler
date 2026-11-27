@@ -6,6 +6,7 @@ namespace PhpStyler\Rule\LineRule;
 use PhpStyler\Line;
 use PhpStyler\Token\AClassBodyClosing;
 use PhpStyler\Token\AClassBodyOpening;
+use PhpStyler\Token\AMemberClosing;
 
 abstract class AMemberNormalizer extends ALineRule
 {
@@ -68,6 +69,35 @@ abstract class AMemberNormalizer extends ALineRule
         }
 
         return $regions;
+    }
+
+    /**
+     * The indexes of the region's lines that hold its members' own code:
+     * those at the member indent, and those deeper while a member's code
+     * goes on there rather than in a body that the member opens.
+     *
+     * @param Line[] $lines
+     * @param array{openIndex: int, closeIndex: int, memberIndent: int} $region
+     * @return int[]
+     */
+    protected function memberLines(array $lines, array $region) : array
+    {
+        $result = [];
+        $open = false;
+
+        for ($i = $region['openIndex'] + 1; $i < $region['closeIndex']; $i ++) {
+            $line = $lines[$i];
+
+            if ($line->indent > $region['memberIndent'] && ! $open) {
+                continue;
+            }
+
+            $result[] = $i;
+            $last = $line->lastNonCommentToken();
+            $open = ! $last instanceof AMemberClosing && $last?->text !== '{';
+        }
+
+        return $result;
     }
 
     /**

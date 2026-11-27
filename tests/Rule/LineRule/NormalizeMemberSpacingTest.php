@@ -535,6 +535,31 @@ class NormalizeMemberSpacingTest extends TestCase
 
                 EXPECT,
             ],
+            'member-ending-on-continuation-line-counts-its-blanks' => [
+                <<<'CODE'
+                <?php
+                class A
+                {
+                    public $p = $alpha
+                        // c
+                        . $bravo;
+
+
+                    public $q;
+                }
+                CODE,
+                <<<'EXPECT'
+                <?php
+                class A
+                {
+                    public $p = $alpha
+                        // c
+                        . $bravo;
+                    public $q;
+                }
+
+                EXPECT,
+            ],
             'single-member-no-op' => [
                 <<<'CODE'
                 <?php

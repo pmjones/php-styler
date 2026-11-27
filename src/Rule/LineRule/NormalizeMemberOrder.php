@@ -34,7 +34,6 @@ class NormalizeMemberOrder extends AMemberNormalizer
     {
         $regionStart = $region['openIndex'] + 1;
         $regionEnd = $region['closeIndex'] - 1;
-        $memberIndent = $region['memberIndent'];
 
         if ($regionStart > $regionEnd) {
             return $lines;
@@ -43,14 +42,8 @@ class NormalizeMemberOrder extends AMemberNormalizer
         // Find member-ending line indices
         $memberEndings = [];
 
-        for ($i = $regionStart; $i <= $regionEnd; $i ++) {
-            $line = $lines[$i];
-
-            if ($line->indent !== $memberIndent || $line->isBlank()) {
-                continue;
-            }
-
-            $lastToken = $line->lastNonCommentToken();
+        foreach ($this->memberLines($lines, $region) as $i) {
+            $lastToken = $lines[$i]->lastNonCommentToken();
 
             if ($lastToken instanceof AMemberClosing) {
                 $memberEndings[] = [

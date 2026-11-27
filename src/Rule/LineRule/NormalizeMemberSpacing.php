@@ -29,7 +29,6 @@ class NormalizeMemberSpacing extends AMemberNormalizer
     {
         $regionStart = $region['openIndex'] + 1;
         $regionEnd = $region['closeIndex'] - 1;
-        $memberIndent = $region['memberIndent'];
 
         if ($regionStart > $regionEnd) {
             return $lines;
@@ -38,14 +37,8 @@ class NormalizeMemberSpacing extends AMemberNormalizer
         // Find member-ending line indices and types
         $memberEndings = [];
 
-        for ($i = $regionStart; $i <= $regionEnd; $i ++) {
-            $line = $lines[$i];
-
-            if ($line->indent !== $memberIndent || $line->isBlank()) {
-                continue;
-            }
-
-            $lastToken = $line->lastContentToken();
+        foreach ($this->memberLines($lines, $region) as $i) {
+            $lastToken = $lines[$i]->lastContentToken();
 
             if ($lastToken instanceof AMemberClosing) {
                 $memberEndings[] = [
