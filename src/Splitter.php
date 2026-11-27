@@ -822,24 +822,36 @@ class Splitter
 
         $afterLine = $line->slice($openerTokenIndex + 1, null, $indent + 1);
         array_splice($lines, $openerLineIndex + 1, 0, [$afterLine]);
-        $first = $openerLineIndex + 2;
+        $pieceIndent = null;
+        $laterIndent = null;
 
-        while ($lines[$first]->isBlank()) {
-            $first ++;
+        for ($i = $openerLineIndex + 2; $i <= $closerLineIndex; $i ++) {
+            $next = $lines[$i];
+
+            if ($next->isBlank()) {
+                continue;
+            }
+
+            if ($next->source() === $line->source()) {
+                $pieceIndent ??= $next->indent;
+            } else {
+                $laterIndent = min($laterIndent ?? $next->indent, $next->indent);
+            }
         }
-
-        $bump = max(1, $indent + 1 - $lines[$first]->indent);
 
         // Bump indent of all content lines between opener and closer
-        for ($i = $openerLineIndex + 2; $i < $closerLineIndex; $i ++) {
-            $lines[$i]->indent += $bump;
-        }
+        for ($i = $openerLineIndex + 2; $i <= $closerLineIndex; $i ++) {
+            $next = $lines[$i];
 
-        // Also bump the closer line if the closer is not its first token
-        $firstContent = $lines[$closerLineIndex]->firstContentToken();
+            if ($next->firstContentToken() === $openerToken->closingToken) {
+                break;
+            }
 
-        if ($firstContent !== $openerToken->closingToken) {
-            $lines[$closerLineIndex]->indent += $bump;
+            $from = $next->source() === $line->source()
+                ? $pieceIndent
+                : $laterIndent;
+
+            $next->indent += max(1, $indent + 1 - ($from ?? $indent));
         }
 
         return array_values($lines);

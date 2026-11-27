@@ -1693,6 +1693,29 @@ class SplitterTest extends TestCase
 
                 EXPECT,
             ],
+            'own-line-comment-after-chain-split-indents-later-args' => [
+                <<<'CODE'
+                <?php
+                $db->expects($this->once())->method('selectRow')->with($this->equalTo(['revision', 'page', 'temp_rev_comment' => 'revision_comment_temp', 'user']),
+                    // comment
+                    $this->isType('array'),
+                )->willReturn($row);
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                $db->expects($this->once())
+                    ->method('selectRow')
+                    ->with(
+                        $this->equalTo(
+                            ['revision', 'page', 'temp_rev_comment' => 'revision_comment_temp', 'user'],
+                        ),
+                        // comment
+                        $this->isType('array'),
+                    )->willReturn($row);
+
+                EXPECT,
+            ],
             'closure-body-in-nested-args-indents-continuations' => [
                 <<<'CODE'
                 <?php
@@ -1759,6 +1782,51 @@ class SplitterTest extends TestCase
 
                 EXPECT,
             ],
+            'blank-line-before-closer-line-after-chain-split-indents-it' => [
+                <<<'CODE'
+                <?php
+                $this->assertSameeeeeeeeeeeeee($expected)->withMessageeeeeeeeeee($message)->andAlsoooooo($alpha, $bravo,
+
+                    $delta);
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                $this->assertSameeeeeeeeeeeeee($expected)
+                    ->withMessageeeeeeeeeee($message)
+                    ->andAlsoooooo(
+                        $alpha,
+                        $bravo,
+
+                        $delta,
+                    );
+
+                EXPECT,
+            ],
+            'blank-line-after-chain-split-opener-keeps-elements-in-line' => [
+                <<<'CODE'
+                <?php
+                $x = [
+                    $this->assertSameeeeeeeeeeeeee($expected)->withMessageeeeeeeeeee($message)->andAlsoooooo($alpha,
+
+                    $delta),
+                ];
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                $x = [
+                    $this->assertSameeeeeeeeeeeeee($expected)
+                        ->withMessageeeeeeeeeee($message)
+                        ->andAlsoooooo(
+                            $alpha,
+
+                            $delta,
+                        ),
+                ];
+
+                EXPECT,
+            ],
             'own-line-comments-in-nested-brackets-of-moved-line-move-with-it' => [
                 <<<'CODE'
                 <?php
@@ -1785,6 +1853,36 @@ class SplitterTest extends TestCase
                         // f
                         $g,
                     );
+
+                EXPECT,
+            ],
+            'continuation-of-sibling-piece-after-chain-split-indents-from-it' => [
+                <<<'CODE'
+                <?php
+                $actual = $this->atlas->select(StudentMapper::CLASS)->where('student_fn < ?', 'D')->with(['degree', 'enrollments' => $alphaaaaaaa . $bravoooooooo . $charlieeeeeee . $deltaaaaaaa . $echoooooo . $foxtrottttt,
+                    // c
+                    'courses',
+                ])->fetchRecordSet();
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                $actual = $this->atlas
+                    ->select(StudentMapper::CLASS)
+                    ->where('student_fn < ?', 'D')
+                    ->with(
+                        [
+                            'degree',
+                            'enrollments' => $alphaaaaaaa
+                                . $bravoooooooo
+                                . $charlieeeeeee
+                                . $deltaaaaaaa
+                                . $echoooooo
+                                . $foxtrottttt,
+                            // c
+                            'courses',
+                        ],
+                    )->fetchRecordSet();
 
                 EXPECT,
             ],
