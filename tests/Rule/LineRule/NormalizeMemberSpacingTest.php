@@ -356,6 +356,100 @@ class NormalizeMemberSpacingTest extends TestCase
                 EXPECT,
                 ['betweenMethods' => 2],
             ],
+            'nested-class-leaves-outer-members-in-region' => [
+                <<<'CODE'
+                <?php
+                class Foo
+                {
+                    public function a()
+                    {
+                        return new class {
+                            public function x()
+                            {
+                            }
+
+                            public function y()
+                            {
+                            }
+                        };
+                    }
+
+                    public function b()
+                    {
+                    }
+                }
+                CODE,
+                <<<'EXPECT'
+                <?php
+                class Foo
+                {
+                    public function a()
+                    {
+                        return new class {
+                            public function x()
+                            {
+                            }
+
+
+                            public function y()
+                            {
+                            }
+                        };
+                    }
+
+
+                    public function b()
+                    {
+                    }
+                }
+
+                EXPECT,
+                ['betweenMethods' => 2],
+            ],
+            'later-class-leaves-earlier-region-alone' => [
+                <<<'CODE'
+                <?php
+                class A
+                {
+                    public function x()
+                    {
+                    }
+
+                    public function y()
+                    {
+                    }
+                }
+
+                class B
+                {
+                    public $a;
+
+                    public $b;
+                }
+                CODE,
+                <<<'EXPECT'
+                <?php
+                class A
+                {
+                    public function x()
+                    {
+                    }
+
+
+                    public function y()
+                    {
+                    }
+                }
+
+                class B
+                {
+                    public $a;
+                    public $b;
+                }
+
+                EXPECT,
+                ['betweenMethods' => 2],
+            ],
             'single-member-no-op' => [
                 <<<'CODE'
                 <?php

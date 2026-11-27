@@ -11,6 +11,33 @@ abstract class AMemberNormalizer extends ALineRule
 {
     /**
      * @param Line[] $lines
+     * @return Line[]
+     */
+    public function apply(array $lines) : array
+    {
+        $regions = $this->findClassBodyRegions($lines);
+
+        usort($regions, fn ($a, $b) => $b['openIndex'] <=> $a['openIndex']);
+
+        $count = count($regions);
+
+        for ($i = 0; $i < $count; $i ++) {
+            $before = count($lines);
+            $lines = $this->normalizeRegion($lines, $regions[$i]);
+            $shift = count($lines) - $before;
+
+            for ($j = $i + 1; $j < $count; $j ++) {
+                if ($regions[$j]['closeIndex'] > $regions[$i]['closeIndex']) {
+                    $regions[$j]['closeIndex'] += $shift;
+                }
+            }
+        }
+
+        return $lines;
+    }
+
+    /**
+     * @param Line[] $lines
      * @return array<int, array{openIndex: int, closeIndex: int, memberIndent: int}>
      */
     protected function findClassBodyRegions(array $lines) : array
@@ -42,4 +69,14 @@ abstract class AMemberNormalizer extends ALineRule
 
         return $regions;
     }
+
+    /**
+     * @param Line[] $lines
+     * @param array{openIndex: int, closeIndex: int, memberIndent: int} $region
+     * @return Line[]
+     */
+    abstract protected function normalizeRegion(
+        array $lines,
+        array $region,
+    ) : array;
 }

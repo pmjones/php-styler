@@ -22,27 +22,10 @@ class NormalizeMemberSpacing extends AMemberNormalizer
 
     /**
      * @param Line[] $lines
-     * @return Line[]
-     */
-    public function apply(array $lines) : array
-    {
-        $regions = $this->findClassBodyRegions($lines);
-
-        usort($regions, fn ($a, $b) => $b['openIndex'] <=> $a['openIndex']);
-
-        foreach ($regions as $region) {
-            $lines = $this->adjustRegion($lines, $region);
-        }
-
-        return $lines;
-    }
-
-    /**
-     * @param Line[] $lines
      * @param array{openIndex: int, closeIndex: int, memberIndent: int} $region
      * @return Line[]
      */
-    private function adjustRegion(array $lines, array $region) : array
+    protected function normalizeRegion(array $lines, array $region) : array
     {
         $regionStart = $region['openIndex'] + 1;
         $regionEnd = $region['closeIndex'] - 1;
