@@ -37,23 +37,54 @@ abstract class ALogicalAsBoolean extends AToken
     ];
 
     /**
+     * Whether the operator's expression holds one of $rivals, or an
+     * operator that binds looser than the boolean form. With $andRivals,
+     * an `and` there is a rival too where it keeps its word form, having
+     * a rival of its own among those, since an `and` that becomes `&&`
+     * still binds tighter than `||`.
+     *
      * @param array<int|string> $rivals
+     * @param ?array<int|string> $andRivals
      */
-    protected static function hasRival(Parser $parser, array $rivals) : bool
+    protected static function hasRival(
+        Parser $parser,
+        array $rivals,
+        ?array $andRivals = null,
+    ) : bool
     {
-        $rivals = [...self::LOOSER_THAN_BOOLEAN, ...$rivals];
-        $offset = $parser->source->offset();
-
-        return self::scanRival($parser->source, $rivals, $offset - 1, -1)
-            || self::scanRival($parser->source, $rivals, $offset + 1, 1);
+        return self::hasRivalAt(
+            $parser->source,
+            $parser->source->offset(),
+            $rivals,
+            $andRivals,
+        );
     }
 
     /**
      * @param array<int|string> $rivals
+     * @param ?array<int|string> $andRivals
+     */
+    private static function hasRivalAt(
+        Source $source,
+        int $offset,
+        array $rivals,
+        ?array $andRivals,
+    ) : bool
+    {
+        $rivals = [...self::LOOSER_THAN_BOOLEAN, ...$rivals];
+
+        return self::scanRival($source, $rivals, $andRivals, $offset - 1, -1)
+            || self::scanRival($source, $rivals, $andRivals, $offset + 1, 1);
+    }
+
+    /**
+     * @param array<int|string> $rivals
+     * @param ?array<int|string> $andRivals
      */
     private static function scanRival(
         Source $source,
         array $rivals,
+        ?array $andRivals,
         int $i,
         int $step,
     ) : bool
@@ -89,6 +120,14 @@ abstract class ALogicalAsBoolean extends AToken
 
             if ($token->is([';', ',', T_DOUBLE_ARROW, T_CLOSE_TAG])) {
                 return false;
+            }
+
+            if (
+                $andRivals !== null
+                && $token->is(T_LOGICAL_AND)
+                && self::hasRivalAt($source, $i, $andRivals, null)
+            ) {
+                return true;
             }
 
             if ($token->is($rivals)) {

@@ -201,9 +201,18 @@ class Parser
      */
     public function parse(PhpToken $source, string $tokenClass) : void
     {
-        /** @var AToken $tokenClass */
-        $tokenClass = $this->format->parseAs[$tokenClass] ?? $tokenClass;
-        $tokenClass::parse($this, $source);
+        $this->parsesAs($tokenClass)::parse($this, $source);
+    }
+
+    /**
+     * The token class that parses a token of $tokenClass in this format.
+     *
+     * @param class-string<AToken> $tokenClass
+     * @return class-string<AToken>
+     */
+    public function parsesAs(string $tokenClass) : string
+    {
+        return $this->format->parseAs[$tokenClass] ?? $tokenClass;
     }
 
     /**

@@ -10,7 +10,16 @@ class TLogicalOrAsBooleanOr extends ALogicalAsBoolean
 {
     public static function parse(Parser $parser, PhpToken $source) : void
     {
-        if (self::hasRival($parser, [T_LOGICAL_AND, T_LOGICAL_XOR])) {
+        $andConverts = is_a(
+            $parser->parsesAs(TLogicalAnd::class),
+            TLogicalAndAsBooleanAnd::class,
+            true,
+        );
+
+        $andRivals = $andConverts ? TLogicalAndAsBooleanAnd::RIVALS : null;
+        $rivals = $andConverts ? [T_LOGICAL_XOR] : [T_LOGICAL_AND, T_LOGICAL_XOR];
+
+        if (self::hasRival($parser, $rivals, $andRivals)) {
             TLogicalOr::parse($parser, $source);
             return;
         }

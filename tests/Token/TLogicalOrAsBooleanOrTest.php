@@ -66,6 +66,40 @@ class TLogicalOrAsBooleanOrTest extends TestCase
         ];
     }
 
+    public function testConvertsAlongWithAnd() : void
+    {
+        $styler = new Styler(
+            new DeclarationFormat(
+                parseAs: [
+                    TLogicalAnd::class => TLogicalAndAsBooleanAnd::class,
+                    TLogicalOr::class => TLogicalOrAsBooleanOr::class,
+                ],
+                rules: [RemoveTrailingBlankLines::class],
+            ),
+        );
+
+        $code = <<<'CODE'
+        <?php
+        return $b and $c or $d;
+        return $b or $c and $d;
+        return $b and $c || $d or $e;
+        $a = $b and $c or $d;
+        CODE;
+
+        $expect = <<<'EXPECT'
+        <?php
+        return $b && $c || $d;
+        return $b || $c && $d;
+        return $b and $c || $d or $e;
+        $a = $b and $c or $d;
+
+        EXPECT;
+
+        $actual = $styler($code);
+        $this->assertSame($expect, $actual);
+        $this->assertSame($expect, $styler($actual));
+    }
+
     #[DataProvider('provide')]
     public function test(string $code, string $expect) : void
     {

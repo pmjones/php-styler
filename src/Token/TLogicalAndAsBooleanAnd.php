@@ -8,9 +8,11 @@ use PhpToken;
 
 class TLogicalAndAsBooleanAnd extends ALogicalAsBoolean
 {
+    public const RIVALS = [T_BOOLEAN_OR];
+
     public static function parse(Parser $parser, PhpToken $source) : void
     {
-        if (self::hasRival($parser, [T_BOOLEAN_OR])) {
+        if (self::hasRival($parser, self::RIVALS)) {
             TLogicalAnd::parse($parser, $source);
             return;
         }
