@@ -44,11 +44,13 @@ class ConvertToYodaConditions extends AYodaConverter
 
             $literal = $tokens[$literalIdx];
             $variable = $result[$variableIdx];
+            $before = $this->keptBetween(array_slice($result, $variableIdx + 1));
 
             array_splice($result, $variableIdx);
 
             $result[] = $literal;
             $result[] = new TSpace(AToken::SYNTHETIC, ' ');
+            array_push($result, ...$before);
             $result[] = $token;
             $result[] = new TSpace(AToken::SYNTHETIC, ' ');
             $result[] = $variable;

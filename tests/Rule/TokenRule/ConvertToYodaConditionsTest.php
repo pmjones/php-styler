@@ -210,6 +210,24 @@ class ConvertToYodaConditionsTest extends TestCase
 
                 EXPECT,
             ],
+            'split-marker-stays-beside-swapped-operator' => [
+                <<<'CODE'
+                <?php
+                if ($level === 'user' /* no comparable setting */ || $alpha) {
+                }
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                if (
+                    'user'
+                        === $level /* no comparable setting */
+                    || $alpha
+                ) {
+                }
+
+                EXPECT,
+            ],
         ];
     }
 

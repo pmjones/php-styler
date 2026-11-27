@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace PhpStyler\Rule\TokenRule;
 
 use PhpStyler\Token\AToken;
+use PhpStyler\Token\TSpace;
 
 abstract class AYodaConverter extends ATokenRule
 {
@@ -50,6 +51,22 @@ abstract class AYodaConverter extends ATokenRule
     ];
 
     private const CLOSERS = [')', ']', '}', '?>'];
+
+    /**
+     * The tokens other than spaces between the left operand and the
+     * operator, such as a split marker, which stay before the operator when
+     * the operands swap.
+     *
+     * @param AToken[] $tokens
+     * @return AToken[]
+     */
+    protected function keptBetween(array $tokens) : array
+    {
+        return array_filter(
+            $tokens,
+            fn (AToken $token) => ! $token instanceof TSpace,
+        );
+    }
 
     /**
      * @param AToken[] $tokens
