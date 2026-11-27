@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace PhpStyler;
 
+use PhpStyler\Format\DeclarationFormat;
 use PhpStyler\Token\AToken;
 use PhpStyler\Token\TArgsClosingParen;
 use PhpStyler\Token\TArgsOpeningParen;
@@ -10,6 +11,7 @@ use PhpStyler\Token\TSpace;
 use PhpStyler\Token\TSplitAddition;
 use PhpStyler\Token\TSplitComma;
 use PhpStyler\Token\TVariable;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class LineTest extends TestCase
@@ -53,6 +55,30 @@ class LineTest extends TestCase
         );
 
         $this->assertSame([[0, 1, 0, $opener, $closer]], $actual);
+    }
+
+    /** @return array<string, array{string, int, bool}> */
+    public static function provideChainsBefore() : array
+    {
+        return [
+            'chain-to-opener' => ['$a->b()->c(1);', 2, true],
+            'first-link-only' => ['$this->c(1);', 1, false],
+            'operator-after-chain' => ['$a->b()->c() . foo(1);', 3, false],
+            'chain-inside-closed-bracket' => ['foo($a->b()->c())[0];', 4, false],
+            'chain-outside-enclosing-bracket' => ['$a->b()->c((1));', 3, false],
+        ];
+    }
+
+    #[DataProvider('provideChainsBefore')]
+    public function testChainsBefore(string $code, int $nth, bool $expect) : void
+    {
+        $styler = new Styler(new DeclarationFormat());
+        $line = $styler->assemble($styler->parse("<?php\n{$code}"))[1];
+        $openers = array_keys(
+            array_filter($line->getTokens(), fn (AToken $token) => $token->isOpener()),
+        );
+
+        $this->assertSame($expect, $line->chainsBefore($openers[$nth - 1]));
     }
 
     public function testStartsWithContinuationOnlyAtAContinuingSplit() : void

@@ -917,8 +917,6 @@ class AssemblerTest extends \PHPUnit\Framework\TestCase
                     [
                         TBooleanOr::class,
                         TVariable::class,
-                    ],
-                    [
                         TIsEqual::class,
                         TIntegerLiteral::class,
                         TCommentSlashedMidStatement::class,

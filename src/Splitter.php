@@ -31,6 +31,7 @@ class Splitter
         $lines = $this->detectExpansiveAnnotations($lines);
         $this->pinDirectiveLines($lines);
         $this->indentContinuations($lines);
+        $lines = $this->splitOpenBrackets($lines);
         $lines = $this->normalizeIndents($lines);
         $result = [];
         $pendingClosers = [];
@@ -357,12 +358,16 @@ class Splitter
         $tokens = $line->getTokens();
         $indent = $line->indent;
         $contIndent = $continuation ? $line->continuationIndent() : $indent;
+        $lead = $tokens[0];
+        $split = $tokens[$positions[0]];
 
-        if (
-            $continuation
-            && $tokens[$positions[0]] instanceof TSplitFluent
-            && ! $tokens[0] instanceof TSplitFluent
-        ) {
+        if ($continuation && $lead instanceof TSplit && $lead->continuation()) {
+            $contIndent = $split instanceof TSplit
+                && $split->splitPriority() === $lead->splitPriority()
+                && $split->depth === $lead->depth
+                ? $indent
+                : $indent + 1;
+        } elseif ($continuation && $split instanceof TSplitFluent) {
             $contIndent = $indent + 1;
         }
 
@@ -397,8 +402,7 @@ class Splitter
 
                 if (
                     $start === 0
-                    && $continuation
-                    && ! $line->isExpanded
+                    && $contIndent > $indent
                     && $this->lineFactory->lineLen > 0
                     && $segLine->length() > $this->lineFactory->lineLen
                     && $this->hasTopLevelOpener($segment)
@@ -601,6 +605,89 @@ class Splitter
                 $token->pinned = isset($pinned[$token->line]);
             }
         }
+    }
+
+    /**
+     * Splits lines after an opener whose closer is on a later line, and
+     * before that closer, so that the bracket's contents split as those of
+     * any expanded bracket.
+     *
+     * @param Line[] $lines
+     * @return Line[]
+     */
+    private function splitOpenBrackets(array $lines) : array
+    {
+        $tokenLineMap = Line::buildTokenLineMap($lines);
+        $closers = [];
+        $result = [];
+
+        foreach ($lines as $index => $line) {
+            $expanded = $line->isExpanded;
+            $starts = [0 => $expanded];
+            $held = false;
+
+            foreach (array_values($line->getTokens()) as $i => $token) {
+                $id = $token->splObjectId();
+
+                if (isset($closers[$id])) {
+                    $expanded = $closers[$id];
+                    $starts[$i] = $expanded;
+                }
+
+                if ($held || ! $token->isOpener()) {
+                    continue;
+                }
+
+                $closer = $token->closingToken;
+                $closerLineIndex = $tokenLineMap[$closer->splObjectId()] ?? $index;
+                $closerLine = $lines[$closerLineIndex];
+
+                if ($closerLine === $line) {
+                    continue;
+                }
+
+                if (! $this->mayExpandAt($line, $i, $closerLine, $closer)) {
+                    $held = true;
+                    continue;
+                }
+
+                $closers[$closer->splObjectId()] = $expanded;
+                $starts[$i + 1] = $expanded;
+            }
+
+            $positions = array_keys($starts);
+
+            foreach ($positions as $n => $start) {
+                $end = $positions[$n + 1] ?? null;
+                $length = $end === null ? null : $end - $start;
+
+                $piece = $positions === [0]
+                    ? $line
+                    : $line->slice($start, $length, $line->indent);
+
+                $piece->isExpanded = $starts[$start];
+                $result[] = $piece;
+            }
+        }
+
+        return $result;
+    }
+
+    /**
+     * Whether the line may break after the opener at $i and before its
+     * closer, without first splitting at the chain that leads to the opener.
+     */
+    private function mayExpandAt(
+        Line $line,
+        int $i,
+        Line $closerLine,
+        AToken $closer,
+    ) : bool
+    {
+        return $i < $line->lastContentIndex()
+            && $line->mayBreakAt($i + 1)
+            && $closerLine->mayBreakAt($closerLine->findTokenIndex($closer) ?? 0)
+            && ! $line->chainsBefore($i);
     }
 
     /**

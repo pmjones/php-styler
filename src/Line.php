@@ -385,6 +385,38 @@ class Line
         return 0;
     }
 
+    /**
+     * Whether the token at $pos ends a chain of links that may split, within
+     * the bracket that holds that token.
+     */
+    public function chainsBefore(int $pos) : bool
+    {
+        $found = false;
+
+        for ($i = 0; $i < $pos; $i ++) {
+            $token = $this->tokens[$i];
+
+            if ($token->isOpener()) {
+                $closerPos = $this->findTokenIndex($token->closingToken);
+
+                if ($closerPos !== null && $closerPos < $pos) {
+                    $i = $closerPos;
+                } else {
+                    $found = false;
+                }
+
+                continue;
+            }
+
+            if ($token instanceof TSplit) {
+                $found = $token instanceof TSplitFluent
+                    && $token->chainPosition > 0;
+            }
+        }
+
+        return $found;
+    }
+
     public function hasFluentSplits(int $minCount = 1) : bool
     {
         $count = 0;

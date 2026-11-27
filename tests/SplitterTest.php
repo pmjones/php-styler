@@ -1693,6 +1693,119 @@ class SplitterTest extends TestCase
 
                 EXPECT,
             ],
+            'own-line-comment-in-condition-lines-up-pieces-before-it' => [
+                <<<'CODE'
+                <?php
+                if (
+                    stripos($package, "alpha") !== false && stripos($package, "bravo") === false && stripos($package, "charlie") === false
+                    // comment
+                    && stripos($package, "delta") === false
+                ) {
+                    echo 1;
+                }
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                if (
+                    stripos($package, "alpha") !== false
+                    && stripos($package, "bravo") === false
+                    && stripos($package, "charlie") === false
+                    // comment
+                    && stripos($package, "delta") === false
+                ) {
+                    echo 1;
+                }
+
+                EXPECT,
+            ],
+            'own-line-comment-in-condition-lines-up-pieces-after-it' => [
+                <<<'CODE'
+                <?php
+                if (
+                    $delta
+                    // comment
+                    && stripos($package, "alpha") !== false && stripos($package, "bravo") === false && stripos($package, "charlie") === false
+                ) {
+                    echo 1;
+                }
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                if (
+                    $delta
+                    // comment
+                    && stripos($package, "alpha") !== false
+                    && stripos($package, "bravo") === false
+                    && stripos($package, "charlie") === false
+                ) {
+                    echo 1;
+                }
+
+                EXPECT,
+            ],
+            'own-line-comment-in-condition-indents-tighter-pieces-after-it' => [
+                <<<'CODE'
+                <?php
+                if (
+                    $alpha
+                    // comment
+                    && $bravo * $charlie * $delta * $echo * $foxtrot * $golf * $hotel * $india * $juliet * $kilo
+                ) {
+                    echo 1;
+                }
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                if (
+                    $alpha
+                    // comment
+                    && $bravo
+                        * $charlie
+                        * $delta
+                        * $echo
+                        * $foxtrot
+                        * $golf
+                        * $hotel
+                        * $india
+                        * $juliet
+                        * $kilo
+                ) {
+                    echo 1;
+                }
+
+                EXPECT,
+            ],
+            'own-line-comment-in-condition-keeps-paren-indent-of-tighter-split' => [
+                <<<'CODE'
+                <?php
+                if (
+                    is_array($alpha)
+                    // comment
+                    && preg_match('/^%(?P<argnum>[0-9]*\$)?(?P<width>[0-9]*)\.?[0-9]*(?P<specifier>[sbdeEfFgGhHouxX])$/', $bravo) === 1
+                ) {
+                    echo 1;
+                }
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                if (
+                    is_array($alpha)
+                    // comment
+                    && preg_match(
+                            '/^%(?P<argnum>[0-9]*\$)?(?P<width>[0-9]*)\.?[0-9]*(?P<specifier>[sbdeEfFgGhHouxX])$/',
+                            $bravo,
+                        )
+                        === 1
+                ) {
+                    echo 1;
+                }
+
+                EXPECT,
+            ],
             'own-line-comment-after-chain-split-indents-later-args' => [
                 <<<'CODE'
                 <?php
@@ -1758,6 +1871,152 @@ class SplitterTest extends TestCase
                     // comment
                     $delta,
                 );
+
+                EXPECT,
+            ],
+            'line-after-split-bracket-closer-measures-at-its-own-indent' => [
+                <<<'CODE'
+                <?php
+                $x = [
+                    [
+                        'name',
+                        [
+                            ['a', 'b'],
+
+                            ['c', 'd'],
+                        ],
+                    ],
+                    [
+                        'extra patterns overwrite patterns',
+                        ['controller' => 'post', 'extraPatterns' => ['POST' => 'new', 'GET' => 'old']],
+                    ],
+                ];
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                $x = [
+                    [
+                        'name',
+                        [
+                            ['a', 'b'],
+
+                            ['c', 'd'],
+                        ],
+                    ],
+                    [
+                        'extra patterns overwrite patterns',
+                        ['controller' => 'post', 'extraPatterns' => ['POST' => 'new', 'GET' => 'old']],
+                    ],
+                ];
+
+                EXPECT,
+            ],
+            'directive-keeps-condition-opener-on-its-line' => [
+                <<<'CODE'
+                <?php
+                if ($alpha && $bravo) { // @phpstan-ignore-line
+                    echo 1;
+                }
+                if ($alpha && $bravo // @phpstan-ignore-line
+                    // comment
+                    && $charlie
+                ) {
+                    echo 1;
+                }
+                CODE,
+                <<<'EXPECT'
+                <?php
+                if ($alpha && $bravo) { // @phpstan-ignore-line
+                    echo 1;
+                }
+
+                if ($alpha && $bravo // @phpstan-ignore-line
+                    // comment
+                    && $charlie
+                ) {
+                    echo 1;
+                }
+
+                EXPECT,
+            ],
+            'directive-keeps-condition-closer-on-its-line' => [
+                <<<'CODE'
+                <?php
+                if ($alpha
+                    // comment
+                    && $bravo) { // @phpstan-ignore-line
+                    echo 1;
+                }
+                CODE,
+                <<<'EXPECT'
+                <?php
+                if ($alpha
+                    // comment
+                    && $bravo) { // @phpstan-ignore-line
+                    echo 1;
+                }
+
+                EXPECT,
+            ],
+            'own-line-comment-in-bracket-of-moved-line-moves-with-it' => [
+                <<<'CODE'
+                <?php
+                $x = $alpha &&
+                    // c
+                    $bravo + $charlie + $delta + $echo + $foxtrot + $golf + $hotel + $india + $juliet + foo($a,
+                    // d
+                    $b) + $kilo + $lima + $mike + $november + $oscar + $papa + $quebec + $romeo + $sierra;
+                CODE,
+                <<<'EXPECT'
+                <?php
+                $x = $alpha &&
+                    // c
+                    $bravo
+                    + $charlie
+                    + $delta
+                    + $echo
+                    + $foxtrot
+                    + $golf
+                    + $hotel
+                    + $india
+                    + $juliet
+                    + foo(
+                        $a,
+                        // d
+                        $b,
+                    ) + $kilo + $lima + $mike + $november + $oscar + $papa + $quebec + $romeo + $sierra;
+
+                EXPECT,
+            ],
+            'line-after-closer-of-moved-line-bracket-lines-up-its-pieces' => [
+                <<<'CODE'
+                <?php
+                $x = $alpha &&
+                    // c
+                    $bravo + foo($a,
+                    // d
+                    $b) + $kilo + $lima + $mike + $november + $oscar + $papa + $quebec + $romeo + $sierra + $tango;
+                CODE,
+                <<<'EXPECT'
+                <?php
+                $x = $alpha &&
+                    // c
+                    $bravo + foo(
+                        $a,
+                        // d
+                        $b,
+                    )
+                    + $kilo
+                    + $lima
+                    + $mike
+                    + $november
+                    + $oscar
+                    + $papa
+                    + $quebec
+                    + $romeo
+                    + $sierra
+                    + $tango;
 
                 EXPECT,
             ],
