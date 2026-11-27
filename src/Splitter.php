@@ -8,6 +8,7 @@ use PhpStyler\Token\ADocblock;
 use PhpStyler\Token\ASplittable;
 use PhpStyler\Token\AToken;
 use PhpStyler\Token\TSplit;
+use PhpStyler\Token\TSplitFluent;
 
 class Splitter
 {
@@ -355,6 +356,15 @@ class Splitter
         $tokens = $line->getTokens();
         $indent = $line->indent;
         $contIndent = $continuation ? $line->continuationIndent() : $indent;
+
+        if (
+            $continuation
+            && $tokens[$positions[0]] instanceof TSplitFluent
+            && ! $tokens[0] instanceof TSplitFluent
+        ) {
+            $contIndent = $indent + 1;
+        }
+
         $lines = [];
         $prevStart = 0;
         $start = 0;

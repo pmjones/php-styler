@@ -3,8 +3,8 @@
 if (
     empty(
         $this->veryLongPropertyName
-        ->getAnotherLongPropertyChain()
-        ->retrieveYetAnotherVeryLongProperty()
+            ->getAnotherLongPropertyChain()
+            ->retrieveYetAnotherVeryLongProperty()
     )
 ) {
     echo "empty";
@@ -13,13 +13,13 @@ if (
 // empty with nested call
 $result = empty(
     $container->getServiceLocator()
-    ->findRegisteredServiceByFullyQualifiedIdentifier($longIdentifierName)
+        ->findRegisteredServiceByFullyQualifiedIdentifier($longIdentifierName)
 );
 
 // eval with long expression, no trailing comma
 eval(
     $configLoader->loadFromFile($configDirectory . "/very-long-config-filename.php")
-    ->toString()
+        ->toString()
 );
 
 // eval with long concatenation, no trailing comma

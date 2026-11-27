@@ -1610,6 +1610,62 @@ class SplitterTest extends TestCase
 
                 EXPECT,
             ],
+            'chain-split-late-in-expanded-element-indents-its-links' => [
+                <<<'CODE'
+                <?php
+                class A
+                {
+                    public function f()
+                    {
+                        return [
+                            'key' => [
+                                new Exception(
+                                    Message::new('notmulti', [], 'badvalue')->plaintextParams('foobarb'),
+                                ),
+                            ],
+
+                        ];
+                    }
+                }
+                CODE,
+                <<<'EXPECT'
+                <?php
+                class A
+                {
+                    public function f()
+                    {
+                        return [
+                            'key' => [
+                                new Exception(
+                                    Message::new('notmulti', [], 'badvalue')
+                                        ->plaintextParams('foobarb'),
+                                ),
+                            ],
+
+                        ];
+                    }
+                }
+
+                EXPECT,
+            ],
+            'chain-continuation-line-keeps-its-links-level' => [
+                <<<'CODE'
+                <?php
+                $x = $foo
+                    // c
+                    ->alphaaaaaaaaaaa($one)->bravoooooooooooo($two)->charlieeeeeeeeee($three)->deltaaaaaa();
+                CODE,
+                <<<'EXPECT'
+                <?php
+                $x = $foo
+                    // c
+                    ->alphaaaaaaaaaaa($one)
+                    ->bravoooooooooooo($two)
+                    ->charlieeeeeeeeee($three)
+                    ->deltaaaaaa();
+
+                EXPECT,
+            ],
             'blank-line-inside-split-bracket-keeps-elements-in-line' => [
                 <<<'CODE'
                 <?php
