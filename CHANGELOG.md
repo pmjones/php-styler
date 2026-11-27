@@ -50,6 +50,18 @@
   dynamic member name (`->{...}`, `::{...}`) ranks after every split outside
   it, by `ASplittable::DEFERRED`, and element brackets stay the last resort.
 
+- `AMemberNormalizer` now implements `apply()`, which visits each class body
+  and keeps the bodies around it in step when a nested one changes size. A
+  subclass implements `normalizeRegion(array $lines, array $region)` instead
+  of `apply()`.
+
+### Changed (potentially breaking for custom styles)
+
+- A docblock on its own line between the elements of an array, an argument
+  or parameter list, or a match is now a `TDocCommentInList`, styled without
+  the blank line that `TDocComment` puts before a declaration's docblock.
+  Custom styles keyed on `TDocComment` no longer reach these docblocks.
+
 ### Changed (potentially breaking for custom formats)
 
 - The blank lines around a statement the Splitter breaks across lines now
