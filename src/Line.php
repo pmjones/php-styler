@@ -9,6 +9,7 @@ use PhpStyler\Token\ADeferredGroupOpener;
 use PhpStyler\Token\AnOpeningStructure;
 use PhpStyler\Token\ASplittable;
 use PhpStyler\Token\ASplittableComma;
+use PhpStyler\Token\ASplittableOperator;
 use PhpStyler\Token\AToken;
 use PhpStyler\Token\TBlankLine;
 use PhpStyler\Token\TInlineHtml;
@@ -211,6 +212,25 @@ class Line
         }
 
         return $this->tokenIndex[$target->splObjectId()] ?? null;
+    }
+
+    /**
+     * Whether the line starts at a split point that continues a statement
+     * from an earlier line.
+     */
+    public function startsWithContinuation() : bool
+    {
+        $first = $this->tokens[0] ?? null;
+        return $first instanceof TSplit && $first->continuation();
+    }
+
+    /**
+     * Whether the line's code ends with an operator, which continues its
+     * statement on a later line.
+     */
+    public function endsWithOperator() : bool
+    {
+        return $this->lastNonCommentToken() instanceof ASplittableOperator;
     }
 
     public function isBlank() : bool

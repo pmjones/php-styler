@@ -28,6 +28,7 @@ class Splitter
     {
         $lines = $this->detectExpansiveAnnotations($lines);
         $this->pinDirectiveLines($lines);
+        $this->indentContinuations($lines);
         $lines = $this->normalizeIndents($lines);
         $result = [];
         $pendingClosers = [];
@@ -482,6 +483,49 @@ class Splitter
         }
 
         return $lines;
+    }
+
+    /**
+     * Indents each line that an own-line comment broke off its statement,
+     * and the comment lines above it, as a continuation of the statement.
+     *
+     * @param Line[] $lines
+     */
+    private function indentContinuations(array $lines) : void
+    {
+        $prev = null;
+        $openIndents = [];
+
+        foreach ($lines as $index => $line) {
+            if ($line->isBlank() || $line->lastNonCommentToken() === null) {
+                continue;
+            }
+
+            $inBracket = in_array($line->indent, $openIndents, true);
+
+            foreach ($line->getTokens() as $token) {
+                if ($token->isOpener()) {
+                    $closerId = $token->closingToken->splObjectId();
+                    $openIndents[$closerId] = $line->indent;
+                }
+
+                unset($openIndents[$token->splObjectId()]);
+            }
+
+            if (
+                $prev !== null
+                && ! $inBracket
+                && ($line->startsWithContinuation() || $prev->endsWithOperator())
+            ) {
+                $line->isExpanded = true;
+
+                for ($i = $index; $lines[$i] !== $prev; $i --) {
+                    $lines[$i]->indent ++;
+                }
+            }
+
+            $prev = $line;
+        }
     }
 
     /**

@@ -1419,6 +1419,197 @@ class SplitterTest extends TestCase
 
                 EXPECT,
             ],
+            'own-line-comment-keeps-continuation-indent' => [
+                <<<'CODE'
+                <?php
+                $x = $a
+                    // c
+                    + $b;
+                CODE,
+                <<<'EXPECT'
+                <?php
+                $x = $a
+                    // c
+                    + $b;
+
+                EXPECT,
+            ],
+            'own-line-comments-each-keep-continuation-indent' => [
+                <<<'CODE'
+                <?php
+                $x = $a
+                    // c
+                    + $b
+                    // d
+                    + $c;
+                CODE,
+                <<<'EXPECT'
+                <?php
+                $x = $a
+                    // c
+                    + $b
+                    // d
+                    + $c;
+
+                EXPECT,
+            ],
+            'blank-line-after-own-line-comment-keeps-continuation-indent' => [
+                <<<'CODE'
+                <?php
+                $x = $a
+                    // c
+
+                    + $b;
+                CODE,
+                <<<'EXPECT'
+                <?php
+                $x = $a
+                    // c
+
+                    + $b;
+
+                EXPECT,
+            ],
+            'own-line-comment-continuation-lines-up-inside-brackets' => [
+                <<<'CODE'
+                <?php
+                foo(
+                    $a
+                    // c
+                    + $b,
+                );
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                foo(
+                    $a
+                    // c
+                    + $b,
+                );
+
+                EXPECT,
+            ],
+            'own-line-comment-continuation-indents-from-its-statement' => [
+                <<<'CODE'
+                <?php
+                class A
+                {
+                    public function f()
+                    {
+                        return $a
+                            // c
+                            . $b;
+                    }
+                }
+                CODE,
+                <<<'EXPECT'
+                <?php
+                class A
+                {
+                    public function f()
+                    {
+                        return $a
+                            // c
+                            . $b;
+                    }
+                }
+
+                EXPECT,
+            ],
+            'operator-ending-line-keeps-continuation-indent-after-comment' => [
+                <<<'CODE'
+                <?php
+                $x = $cond ?
+                    // c
+                    $b : $c;
+                CODE,
+                <<<'EXPECT'
+                <?php
+                $x = $cond ?
+                    // c
+                    $b : $c;
+
+                EXPECT,
+            ],
+            'operator-before-trailing-comment-keeps-continuation-indent' => [
+                <<<'CODE'
+                <?php
+                $x = $cond ? // t
+                    // c
+                    $b : $c;
+                CODE,
+                <<<'EXPECT'
+                <?php
+                $x = $cond ? // t
+                    // c
+                    $b : $c;
+
+                EXPECT,
+            ],
+            'split-continuation-line-keeps-its-pieces-level' => [
+                <<<'CODE'
+                <?php
+                $x = $alpha
+                    // c
+                    && $bravooooooooooooooo === false && $charlieeeeeeeeeeeeeeeeee === false && $deltaaaaaaaaa;
+                CODE,
+                <<<'EXPECT'
+                <?php
+                $x = $alpha
+                    // c
+                    && $bravooooooooooooooo === false
+                    && $charlieeeeeeeeeeeeeeeeee === false
+                    && $deltaaaaaaaaa;
+
+                EXPECT,
+            ],
+            'own-line-comment-continuation-indents-in-closure-inside-brackets' => [
+                <<<'CODE'
+                <?php
+                foo(function () {
+                    return $a
+                        // c
+                        . $b;
+                });
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                foo(
+                    function () {
+                        return $a
+                            // c
+                            . $b;
+                    },
+                );
+
+                EXPECT,
+            ],
+            'closed-bracket-leaves-later-continuation-indent' => [
+                <<<'CODE'
+                <?php
+                foo(
+                    // c
+                    $a,
+                );
+                $x = $a
+                    // d
+                    + $b;
+                CODE,
+                <<<'EXPECT'
+                <?php
+                foo(
+                    // c
+                    $a,
+                );
+
+                $x = $a
+                    // d
+                    + $b;
+
+                EXPECT,
+            ],
             'blank-line-inside-split-bracket-keeps-elements-in-line' => [
                 <<<'CODE'
                 <?php
