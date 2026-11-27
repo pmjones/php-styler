@@ -78,6 +78,8 @@ class NormalizeMemberSpacing extends AMemberNormalizer
                 if ($lines[$i]->isBlank()) {
                     $actual ++;
                     $blankIndices[] = $i;
+                } elseif ($lines[$i]->lastNonCommentToken() !== null) {
+                    break;
                 }
             }
 

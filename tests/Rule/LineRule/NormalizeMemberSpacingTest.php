@@ -450,6 +450,91 @@ class NormalizeMemberSpacingTest extends TestCase
                 EXPECT,
                 ['betweenMethods' => 2],
             ],
+            'blank-line-inside-method-body-stays' => [
+                <<<'CODE'
+                <?php
+                class A
+                {
+                    public function a()
+                    {
+                    }
+
+                    public function b()
+                    {
+                        $x = 1;
+
+                        return $x;
+                    }
+                }
+                CODE,
+                <<<'EXPECT'
+                <?php
+                class A
+                {
+                    public function a()
+                    {
+                    }
+
+                    public function b()
+                    {
+                        $x = 1;
+
+                        return $x;
+                    }
+                }
+
+                EXPECT,
+            ],
+            'blank-line-inside-property-default-stays' => [
+                <<<'CODE'
+                <?php
+                class A
+                {
+                    public $p;
+
+                    public $q = [
+                        1,
+
+                        2,
+                    ];
+                }
+                CODE,
+                <<<'EXPECT'
+                <?php
+                class A
+                {
+                    public $p;
+                    public $q = [
+                        1,
+
+                        2,
+                    ];
+                }
+
+                EXPECT,
+            ],
+            'blank-line-after-comment-between-members-goes' => [
+                <<<'CODE'
+                <?php
+                class A
+                {
+                    public $p;
+                    // about q
+
+                    public $q;
+                }
+                CODE,
+                <<<'EXPECT'
+                <?php
+                class A
+                {
+                    public $p;
+                    // about q
+                    public $q;
+                }
+
+                EXPECT,
+            ],
             'single-member-no-op' => [
                 <<<'CODE'
                 <?php
