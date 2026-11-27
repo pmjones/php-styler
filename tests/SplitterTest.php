@@ -1369,6 +1369,83 @@ class SplitterTest extends TestCase
                 EXPECT,
             ],
 
+            'chained-call-bracket-indents-every-element' => [
+                <<<'CODE'
+                <?php
+                $finder = Finder::create()
+                    ->setParallelConfigWithAVeryLongName($alpha)
+                    ->setRulesAndOtherThingsToo([
+                        'alpha' => true,
+                        'bravo' => true,
+                        // comment
+                    ]);
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                $finder = Finder::create()
+                    ->setParallelConfigWithAVeryLongName($alpha)
+                    ->setRulesAndOtherThingsToo(
+                        [
+                            'alpha' => true,
+                            'bravo' => true,
+                            // comment
+                        ],
+                    );
+
+                EXPECT,
+            ],
+            'chained-call-bracket-indents-element-on-closer-line' => [
+                <<<'CODE'
+                <?php
+                $finder = Finder::create()
+                    ->setParallelConfigWithAVeryLongName($alpha)
+                    ->setRulesAndOtherThingsToo(['alpha' => true,
+                        // comment
+                        'bravo' => true]);
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                $finder = Finder::create()
+                    ->setParallelConfigWithAVeryLongName($alpha)
+                    ->setRulesAndOtherThingsToo(
+                        [
+                            'alpha' => true,
+                            // comment
+                            'bravo' => true,
+                        ],
+                    );
+
+                EXPECT,
+            ],
+            'blank-line-inside-split-bracket-keeps-elements-in-line' => [
+                <<<'CODE'
+                <?php
+                $capabilities = [
+
+                    'block/blog_menu:addinstance' => [
+                        'riskbitmask' => RISK_SPAM | RISK_XSS,
+
+                        'captype' => 'write',
+                        'contextlevel' => CONTEXT_BLOCK,
+                    ],
+                ];
+                CODE,
+                <<<'EXPECT'
+                <?php
+                $capabilities = [
+
+                    'block/blog_menu:addinstance' => [
+                        'riskbitmask' => RISK_SPAM | RISK_XSS,
+
+                        'captype' => 'write',
+                        'contextlevel' => CONTEXT_BLOCK,
+                    ],
+                ];
+
+                EXPECT,
+            ],
             'brace-before-trailing-directive-stays-on-its-line' => [
                 <<<'CODE'
                 <?php

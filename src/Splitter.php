@@ -748,17 +748,24 @@ class Splitter
 
         $afterLine = $line->slice($openerTokenIndex + 1, null, $indent + 1);
         array_splice($lines, $openerLineIndex + 1, 0, [$afterLine]);
+        $first = $openerLineIndex + 2;
+
+        while ($lines[$first]->isBlank()) {
+            $first ++;
+        }
+
+        $bump = max(1, $indent + 1 - $lines[$first]->indent);
 
         // Bump indent of all content lines between opener and closer
         for ($i = $openerLineIndex + 2; $i < $closerLineIndex; $i ++) {
-            $lines[$i]->indent ++;
+            $lines[$i]->indent += $bump;
         }
 
         // Also bump the closer line if the closer is not its first token
         $firstContent = $lines[$closerLineIndex]->firstContentToken();
 
         if ($firstContent !== $openerToken->closingToken) {
-            $lines[$closerLineIndex]->indent ++;
+            $lines[$closerLineIndex]->indent += $bump;
         }
 
         return array_values($lines);
