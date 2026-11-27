@@ -10,6 +10,6 @@ namespace PhpStyler\Token;
  *
  * Reference: https://www.php.net/manual/en/language.operators.assignment.php arithmetic assignment operators
  */
-class TDivideEqual extends AToken
+class TDivideEqual extends AToken implements AnAssignmentOperator
 {
 }

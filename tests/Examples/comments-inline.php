@@ -36,18 +36,18 @@ $foo = 'bar';
 // set matcher callbacks
 $this->htmlAttrMatcher = /** @param array<array-key, string> $matches */
 
-function (array $matches) : string {
-    return $this->htmlAttrMatcher($matches);
-};
+    function (array $matches) : string {
+        return $this->htmlAttrMatcher($matches);
+    };
 
 $this->jsMatcher = /** @param array<array-key, string> $matches */
 
-function (array $matches) : string {
-    return $this->jsMatcher($matches);
-};
+    function (array $matches) : string {
+        return $this->jsMatcher($matches);
+    };
 
 $this->cssMatcher = /** @param array<array-key, string> $matches */
 
-function (array $matches) : string {
-    return $this->cssMatcher($matches);
-};
+    function (array $matches) : string {
+        return $this->cssMatcher($matches);
+    };

@@ -2145,6 +2145,84 @@ class SplitterTest extends TestCase
 
                 EXPECT,
             ],
+            'own-line-comment-after-assignment-indents-value' => [
+                <<<'CODE'
+                <?php
+                $x =
+                // c
+                $y;
+                CODE,
+                <<<'EXPECT'
+                <?php
+                $x =
+                    // c
+                    $y;
+
+                EXPECT,
+            ],
+            'own-line-comment-after-compound-assignment-indents-value' => [
+                <<<'CODE'
+                <?php
+                $x .=
+                // c
+                'alpha' . 'bravo';
+                CODE,
+                <<<'EXPECT'
+                <?php
+                $x .=
+                    // c
+                    'alpha' . 'bravo';
+
+                EXPECT,
+            ],
+            'own-line-comment-after-member-assignment-indents-value' => [
+                <<<'CODE'
+                <?php
+                class A
+                {
+                    public $p =
+                    // c
+                    [1, 2];
+
+                    const Q =
+                    // c
+                    1;
+                }
+                CODE,
+                <<<'EXPECT'
+                <?php
+                class A
+                {
+                    public $p =
+                        // c
+                        [1, 2];
+
+                    const Q =
+                        // c
+                        1;
+                }
+
+                EXPECT,
+            ],
+            'closure-after-assignment-moves-with-its-line' => [
+                <<<'CODE'
+                <?php
+                $x =
+                // c
+                function ($a) {
+                    return $a;
+                };
+                CODE,
+                <<<'EXPECT'
+                <?php
+                $x =
+                    // c
+                    function ($a) {
+                        return $a;
+                    };
+
+                EXPECT,
+            ],
             'brace-before-trailing-directive-stays-on-its-line' => [
                 <<<'CODE'
                 <?php
@@ -2697,6 +2775,27 @@ class SplitterTest extends TestCase
         ];
     }
 
+    /** @return array<string, array{string}> */
+    public static function provideAssignmentOperator() : array
+    {
+        return [
+            '=' => ['='],
+            '.=' => ['.='],
+            '+=' => ['+='],
+            '-=' => ['-='],
+            '*=' => ['*='],
+            '/=' => ['/='],
+            '%=' => ['%='],
+            '**=' => ['**='],
+            '&=' => ['&='],
+            '|=' => ['|='],
+            '^=' => ['^='],
+            '<<=' => ['<<='],
+            '>>=' => ['>>='],
+            '??=' => ['??='],
+        ];
+    }
+
     /**
      * @param array<string, list<'line'|'next-line'>> $lineDirectives
      */
@@ -2733,6 +2832,16 @@ class SplitterTest extends TestCase
     public function test88(string $code, string $expect) : void
     {
         $this->assertSplit($code, $expect, 88);
+    }
+
+    #[DataProvider('provideAssignmentOperator')]
+    public function testCommentAfterAssignmentIndentsValue(string $operator) : void
+    {
+        $this->assertSplit(
+            "<?php\n\$x {$operator}\n// c\n\$y;",
+            "<?php\n\$x {$operator}\n    // c\n    \$y;\n",
+            88,
+        );
     }
 
     public function testAddedLineDirective() : void

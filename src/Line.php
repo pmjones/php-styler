@@ -6,6 +6,7 @@ namespace PhpStyler;
 use PhpStyler\Token\ACommaListOpener;
 use PhpStyler\Token\AComment;
 use PhpStyler\Token\ADeferredGroupOpener;
+use PhpStyler\Token\AnAssignmentOperator;
 use PhpStyler\Token\AnOpeningStructure;
 use PhpStyler\Token\ASplittable;
 use PhpStyler\Token\ASplittableComma;
@@ -230,7 +231,10 @@ class Line
      */
     public function endsWithOperator() : bool
     {
-        return $this->lastNonCommentToken() instanceof ASplittableOperator;
+        $last = $this->lastNonCommentToken();
+
+        return $last instanceof ASplittableOperator
+            || $last instanceof AnAssignmentOperator;
     }
 
     public function isBlank() : bool

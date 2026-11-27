@@ -550,10 +550,8 @@ class Splitter
             $last = $index;
 
             foreach ($lines[$index]->getTokens() as $token) {
-                if ($token->isOpener()) {
-                    $closerId = $token->closingToken->splObjectId();
-                    $last = max($last, $tokenLineMap[$closerId] ?? $index);
-                }
+                $closerId = $token->closingToken?->splObjectId();
+                $last = max($last, $tokenLineMap[$closerId] ?? $index);
             }
 
             for ($i = $index + 1; $i <= $last; $i ++) {

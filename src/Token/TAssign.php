@@ -9,7 +9,7 @@ use PhpToken;
 /**
  * Syntax: =
  */
-class TAssign extends AToken
+class TAssign extends AToken implements AnAssignmentOperator
 {
     public static function parse(Parser $parser, PhpToken $source) : void
     {
