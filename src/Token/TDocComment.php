@@ -25,7 +25,10 @@ class TDocComment extends AToken implements ADocblock
             return;
         }
 
-        $parser->add($source, self::class);
+        $inList = is_a($parser->getNesting(), ACommaListOpener::class, true)
+            || $parser->atNesting(TMatchOpeningBrace::class);
+
+        $parser->add($source, $inList ? TDocCommentInList::class : self::class);
     }
 
     public function render(Line $line) : string
