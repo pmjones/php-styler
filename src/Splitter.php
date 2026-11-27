@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace PhpStyler;
 
+use PhpStyler\Token\ACommaListOpener;
 use PhpStyler\Token\AComment;
 use PhpStyler\Token\ADocblock;
 use PhpStyler\Token\ASplittable;
@@ -642,7 +643,7 @@ class Splitter
 
                 $bump ??= max(0, $expectedIndent - $lines[$i]->indent);
                 $lines[$i]->indent += $bump;
-                $lines[$i]->isExpanded = true;
+                $lines[$i]->isExpanded = ! $lastToken instanceof ACommaListOpener;
             }
 
             if ($closerFirst === $lastToken->closingToken) {

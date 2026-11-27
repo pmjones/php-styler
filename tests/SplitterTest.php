@@ -1693,6 +1693,51 @@ class SplitterTest extends TestCase
 
                 EXPECT,
             ],
+            'closure-body-in-nested-args-indents-continuations' => [
+                <<<'CODE'
+                <?php
+                $lazy = new IncludeFile(new Call(function ($container) {
+                    return dirname(__DIR__) . DIRECTORY_SEPARATOR . 'include_file_named_long.php';
+                }));
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                $lazy = new IncludeFile(
+                    new Call(
+                        function ($container) {
+                            return dirname(__DIR__)
+                                . DIRECTORY_SEPARATOR
+                                . 'include_file_named_long.php';
+                        },
+                    ),
+                );
+
+                EXPECT,
+            ],
+            'element-between-own-line-comments-indents-continuations' => [
+                <<<'CODE'
+                <?php
+                foo(
+                    // comment
+                    stripos($package, "alpha") !== false && stripos($package, "bravo") === false && stripos($package, "charlie") === false,
+                    // comment
+                    $delta,
+                );
+                CODE,
+                <<<'EXPECT'
+                <?php
+                foo(
+                    // comment
+                    stripos($package, "alpha") !== false
+                        && stripos($package, "bravo") === false
+                        && stripos($package, "charlie") === false,
+                    // comment
+                    $delta,
+                );
+
+                EXPECT,
+            ],
             'brace-before-trailing-directive-stays-on-its-line' => [
                 <<<'CODE'
                 <?php
