@@ -1738,6 +1738,56 @@ class SplitterTest extends TestCase
 
                 EXPECT,
             ],
+            'closure-body-of-moved-line-moves-with-it' => [
+                <<<'CODE'
+                <?php
+                $x = $foo
+                    // c
+                    ->alpha()->bravo(function () {
+                        return 1;
+                    });
+                CODE,
+                <<<'EXPECT'
+                <?php
+                $x = $foo
+                    // c
+                    ->alpha()->bravo(
+                        function () {
+                            return 1;
+                        },
+                    );
+
+                EXPECT,
+            ],
+            'own-line-comments-in-nested-brackets-of-moved-line-move-with-it' => [
+                <<<'CODE'
+                <?php
+                $x = $alpha &&
+                    // c
+                    foo($a, bar($b,
+                    // d
+                    $c), $e,
+                    // f
+                    $g);
+                CODE,
+                <<<'EXPECT'
+                <?php
+                $x = $alpha &&
+                    // c
+                    foo(
+                        $a,
+                        bar(
+                            $b,
+                            // d
+                            $c,
+                        ),
+                        $e,
+                        // f
+                        $g,
+                    );
+
+                EXPECT,
+            ],
             'brace-before-trailing-directive-stays-on-its-line' => [
                 <<<'CODE'
                 <?php

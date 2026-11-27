@@ -506,6 +506,7 @@ class Splitter
     {
         $prev = null;
         $openIndents = [];
+        $moved = [];
 
         foreach ($lines as $index => $line) {
             if ($line->isBlank() || $line->lastNonCommentToken() === null) {
@@ -529,6 +530,7 @@ class Splitter
                 && ($line->startsWithContinuation() || $prev->endsWithOperator())
             ) {
                 $line->isExpanded = true;
+                $moved[] = (int) $index;
 
                 for ($i = $index; $lines[$i] !== $prev; $i --) {
                     $lines[$i]->indent ++;
@@ -536,6 +538,23 @@ class Splitter
             }
 
             $prev = $line;
+        }
+
+        $tokenLineMap = Line::buildTokenLineMap($lines);
+
+        foreach ($moved as $index) {
+            $last = $index;
+
+            foreach ($lines[$index]->getTokens() as $token) {
+                if ($token->isOpener()) {
+                    $closerId = $token->closingToken->splObjectId();
+                    $last = max($last, $tokenLineMap[$closerId] ?? $index);
+                }
+            }
+
+            for ($i = $index + 1; $i <= $last; $i ++) {
+                $lines[$i]->indent ++;
+            }
         }
     }
 
