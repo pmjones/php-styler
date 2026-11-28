@@ -508,6 +508,7 @@ class Splitter
     private function indentContinuations(array $lines) : void
     {
         $prev = null;
+        $prevIndex = 0;
         $openIndents = [];
         $moved = [];
 
@@ -534,13 +535,12 @@ class Splitter
             ) {
                 $line->isExpanded = true;
                 $moved[] = (int) $index;
-
-                for ($i = $index; $lines[$i] !== $prev; $i --) {
-                    $lines[$i]->indent ++;
-                }
+                $broken = array_slice($lines, $prevIndex + 1, $index - $prevIndex);
+                Line::shiftBy($broken, 1);
             }
 
             $prev = $line;
+            $prevIndex = (int) $index;
         }
 
         $tokenLineMap = Line::buildTokenLineMap($lines);
@@ -553,9 +553,7 @@ class Splitter
                 $last = max($last, $tokenLineMap[$closerId] ?? $index);
             }
 
-            for ($i = $index + 1; $i <= $last; $i ++) {
-                $lines[$i]->indent ++;
-            }
+            Line::shiftBy(array_slice($lines, $index + 1, $last - $index), 1);
         }
     }
 
@@ -727,7 +725,6 @@ class Splitter
             }
 
             $expectedIndent = $openerIndents[$lastToken->splObjectId()] + 1;
-            $bump = null;
             $closerLine = $lines[$closerLineIndex];
             $closerFirst = $closerLine->firstContentToken();
 
@@ -738,15 +735,16 @@ class Splitter
                 ? $closerLineIndex + 1
                 : $closerLineIndex;
 
-            for ($i = $lineIndex + 1; $i < $bumpEnd; $i ++) {
-                if ($lines[$i]->isBlank()) {
-                    continue;
-                }
+            $block = [];
 
-                $bump ??= max(0, $expectedIndent - $lines[$i]->indent);
-                $lines[$i]->indent += $bump;
-                $lines[$i]->isExpanded = Line::isExpandedInside($lastToken);
+            for ($i = $lineIndex + 1; $i < $bumpEnd; $i ++) {
+                if (! $lines[$i]->isBlank()) {
+                    $lines[$i]->isExpanded = Line::isExpandedInside($lastToken);
+                    $block[] = $lines[$i];
+                }
             }
+
+            Line::shiftTo($block, $expectedIndent, floor: 0);
 
             if ($closerFirst === $lastToken->closingToken) {
                 $closerLine->indent = max($closerLine->indent, $expectedIndent - 1);
@@ -910,24 +908,9 @@ class Splitter
 
         $afterLine = $line->slice($openerTokenIndex + 1, null, $indent + 1, false);
         array_splice($lines, $openerLineIndex + 1, 0, [$afterLine]);
-        $pieceIndent = null;
-        $laterIndent = null;
+        $pieces = [];
+        $later = [];
 
-        for ($i = $openerLineIndex + 2; $i <= $closerLineIndex; $i ++) {
-            $next = $lines[$i];
-
-            if ($next->isBlank()) {
-                continue;
-            }
-
-            if ($next->source() === $line->source()) {
-                $pieceIndent ??= $next->indent;
-            } else {
-                $laterIndent = min($laterIndent ?? $next->indent, $next->indent);
-            }
-        }
-
-        // Bump indent of all content lines between opener and closer
         for ($i = $openerLineIndex + 2; $i <= $closerLineIndex; $i ++) {
             $next = $lines[$i];
 
@@ -935,12 +918,15 @@ class Splitter
                 break;
             }
 
-            $from = $next->source() === $line->source()
-                ? $pieceIndent
-                : $laterIndent;
-
-            $next->indent += max(1, $indent + 1 - ($from ?? $indent));
+            if ($next->source() === $line->source()) {
+                $pieces[] = $next;
+            } else {
+                $later[] = $next;
+            }
         }
+
+        Line::shiftTo($pieces, $indent + 1, floor: 1);
+        Line::shiftTo($later, $indent + 1, floor: 1, shallowest: true);
 
         return array_values($lines);
     }

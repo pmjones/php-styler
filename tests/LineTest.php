@@ -8,6 +8,7 @@ use PhpStyler\Token\AToken;
 use PhpStyler\Token\TArgsClosingParen;
 use PhpStyler\Token\TArgsOpeningParen;
 use PhpStyler\Token\TArrayOpeningBracket;
+use PhpStyler\Token\TBlankLine;
 use PhpStyler\Token\TExpressionOpeningParen;
 use PhpStyler\Token\TSpace;
 use PhpStyler\Token\TSplitAddition;
@@ -114,5 +115,78 @@ class LineTest extends TestCase
         $this->assertFalse(Line::isExpandedInside($args));
         $this->assertFalse(Line::isExpandedInside($array));
         $this->assertTrue(Line::isExpandedInside($expression));
+    }
+
+    /**
+     * @param int[] $indents
+     * @return Line[]
+     */
+    private function linesAt(array $indents) : array
+    {
+        $lines = [];
+
+        foreach ($indents as $indent) {
+            $lines[] = new Line([new TVariable(T_VARIABLE, '$a')], $indent);
+        }
+
+        return $lines;
+    }
+
+    /**
+     * @param Line[] $lines
+     * @return int[]
+     */
+    private function indentsOf(array $lines) : array
+    {
+        return array_map(fn (Line $line) => $line->indent, $lines);
+    }
+
+    public function testShiftByMovesEveryLine() : void
+    {
+        $lines = $this->linesAt([1, 3]);
+        Line::shiftBy($lines, 2);
+        $this->assertSame([3, 5], $this->indentsOf($lines));
+
+        Line::shiftBy($lines, -1);
+        $this->assertSame([2, 4], $this->indentsOf($lines));
+    }
+
+    public function testShiftToLandsTheFirstLineOnTheTarget() : void
+    {
+        $lines = $this->linesAt([2, 4]);
+        Line::shiftTo($lines, 3, 0);
+        $this->assertSame([3, 5], $this->indentsOf($lines));
+    }
+
+    public function testShiftToMovesNoLessThanTheFloor() : void
+    {
+        $lines = $this->linesAt([2, 4]);
+        Line::shiftTo($lines, 1, 0);
+        $this->assertSame([2, 4], $this->indentsOf($lines));
+
+        Line::shiftTo($lines, 1, 1);
+        $this->assertSame([3, 5], $this->indentsOf($lines));
+    }
+
+    public function testShiftToCanAnchorOnTheShallowestLine() : void
+    {
+        $lines = $this->linesAt([3, 1]);
+        Line::shiftTo($lines, 2, 0);
+        $this->assertSame([3, 1], $this->indentsOf($lines));
+
+        Line::shiftTo($lines, 2, 0, shallowest: true);
+        $this->assertSame([4, 2], $this->indentsOf($lines));
+    }
+
+    public function testShiftToAnchorsPastBlankLinesButMovesThem() : void
+    {
+        $blank = new Line([new TBlankLine(AToken::SYNTHETIC, "\n\n")], 0);
+        $lines = [$blank, ...$this->linesAt([2])];
+        Line::shiftTo($lines, 3, 0);
+        $this->assertSame([1, 3], $this->indentsOf($lines));
+
+        $lines = [$blank];
+        Line::shiftTo($lines, 9, 1);
+        $this->assertSame([2], $this->indentsOf($lines));
     }
 }

@@ -48,6 +48,49 @@ class Line
     }
 
     /**
+     * Moves each line by $by levels.
+     *
+     * @param Line[] $lines
+     */
+    public static function shiftBy(array $lines, int $by) : void
+    {
+        foreach ($lines as $line) {
+            $line->indent += $by;
+        }
+    }
+
+    /**
+     * Moves the lines by one amount, so that their anchor lands at $target,
+     * but by no less than $floor. The anchor is the first line that is not
+     * blank, or with $shallowest the least indented one; without one, the
+     * lines move by $floor.
+     *
+     * @param Line[] $lines
+     */
+    public static function shiftTo(
+        array $lines,
+        int $target,
+        int $floor,
+        bool $shallowest = false,
+    ) : void
+    {
+        $anchor = null;
+
+        foreach ($lines as $line) {
+            if ($line->isBlank()) {
+                continue;
+            }
+
+            $anchor = $shallowest
+                ? min($anchor ?? $line->indent, $line->indent)
+                : ($anchor ?? $line->indent);
+        }
+
+        $by = $anchor === null ? $floor : max($floor, $target - $anchor);
+        self::shiftBy($lines, $by);
+    }
+
+    /**
      * Yield (openerLineIndex, tokenIndexInLine, closerLineIndex, opener,
      * closer) for every opener whose closer is findable in $tokenLineMap.
      * Callers decide whether to skip same-line pairs, apply type filters, etc.
