@@ -7,6 +7,8 @@ use PhpStyler\Format\DeclarationFormat;
 use PhpStyler\Token\AToken;
 use PhpStyler\Token\TArgsClosingParen;
 use PhpStyler\Token\TArgsOpeningParen;
+use PhpStyler\Token\TArrayOpeningBracket;
+use PhpStyler\Token\TExpressionOpeningParen;
 use PhpStyler\Token\TSpace;
 use PhpStyler\Token\TSplitAddition;
 use PhpStyler\Token\TSplitComma;
@@ -91,5 +93,26 @@ class LineTest extends TestCase
         $this->assertTrue($addition->startsWithContinuation());
         $this->assertFalse($comma->startsWithContinuation());
         $this->assertFalse($plain->startsWithContinuation());
+    }
+
+    public function testSliceTakesTheExpandedFlagItIsGiven() : void
+    {
+        $line = new Line([new TVariable(T_VARIABLE, '$a')], 2);
+        $line->isExpanded = true;
+        $this->assertFalse($line->slice(0, null, 3, false)->isExpanded);
+
+        $line->isExpanded = false;
+        $this->assertTrue($line->slice(0, null, 3, true)->isExpanded);
+    }
+
+    public function testIsExpandedInsideBracketsThatHoldNoList() : void
+    {
+        $args = new TArgsOpeningParen(ord('('), '(');
+        $array = new TArrayOpeningBracket(ord('['), '[');
+        $expression = new TExpressionOpeningParen(ord('('), '(');
+
+        $this->assertFalse(Line::isExpandedInside($args));
+        $this->assertFalse(Line::isExpandedInside($array));
+        $this->assertTrue(Line::isExpandedInside($expression));
     }
 }

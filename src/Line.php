@@ -38,6 +38,16 @@ class Line
     }
 
     /**
+     * Whether the lines inside an opener's brackets are expanded, so that
+     * their continuations take no further indent: unless the brackets hold
+     * a comma list.
+     */
+    public static function isExpandedInside(AToken $opener) : bool
+    {
+        return ! $opener instanceof ACommaListOpener;
+    }
+
+    /**
      * Yield (openerLineIndex, tokenIndexInLine, closerLineIndex, opener,
      * closer) for every opener whose closer is findable in $tokenLineMap.
      * Callers decide whether to skip same-line pairs, apply type filters, etc.
@@ -124,9 +134,15 @@ class Line
 
     /**
      * A line of this line's tokens from $offset, carrying the state that
-     * belongs to its fragments and the line they came from.
+     * belongs to its fragments and the line they came from. Whether it is
+     * expanded depends on where it lands, so the caller says.
      */
-    public function slice(int $offset, ?int $length, int $indent) : self
+    public function slice(
+        int $offset,
+        ?int $length,
+        int $indent,
+        bool $isExpanded,
+    ) : self
     {
         $line = new self(
             array_slice($this->tokens, $offset, $length),
@@ -138,6 +154,7 @@ class Line
         $line->forceExpand = $this->forceExpand;
         $line->forcedByComment = $this->forcedByComment;
         $line->expandSingletons = $this->expandSingletons;
+        $line->isExpanded = $isExpanded;
         $line->source = $this->source();
 
         return $line;
@@ -706,7 +723,7 @@ class Line
     }
 
     /**
-     * @return array<int, array{int, int, bool}>
+     * @return array<int, array{int, int}>
      */
     public function collectExpansionPairs() : array
     {
@@ -723,8 +740,7 @@ class Line
             $priority = ($opener->expandPriority() ?? ASplittable::OTHER_PAREN)
                 + ($deferred[$openerPos] ?? 0);
 
-            $commaList = $opener instanceof ACommaListOpener;
-            $result[$priority] ??= [$openerPos, $closerPos, $commaList];
+            $result[$priority] ??= [$openerPos, $closerPos];
         }
 
         return $result;

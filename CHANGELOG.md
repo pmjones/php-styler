@@ -29,8 +29,12 @@
 
 ### Changed (potentially breaking for library extenders)
 
-- `Line::collectExpansionPairs()`: each pair's third element is now
-  `bool $commaList` (was `int $argCount`)
+- `Line::collectExpansionPairs()`: each pair is now `[$openerPos,
+  $closerPos]`, without the opener's `int $argCount`; pass the opener to
+  the new `Line::isExpandedInside()` instead
+
+- `Line::slice()` takes a fourth argument, `bool $isExpanded`, which
+  sets the new line's `isExpanded` (it was always `false`)
 
 - `ASplittable::ELEMENT_BRACKET` is now 400 (was 180); the new
   `ASplittable::DEFERRED` ranks splits inside `->{...}` and `::{...}` after
