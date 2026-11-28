@@ -4,71 +4,52 @@
 
 ### Added
 
-- Lines covered by a line-scoped tool directive are kept whole: no split
-  inside them, and no brace moved off a line that a directive ends. The
-  new `lineDirectives` format setting names the directives and the lines
-  each covers: `'line'` for the line of code it ends, `'next-line'` for the
-  line after it when it is on a line of its own. The defaults are
-  `@phpstan-ignore`, `@phpstan-ignore-line`, `@phpstan-ignore-next-line`,
-  `@codeCoverageIgnore`, `phpcs:ignore` and `@codingStandardsIgnoreLine`;
-  pass `lineDirectives` to a format's constructor to add, change, or turn
-  off (with an empty array) a directive. A covered line may be longer than
-  the maximum line length.
+- `lineDirectives` format setting: a line a tool directive covers is never
+  split, and no brace is moved off it. Each directive maps to `'line'` (the
+  line it ends) and/or `'next-line'` (the line after it, when it stands
+  alone). Defaults cover the PHPStan, PHPUnit coverage and PHPCS ignores;
+  pass `lineDirectives` to a format's constructor to add or change one, or
+  map one to `[]` to turn it off.
 
 ### Renamed (potentially breaking for custom styles and library extenders)
 
-- `NormalizeTrailingCommas` is now a token rule:
-  `PhpStyler\Rule\TokenRule\NormalizeTrailingCommas` replaces
-  `PhpStyler\Rule\LineRule\NormalizeTrailingCommas`. It marks each comma
-  list's trailing comma, adding one where the list has none, and the comma
-  renders only when the list's closer is on a later line, so the Splitter
-  measures lines as they will be written. Rename it in any custom format's
-  `rules`.
+- `Rule\LineRule\NormalizeTrailingCommas` is now
+  `Rule\TokenRule\NormalizeTrailingCommas`; rename it in custom `rules`.
 
-- Closures and anonymous classes no longer share brace tokens.
-  `TAnonymousOpeningBrace` and `TAnonymousClosingBrace` are now
-  `TAnonymousClassOpeningBrace` and `TAnonymousClassClosingBrace`, and closure
-  bodies use the new `TAnonymousFunctionOpeningBrace` and
-  `TAnonymousFunctionClosingBrace`. Move any custom styles keyed on the old
-  names to the new ones.
+- `TAnonymousOpeningBrace` and `TAnonymousClosingBrace` are now
+  `TAnonymousClassOpeningBrace` and `TAnonymousClassClosingBrace`; closures
+  use the new `TAnonymousFunctionOpeningBrace` and
+  `TAnonymousFunctionClosingBrace`. Re-key custom styles.
 
 ### Removed (potentially breaking for library extenders)
 
-- `Parser::isPrevStaticPropertyAccess()` (public); `Parser::followsChainLink()`
-  replaces it and also covers the `::$prop` case
+- `Parser::isPrevStaticPropertyAccess()`; use `Parser::followsChainLink()`
 
-- `Line::$wasSplit` (public); `Line::source()` names the assembled line a
-  split line came from
+- `Line::$wasSplit`; use `Line::source()`
 
 ### Changed (potentially breaking for library extenders)
 
-- `Line::collectExpansionPairs()` (public): the third element of each pair is
-  now `bool $commaList`, whether the opener holds a comma-separated list,
-  instead of the opener's `int $argCount`
+- `Line::collectExpansionPairs()`: each pair's third element is now
+  `bool $commaList` (was `int $argCount`)
 
-- `ASplittable::ELEMENT_BRACKET` is now 400 (was 180). A split inside a
-  dynamic member name (`->{...}`, `::{...}`) ranks after every split outside
-  it, by `ASplittable::DEFERRED`, and element brackets stay the last resort.
+- `ASplittable::ELEMENT_BRACKET` is now 400 (was 180); the new
+  `ASplittable::DEFERRED` ranks splits inside `->{...}` and `::{...}` after
+  those outside.
 
-- `AMemberNormalizer` now implements `apply()`, which visits each class body
-  and keeps the bodies around it in step when a nested one changes size. A
-  subclass implements `normalizeRegion(array $lines, array $region)` instead
-  of `apply()`.
+- `AMemberNormalizer` now implements `apply()`; subclasses implement
+  `normalizeRegion(array $lines, array $region)` instead.
 
 ### Changed (potentially breaking for custom styles)
 
-- A docblock on its own line between the elements of an array, an argument
-  or parameter list, or a match is now a `TDocCommentInList`, styled without
-  the blank line that `TDocComment` puts before a declaration's docblock.
-  Custom styles keyed on `TDocComment` no longer reach these docblocks.
+- An own-line docblock inside an array, argument or parameter list, or
+  match is now a `TDocCommentInList`, with no blank line before it; styles
+  keyed on `TDocComment` no longer reach it.
 
 ### Changed (potentially breaking for custom formats)
 
-- The blank lines around a statement the Splitter breaks across lines now
-  come from a line rule, `InsertBlankLinesAroundSplits`, instead of the
-  Splitter. Every bundled format lists it first among its line rules; a
-  custom format that overrides `$rules` must list it to keep those blank
-  lines, or can leave it out to drop them.
+- Blank lines around split statements now come from the
+  `InsertBlankLinesAroundSplits` line rule, not the Splitter; a custom
+  format that overrides `$rules` must list it to keep them.
 
 ## 0.22.0
 
