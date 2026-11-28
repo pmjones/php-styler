@@ -30,7 +30,7 @@ use PhpStyler\Token\AToken;
  *
  * @phpstan-type rules_array array<rule_class_string, rule_args>
  *
- * @phpstan-type line_directives_array array<string, list<'line'|'next-line'>>
+ * @phpstan-type annotation_scopes_array array<string, list<'same_line'|'next_line'>>
  */
 abstract class AFormat
 {
@@ -52,18 +52,19 @@ abstract class AFormat
     public array $rules = [];
 
     /**
-     * Comments that a tool reads as a directive for one line of code, each
-     * with the lines it covers: 'line' for the line of code it ends, and
-     * 'next-line' for the line after it when it is on a line of its own.
+     * Annotations that a tool applies to one line of code, each with its
+     * scopes: 'same_line' for the line of code it ends, and 'next_line' for
+     * the line after it when it is on a line of its own. PHP-Styler keeps
+     * each line in scope whole.
      *
-     * @var line_directives_array
+     * @var annotation_scopes_array
      */
-    public array $lineDirectives = [
-        '@phpstan-ignore' => ['line', 'next-line'],
-        '@phpstan-ignore-line' => ['line'],
-        '@phpstan-ignore-next-line' => ['next-line'],
-        '@codeCoverageIgnore' => ['line'],
-        '@codingStandardsIgnoreLine' => ['line', 'next-line'],
-        'phpcs:ignore' => ['line', 'next-line'],
+    public array $annotationScopes = [
+        '@phpstan-ignore' => ['same_line', 'next_line'],
+        '@phpstan-ignore-line' => ['same_line'],
+        '@phpstan-ignore-next-line' => ['next_line'],
+        '@codeCoverageIgnore' => ['same_line'],
+        '@codingStandardsIgnoreLine' => ['same_line', 'next_line'],
+        'phpcs:ignore' => ['same_line', 'next_line'],
     ];
 }

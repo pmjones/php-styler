@@ -238,11 +238,11 @@ class Parser
     public function add(PhpToken $source, string $tokenClass) : AToken
     {
         $style = $this->getStyle($tokenClass);
-        $directives = $this->format->lineDirectives;
+        $annotationScopes = $this->format->annotationScopes;
 
         $keepOnLine = $style->lineBreakBefore === true
             && is_a($tokenClass, Token\AnOpeningStructure::class, true)
-            && $this->source->hasUpcomingLineDirective($directives);
+            && $this->source->hasUpcomingSameLineAnnotation($annotationScopes);
 
         if ($keepOnLine) {
             $this->removePrevWhitespace();

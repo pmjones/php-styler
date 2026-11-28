@@ -494,7 +494,7 @@ class Line
 
     /**
      * Whether the line may break before the token at $pos: not between two
-     * tokens of a source line that a directive comment covers.
+     * tokens of a source line that an annotation scopes.
      */
     public function mayBreakAt(int $pos) : bool
     {

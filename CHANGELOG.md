@@ -4,12 +4,12 @@
 
 ### Added
 
-- `lineDirectives` format setting: a line a tool directive covers is never
-  split, and no brace is moved off it. Each directive maps to `'line'` (the
-  line it ends) and/or `'next-line'` (the line after it, when it stands
-  alone). Defaults cover the PHPStan, PHPUnit coverage and PHPCS ignores;
-  pass `lineDirectives` to a format's constructor to add or change one, or
-  map one to `[]` to turn it off.
+- `annotationScopes` format setting: a line in the scope of a tool's
+  annotation is never split, and no brace is moved off it. Each annotation
+  maps to `'same_line'` (the line it ends) and/or `'next_line'` (the line
+  after it, when it stands alone). Defaults cover the PHPStan, PHPUnit
+  coverage and PHPCS ignores; pass `annotationScopes` to a format's
+  constructor to add or change one, or map one to `[]` to turn it off.
 
 ### Renamed (potentially breaking for custom styles and library extenders)
 

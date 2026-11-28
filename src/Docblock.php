@@ -78,36 +78,36 @@ class Docblock
     }
 
     /**
-     * Whether a tool reads this comment, at the end of a line of code, as a
-     * directive for that line.
+     * Whether this comment, at the end of a line of code, holds an annotation
+     * scoped to that line.
      *
-     * @param array<string, list<string>> $directives
+     * @param array<string, list<string>> $annotationScopes
      */
-    public function coversOwnLine(array $directives) : bool
+    public function coversSameLine(array $annotationScopes) : bool
     {
-        return $this->hasDirective($directives, 'line');
+        return $this->hasAnnotation($annotationScopes, 'same_line');
     }
 
     /**
-     * Whether a tool reads this comment, on a line of its own, as a directive
-     * for the line after it.
+     * Whether this comment, on a line of its own, holds an annotation scoped
+     * to the line after it.
      *
-     * @param array<string, list<string>> $directives
+     * @param array<string, list<string>> $annotationScopes
      */
-    public function coversNextLine(array $directives) : bool
+    public function coversNextLine(array $annotationScopes) : bool
     {
-        return $this->hasDirective($directives, 'next-line');
+        return $this->hasAnnotation($annotationScopes, 'next_line');
     }
 
     /**
-     * @param array<string, list<string>> $directives
+     * @param array<string, list<string>> $annotationScopes
      */
-    private function hasDirective(array $directives, string $scope) : bool
+    private function hasAnnotation(array $annotationScopes, string $scope) : bool
     {
         $lines = implode("\n", $this->lines);
 
-        foreach ($directives as $directive => $scopes) {
-            $pattern = '/^' . preg_quote($directive, '/') . '(?![\w-])/m';
+        foreach ($annotationScopes as $annotation => $scopes) {
+            $pattern = '/^' . preg_quote($annotation, '/') . '(?![\w-])/m';
 
             if (
                 in_array($scope, $scopes, true)

@@ -14,11 +14,11 @@ use PhpStyler\Token\TSplitFluent;
 class Splitter
 {
     /**
-     * @param array<string, list<string>> $lineDirectives
+     * @param array<string, list<string>> $annotationScopes
      */
     public function __construct(
         private LineFactory $lineFactory = new LineFactory(),
-        private array $lineDirectives = [],
+        private array $annotationScopes = [],
     ) {
     }
 
@@ -29,7 +29,7 @@ class Splitter
     public function split(array $lines) : array
     {
         $lines = $this->detectExpansiveAnnotations($lines);
-        $this->pinDirectiveLines($lines);
+        $this->pinAnnotatedLines($lines);
         $this->indentContinuations($lines);
         $lines = $this->splitOpenBrackets($lines);
         $lines = $this->normalizeIndents($lines);
@@ -561,12 +561,12 @@ class Splitter
     }
 
     /**
-     * Marks the tokens of each source line that a directive comment covers:
-     * the line a directive ends, or the line after a directive on its own.
+     * Marks the tokens of each source line that an annotation scopes: the
+     * line an annotation ends, or the line after an annotation on its own.
      *
      * @param Line[] $lines
      */
-    private function pinDirectiveLines(array $lines) : void
+    private function pinAnnotatedLines(array $lines) : void
     {
         $pinned = [];
         $codeLine = null;
@@ -585,10 +585,10 @@ class Splitter
                 $docblock = $token->getDocblock();
 
                 if ($codeLine === $token->line) {
-                    if ($docblock->coversOwnLine($this->lineDirectives)) {
+                    if ($docblock->coversSameLine($this->annotationScopes)) {
                         $pinned[$token->line] = true;
                     }
-                } elseif ($docblock->coversNextLine($this->lineDirectives)) {
+                } elseif ($docblock->coversNextLine($this->annotationScopes)) {
                     $pinned[$token->lastLine() + 1] = true;
                 }
             }
@@ -759,7 +759,7 @@ class Splitter
     }
 
     /**
-     * The index of the line's last opener, when a directive keeps the line
+     * The index of the line's last opener, when an annotation keeps the line
      * from breaking after it or before its closer, so that the lines up to
      * the closer indent as if it had.
      *

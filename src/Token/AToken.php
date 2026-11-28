@@ -79,7 +79,7 @@ abstract class AToken extends PhpToken
 
     public ?Style $style = null;
 
-    /** Whether a directive comment covers the source line this token starts on. */
+    /** Whether an annotation scopes the source line this token starts on. */
     public bool $pinned = false;
 
     // @codeCoverageIgnoreStart

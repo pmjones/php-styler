@@ -58,7 +58,7 @@ class Percs30Format extends DeclarationFormat
         bool $indentTab = false,
         array $styles = [],
         array $rules = [],
-        array $lineDirectives = [],
+        array $annotationScopes = [],
     ) {
         $percsStyles = [
             Token\TPhpOpeningTagInline::class => [
@@ -78,7 +78,7 @@ class Percs30Format extends DeclarationFormat
             indentTab: $indentTab,
             styles: $percsStyles,
             rules: $rules,
-            lineDirectives: $lineDirectives,
+            annotationScopes: $annotationScopes,
         );
 
         $this->setReturnTypeColonSpacing(false);

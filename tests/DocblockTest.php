@@ -70,7 +70,7 @@ class DocblockTest extends TestCase
     }
 
     /** @return array<string, array{string, bool, bool}> */
-    public static function provideLineDirectives() : array
+    public static function provideAnnotationScopes() : array
     {
         return [
             'phpstan-ignore' => ['// @phpstan-ignore a.b', true, true],
@@ -89,40 +89,40 @@ class DocblockTest extends TestCase
         ];
     }
 
-    #[DataProvider('provideLineDirectives')]
-    public function testLineDirectives(
+    #[DataProvider('provideAnnotationScopes')]
+    public function testAnnotationScopes(
         string $comment,
-        bool $coversOwnLine,
+        bool $coversSameLine,
         bool $coversNextLine,
     ) : void
     {
-        $directives = (new PlainFormat())->lineDirectives;
+        $annotationScopes = (new PlainFormat())->annotationScopes;
         $doc = Docblock::parse($comment);
-        $this->assertSame($coversOwnLine, $doc->coversOwnLine($directives));
-        $this->assertSame($coversNextLine, $doc->coversNextLine($directives));
+        $this->assertSame($coversSameLine, $doc->coversSameLine($annotationScopes));
+        $this->assertSame($coversNextLine, $doc->coversNextLine($annotationScopes));
     }
 
-    public function testCustomLineDirectives() : void
+    public function testCustomAnnotationScopes() : void
     {
-        $directives = [
-            '@tool-ignore' => ['line'],
-            'tool:skip' => ['next-line'],
+        $annotationScopes = [
+            '@tool-ignore' => ['same_line'],
+            'tool:skip' => ['next_line'],
             '@phpstan-ignore' => [],
         ];
 
         $doc = Docblock::parse('// @tool-ignore');
-        $this->assertTrue($doc->coversOwnLine($directives));
-        $this->assertFalse($doc->coversNextLine($directives));
+        $this->assertTrue($doc->coversSameLine($annotationScopes));
+        $this->assertFalse($doc->coversNextLine($annotationScopes));
 
         $doc = Docblock::parse('// tool:skip all');
-        $this->assertFalse($doc->coversOwnLine($directives));
-        $this->assertTrue($doc->coversNextLine($directives));
+        $this->assertFalse($doc->coversSameLine($annotationScopes));
+        $this->assertTrue($doc->coversNextLine($annotationScopes));
 
         $doc = Docblock::parse('// tool:skipped');
-        $this->assertFalse($doc->coversNextLine($directives));
+        $this->assertFalse($doc->coversNextLine($annotationScopes));
 
         $doc = Docblock::parse('// @phpstan-ignore a.b');
-        $this->assertFalse($doc->coversOwnLine($directives));
-        $this->assertFalse($doc->coversNextLine($directives));
+        $this->assertFalse($doc->coversSameLine($annotationScopes));
+        $this->assertFalse($doc->coversNextLine($annotationScopes));
     }
 }

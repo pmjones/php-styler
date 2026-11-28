@@ -39,7 +39,7 @@ class Styler
 
         $this->parser = new Parser($format);
         $this->assembler = new Assembler($lineFactory);
-        $this->splitter = new Splitter($lineFactory, $format->lineDirectives);
+        $this->splitter = new Splitter($lineFactory, $format->annotationScopes);
 
         foreach ($format->rules as $class => $args) {
             $rule = new $class(...$args);

@@ -319,12 +319,12 @@ class Source
     }
 
     /**
-     * Whether the comment that ends the current line is a directive for
-     * that line.
+     * Whether the comment that ends the current line holds an annotation
+     * scoped to that line.
      *
-     * @param array<string, list<string>> $directives
+     * @param array<string, list<string>> $annotationScopes
      */
-    public function hasUpcomingLineDirective(array $directives) : bool
+    public function hasUpcomingSameLineAnnotation(array $annotationScopes) : bool
     {
         $index = $this->findUpcomingInlineComment();
 
@@ -333,7 +333,7 @@ class Source
         }
 
         $docblock = Docblock::parse($this->tokens[$index]->text);
-        return $docblock->coversOwnLine($directives);
+        return $docblock->coversSameLine($annotationScopes);
     }
 
     /**

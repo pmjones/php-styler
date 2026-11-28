@@ -50,7 +50,7 @@ class DeclarationFormat extends PlainFormat
     /**
      * @inheritdoc
      * @param array<class-string<\PhpStyler\Token\AToken>, class-string<\PhpStyler\Token\AToken>> $parseAs
-     * @param array<string, list<'line'|'next-line'>> $lineDirectives
+     * @param array<string, list<'same_line'|'next_line'>> $annotationScopes
      */
     public function __construct(
         string $eol = "\n",
@@ -60,7 +60,7 @@ class DeclarationFormat extends PlainFormat
         array $styles = [],
         array $rules = [],
         array $parseAs = [],
-        array $lineDirectives = [],
+        array $annotationScopes = [],
     ) {
         parent::__construct(
             eol: $eol,
@@ -77,7 +77,7 @@ class DeclarationFormat extends PlainFormat
             styles: $styles,
             rules: $rules,
             parseAs: $parseAs,
-            lineDirectives: $lineDirectives,
+            annotationScopes: $annotationScopes,
         );
     }
 }

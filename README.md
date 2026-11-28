@@ -248,9 +248,9 @@ adjustments:
 | `returnTypeColonSpacing` | `true` | `true` (` : Type`), `false` (`: Type`) |
 | `blankLineAfterBlock` | `false` | `true` (blank line after closing braces/semicolons), `false` |
 
-You can also pass `styles`, `rules`, `parseAs`, and `lineDirectives` arrays to
-override or extend the defaults. (See [Line-Scoped
-Directives](#line-scoped-directives) for `lineDirectives`.)
+You can also pass `styles`, `rules`, `parseAs`, and `annotationScopes` arrays
+to override or extend the defaults. (See [Annotation
+Scopes](#annotation-scopes) for `annotationScopes`.)
 
 #### DeclarationFormat
 
@@ -280,7 +280,7 @@ return new Config(
 );
 ```
 
-All vendor formats accept `styles`, `rules`, and `lineDirectives` arrays to
+All vendor formats accept `styles`, `rules`, and `annotationScopes` arrays to
 override their defaults.
 
 ### Line Splitting
@@ -340,49 +340,50 @@ GitHub's blame UI will also respect this file.
 Even after all splitting rules are applied, a line may still be too long — for
 example, if it contains a very long string literal.
 
-### Line-Scoped Directives
+### Annotation Scopes
 
-Some tools read a comment as a directive for one line of code. PHP-Styler
-keeps each line these directives cover whole: it does not split the line, and
-it does not move a brace off a line that a directive ends.
+Some tools read an annotation in a comment as applying to one line of code,
+such as `@phpstan-ignore-line` or `phpcs:ignore`. PHP-Styler keeps each line
+in an annotation's scope whole: it does not split the line, and it does not
+move a brace off a line that an annotation ends.
 
-The format's `lineDirectives` array names these directives, each with the
-lines it covers: `'line'` for the line of code that a directive ends, and
-`'next-line'` for the line after a directive that is on a line of its own.
+The format's `annotationScopes` array lists these annotations, each with its
+scopes: `'same_line'` for the line of code that an annotation ends, and
+`'next_line'` for the line after an annotation that is on a line of its own.
 The defaults are:
 
 ```php
 [
-    '@phpstan-ignore' => ['line', 'next-line'],
-    '@phpstan-ignore-line' => ['line'],
-    '@phpstan-ignore-next-line' => ['next-line'],
-    '@codeCoverageIgnore' => ['line'],
-    '@codingStandardsIgnoreLine' => ['line', 'next-line'],
-    'phpcs:ignore' => ['line', 'next-line'],
+    '@phpstan-ignore' => ['same_line', 'next_line'],
+    '@phpstan-ignore-line' => ['same_line'],
+    '@phpstan-ignore-next-line' => ['next_line'],
+    '@codeCoverageIgnore' => ['same_line'],
+    '@codingStandardsIgnoreLine' => ['same_line', 'next_line'],
+    'phpcs:ignore' => ['same_line', 'next_line'],
 ]
 ```
 
-Pass `lineDirectives` to the format constructor to add a directive, to change
-the lines one covers, or to turn one off with an empty array:
+Pass `annotationScopes` to the format constructor to add an annotation, to
+change its scopes, or to turn one off with an empty array:
 
 ```php
 format: new DeclarationFormat(
-    lineDirectives: [
-        '@my-tool-ignore' => ['line', 'next-line'],
+    annotationScopes: [
+        '@my-tool-ignore' => ['same_line', 'next_line'],
         '@codeCoverageIgnore' => [],
     ],
 ),
 ```
 
-A comment holds a directive when one of its lines starts with the directive
-text, and the next character is not a letter, digit, underscore, or hyphen. As
-with `@php-styler-expansive`, the directive must come first in its comment
-line.
+A comment holds an annotation when one of its lines starts with the
+annotation text, and the next character is not a letter, digit, underscore,
+or hyphen. As with `@php-styler-expansive`, the annotation must come first
+in its comment line.
 
-A covered line may end up longer than the maximum line length. PHP-Styler
+A line in scope may end up longer than the maximum line length. PHP-Styler
 still moves code that its styles always put on a line of its own, such as a
 closure body, or a second statement on the line. Re-run those tools after
-styling. PHPStan, for example, reports an ignore directive that no longer
+styling. PHPStan, for example, reports an ignore comment that no longer
 matches an error, which shows where to move it.
 
 ### Things PHP-Styler Does Not Do

@@ -12,7 +12,7 @@ use PhpStyler\Token;
 /**
  * @phpstan-import-type styles_array from AFormat
  * @phpstan-import-type parse_as_array from AFormat
- * @phpstan-import-type line_directives_array from AFormat
+ * @phpstan-import-type annotation_scopes_array from AFormat
  */
 class PlainFormat extends AFormat
 {
@@ -1387,7 +1387,7 @@ class PlainFormat extends AFormat
      * @param 'lower'|'upper' $keywordCase
      * @param array<int, class-string<ATokenRule|ALineRule>>|array<class-string<ATokenRule|ALineRule>, array<string, mixed>> $rules
      * @param parse_as_array $parseAs
-     * @param line_directives_array $lineDirectives
+     * @param annotation_scopes_array $annotationScopes
      */
     public function __construct(
         public string $eol = "\n",
@@ -1404,7 +1404,7 @@ class PlainFormat extends AFormat
         array $styles = [],
         array $rules = [],
         array $parseAs = [],
-        array $lineDirectives = [],
+        array $annotationScopes = [],
     ) {
         $this->setClassBracePosition($classBracePosition);
         $this->setFunctionBracePosition($functionBracePosition);
@@ -1436,8 +1436,8 @@ class PlainFormat extends AFormat
             $this->parseAs[$from] = $to;
         }
 
-        foreach ($lineDirectives as $directive => $scopes) {
-            $this->lineDirectives[$directive] = $scopes;
+        foreach ($annotationScopes as $annotation => $scopes) {
+            $this->annotationScopes[$annotation] = $scopes;
         }
     }
 

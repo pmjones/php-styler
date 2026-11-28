@@ -19,19 +19,19 @@ class TestFormat extends DeclarationFormat
 
     /**
      * @param array<class-string<\PhpStyler\Token\AToken>, class-string<\PhpStyler\Token\AToken>> $parseAs
-     * @param array<string, list<'line'|'next-line'>> $lineDirectives
+     * @param array<string, list<'same_line'|'next_line'>> $annotationScopes
      */
     public function __construct(
         int $lineLen = 88,
         array $rules = [],
         array $parseAs = [],
-        array $lineDirectives = [],
+        array $annotationScopes = [],
     ) {
         parent::__construct(
             lineLen: $lineLen,
             rules: $rules,
             parseAs: $parseAs,
-            lineDirectives: $lineDirectives,
+            annotationScopes: $annotationScopes,
         );
     }
 }

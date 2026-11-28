@@ -2797,13 +2797,13 @@ class SplitterTest extends TestCase
     }
 
     /**
-     * @param array<string, list<'line'|'next-line'>> $lineDirectives
+     * @param array<string, list<'same_line'|'next_line'>> $annotationScopes
      */
     private function assertSplit(
         string $code,
         string $expect,
         int $lineLen,
-        array $lineDirectives = [],
+        array $annotationScopes = [],
     ) : void
     {
         $styler = new Styler(
@@ -2814,7 +2814,7 @@ class SplitterTest extends TestCase
                     NormalizeTrailingCommas::class,
                     RemoveTrailingBlankLines::class,
                 ],
-                lineDirectives: $lineDirectives,
+                annotationScopes: $annotationScopes,
             ),
         );
 
@@ -2844,7 +2844,7 @@ class SplitterTest extends TestCase
         );
     }
 
-    public function testAddedLineDirective() : void
+    public function testAddedAnnotationScope() : void
     {
         $this->assertSplit(
             <<<'CODE'
@@ -2861,11 +2861,11 @@ class SplitterTest extends TestCase
 
             EXPECT,
             44,
-            ['@tool-ignore' => ['line'], 'tool:skip' => ['next-line']],
+            ['@tool-ignore' => ['same_line'], 'tool:skip' => ['next_line']],
         );
     }
 
-    public function testRemovedLineDirective() : void
+    public function testRemovedAnnotationScope() : void
     {
         $this->assertSplit(
             <<<'CODE'
