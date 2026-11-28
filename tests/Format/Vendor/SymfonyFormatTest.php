@@ -45,6 +45,23 @@ class SymfonyFormatTest extends TestCase
         $this->assertStringContainsString("\n\n    return", $actual);
     }
 
+    public function testDotKeepsSpaceAfterUnspacedNumber() : void
+    {
+        $styler = new Styler(new SymfonyFormat(
+            styles: [
+                Token\TIntegerLiteral::class => ['spaceAfter' => false],
+            ],
+        ));
+
+        $code = <<<'CODE'
+            <?php
+            $a = 0 . 'x';
+
+            CODE;
+
+        $this->assertSame($code, $styler($code));
+    }
+
     /** @return array<string, array{0: string, 1: string}> */
     public static function provide() : array
     {
