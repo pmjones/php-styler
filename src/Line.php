@@ -50,17 +50,38 @@ class Line
     /**
      * Marks whether the lines that hold an opener's own contents are
      * expanded: when the contents are not a comma list, and the line is not
-     * one of several pieces that a split made of the same line. A line holds
-     * the contents when, past any closers it starts with, it is at the
-     * opener's own level and not inside a bracket nested in it.
+     * one of several pieces that a split made of the same line.
      *
      * @param Line[] $lines
      */
     public static function markContents(array $lines, AToken $opener) : void
     {
-        $depth = 0;
-        $contents = [];
+        $contents = self::atLevel($lines);
         $pieces = [];
+
+        foreach ($contents as $line) {
+            $id = spl_object_id($line->source());
+            $pieces[$id] = ($pieces[$id] ?? 0) + 1;
+        }
+
+        foreach ($contents as $line) {
+            $line->isExpanded = self::isExpandedInside($opener)
+                && $pieces[spl_object_id($line->source())] === 1;
+        }
+    }
+
+    /**
+     * The lines that, past any closers and commas they start with, are at
+     * the level the first one starts at, and not inside a bracket or brace
+     * opened since.
+     *
+     * @param Line[] $lines
+     * @return Line[]
+     */
+    public static function atLevel(array $lines) : array
+    {
+        $depth = 0;
+        $result = [];
 
         foreach ($lines as $line) {
             $start = null;
@@ -70,6 +91,7 @@ class Line
                     $start === null
                     && $token->isContent()
                     && $token->openingToken === null
+                    && ! $token instanceof ASplittableComma
                 ) {
                     $start = $depth;
                 }
@@ -79,16 +101,11 @@ class Line
             }
 
             if (($start ?? $depth) === 0) {
-                $contents[] = $line;
-                $id = spl_object_id($line->source());
-                $pieces[$id] = ($pieces[$id] ?? 0) + 1;
+                $result[] = $line;
             }
         }
 
-        foreach ($contents as $line) {
-            $line->isExpanded = self::isExpandedInside($opener)
-                && $pieces[spl_object_id($line->source())] === 1;
-        }
+        return $result;
     }
 
     /**
@@ -161,6 +178,13 @@ class Line
     }
 
     public bool $isExpanded = false;
+
+    /**
+     * The split that starts the line an own-line comment broke off its
+     * statement, on each later line that its closers bring back to that
+     * line's level.
+     */
+    public ?TSplit $brokenLead = null;
 
     public bool $forceExpand = false;
 

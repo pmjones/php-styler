@@ -468,6 +468,11 @@ class Splitter
             : $indent;
 
         $lead = $tokens[0];
+
+        if ($line->firstContentToken()?->openingToken !== null) {
+            $lead = $line->source()->brokenLead ?? $lead;
+        }
+
         $split = $tokens[$positions[0]];
 
         if ($continuation && $lead instanceof TSplit && $lead->continuation()) {
@@ -667,7 +672,16 @@ class Splitter
                 }
             }
 
-            Line::shiftBy(array_slice($lines, $index + 1, $last - $index), 1);
+            $span = array_slice($lines, $index, $last - $index + 1);
+            $lead = $lines[$index]->getTokens()[0];
+
+            if ($lead instanceof TSplit) {
+                foreach (array_slice(Line::atLevel($span), 1) as $line) {
+                    $line->brokenLead = $lead;
+                }
+            }
+
+            Line::shiftBy(array_slice($span, 1), 1);
         }
     }
 
