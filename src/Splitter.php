@@ -32,38 +32,7 @@ class Splitter
         $this->indentContinuations($lines);
         $lines = $this->splitOpenBrackets($lines);
         $lines = $this->normalizeIndents($lines);
-        $result = [];
-        $pendingClosers = [];
-        $openerIndents = [];
-
-        foreach ($lines as $line) {
-            $splitLines = $this->splitLine($line, count($pendingClosers));
-            $indents = $this->indentsAt($line, $openerIndents);
-
-            foreach ($splitLines as $splitLine) {
-                $result[] = $splitLine;
-                $first = $splitLine->firstContentToken();
-                $at = $indents[$first?->splObjectId()] ?? $line->indent;
-                $splitLine->indent += $at - $line->indent;
-                $offset = $splitLine->indent - $at;
-
-                foreach ($splitLine->getTokens() as $token) {
-                    $id = $token->splObjectId();
-                    unset($pendingClosers[$id]);
-
-                    if ($token->isOpener()) {
-                        $openerIndents[$id] = $indents[$id]
-                            + $offset
-                            - $splitLine->followIndent;
-                    }
-                }
-
-                foreach ($splitLine->splitOpenerClosers() as $closer) {
-                    $pendingClosers[$closer->splObjectId()] = true;
-                }
-            }
-        }
-
+        $result = $this->splitEachLine($lines);
         $fromLine = 0;
 
         while (true) {
@@ -88,6 +57,95 @@ class Splitter
         $result = $this->expandCommas($result);
         $result = $this->resplitLongLines($result);
         return $result;
+    }
+
+    /**
+     * Splits each line, and moves each piece as far as the split moved the
+     * innermost bracket or brace it starts in, opened on an earlier line.
+     * A bracket or brace lands with the piece that holds it, or, after a
+     * closer that a later split breaks before, with that closer's opener.
+     * Each line moves before it splits, so that it splits at the indent it
+     * lands on.
+     *
+     * @param Line[] $lines
+     * @return Line[]
+     */
+    private function splitEachLine(array $lines) : array
+    {
+        $result = [];
+        $pendingClosers = [];
+        $open = [];
+        $before = [];
+        $after = [];
+
+        foreach ($lines as $line) {
+            $indent = $line->indent;
+            $was = $this->indentsAt($line, $before);
+            $closers = $line->earlierOpeners();
+            $line->indent += $this->shiftOf(end($open) ?: null, $before, $after);
+            $start = $line->indent;
+            $opened = [];
+
+            foreach ($this->splitLine($line, count($pendingClosers)) as $piece) {
+                $first = $piece->firstContentToken();
+                $at = $was[$first?->splObjectId()] ?? $indent;
+                $shift = $this->shiftOf(end($open) ?: null, $before, $after);
+                $piece->indent += $at - $start + $shift;
+                $level = $piece->indent;
+
+                foreach ($piece->getTokens() as $token) {
+                    $id = $token->splObjectId();
+                    unset($pendingClosers[$id]);
+                    $opener = $token->openingToken;
+
+                    if ($opener !== null) {
+                        if ($token !== $first && isset($closers[$id])) {
+                            $level = $was[$id]
+                                + $this->shiftOf($opener, $before, $after);
+                        }
+
+                        unset($opened[$opener->splObjectId()]);
+                        $k = array_search($opener, $open, true);
+
+                        if ($k !== false) {
+                            array_splice($open, (int) $k);
+                        }
+                    }
+
+                    if ($token->closingToken !== null) {
+                        $opened[$id] = $token;
+                        $before[$id] = $was[$id];
+                        $after[$id] = $level;
+                    }
+                }
+
+                foreach ($piece->splitOpenerClosers() as $closer) {
+                    $pendingClosers[$closer->splObjectId()] = true;
+                }
+
+                $result[] = $piece;
+            }
+
+            array_push($open, ...array_values($opened));
+        }
+
+        return $result;
+    }
+
+    /**
+     * How far the split moved a bracket or brace, if any.
+     *
+     * @param array<int, int> $before
+     * @param array<int, int> $after
+     */
+    private function shiftOf(?AToken $opener, array $before, array $after) : int
+    {
+        if ($opener === null) {
+            return 0;
+        }
+
+        $id = $opener->splObjectId();
+        return $after[$id] - $before[$id];
     }
 
     /**
@@ -139,12 +197,9 @@ class Splitter
             }
 
             $given = $splitLine->indent;
-            $follow = $shifts[$openers[$n]] ?? 0;
-            $splitLine->indent += $follow;
+            $splitLine->indent += $shifts[$openers[$n]] ?? 0;
 
             foreach ($this->splitLine($splitLine, $pendingIndent) as $subLine) {
-                $subLine->followIndent += $follow;
-
                 foreach ($subLine->getTokens() as $token) {
                     if ($token->isOpener()) {
                         $shifts[$token->splObjectId()] = $subLine->indent - $given;
