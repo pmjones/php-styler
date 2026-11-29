@@ -6,13 +6,16 @@ $node->children()
     ->prototype('array')
     ->beforeNormalization()
     ->ifString()
-    ->then(static function ($v) {
-        return ['class' => $v];
-    })
+    ->then(
+        static function ($v) {
+            return $v;
+        },
+    )
     ->end()
     ->children()
     ->scalarNode('class')
     ->isRequired()
+    ->end()
     ->end()
     ->end()
     ->end()

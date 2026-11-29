@@ -9,8 +9,10 @@ $node->children()
         static function ($v) {
             return ! isset($v['sessionMode']) && isset($v['session_mode']);
         },
-    )->then(static function ($v) {
-        $v['sessionMode'] = $v['session_mode'];
+    )->then(
+        static function ($v) {
+            $v['sessionMode'] = $v['session_mode'];
 
-        return $v;
-    })->end();
+            return $v;
+        },
+    )->end();

@@ -51,18 +51,20 @@ class MergeParenBracket extends ATokenRule
         for ($i = $start + 1; $i < $count; $i ++) {
             $token = $tokens[$i];
 
-            if ($token->text === '(' || $token->text === '[') {
-                if ($depth === 0 && $token->text === '[') {
-                    $containsBracket = true;
-                }
-
-                $depth ++;
-            } elseif ($token->text === ')' || $token->text === ']') {
+            if ($token->openingToken !== null) {
                 if ($depth === 0) {
                     break;
                 }
 
                 $depth --;
+            }
+
+            if ($token->closingToken !== null) {
+                if ($depth === 0 && $token->text === '[') {
+                    $containsBracket = true;
+                }
+
+                $depth ++;
             } elseif ($depth === 0 && $token instanceof ASplittableOperator) {
                 return;
             }
