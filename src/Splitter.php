@@ -1018,25 +1018,17 @@ class Splitter
 
         $afterLine = $line->slice($openerTokenIndex + 1, null, $indent + 1, false);
         array_splice($lines, $openerLineIndex + 1, 0, [$afterLine]);
-        $pieces = [];
-        $later = [];
+        $inside = [];
 
         for ($i = $openerLineIndex + 2; $i <= $closerLineIndex; $i ++) {
-            $next = $lines[$i];
-
-            if ($next->firstContentToken() === $openerToken->closingToken) {
+            if ($lines[$i]->firstContentToken() === $openerToken->closingToken) {
                 break;
             }
 
-            if ($next->source() === $line->source()) {
-                $pieces[] = $next;
-            } else {
-                $later[] = $next;
-            }
+            $inside[] = $lines[$i];
         }
 
-        Line::shiftTo($pieces, $indent + 1, floor: 1);
-        Line::shiftTo($later, $indent + 1, floor: 1, shallowest: true);
+        Line::shiftBy($inside, 1);
 
         return array_values($lines);
     }

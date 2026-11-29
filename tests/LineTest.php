@@ -168,16 +168,6 @@ class LineTest extends TestCase
         $this->assertSame([3, 5], $this->indentsOf($lines));
     }
 
-    public function testShiftToCanAnchorOnTheShallowestLine() : void
-    {
-        $lines = $this->linesAt([3, 1]);
-        Line::shiftTo($lines, 2, 0);
-        $this->assertSame([3, 1], $this->indentsOf($lines));
-
-        Line::shiftTo($lines, 2, 0, shallowest: true);
-        $this->assertSame([4, 2], $this->indentsOf($lines));
-    }
-
     public function testShiftToAnchorsPastBlankLinesButMovesThem() : void
     {
         $blank = new Line([new TBlankLine(AToken::SYNTHETIC, "\n\n")], 0);

@@ -104,30 +104,21 @@ class Line
     }
 
     /**
-     * Moves the lines by one amount, so that their anchor lands at $target,
-     * but by no less than $floor. The anchor is the first line that is not
-     * blank, or with $shallowest the least indented one; without one, the
+     * Moves the lines by one amount, so that the first line that is not
+     * blank lands at $target, but by no less than $floor; without one, the
      * lines move by $floor.
      *
      * @param Line[] $lines
      */
-    public static function shiftTo(
-        array $lines,
-        int $target,
-        int $floor,
-        bool $shallowest = false,
-    ) : void
+    public static function shiftTo(array $lines, int $target, int $floor) : void
     {
         $anchor = null;
 
         foreach ($lines as $line) {
-            if ($line->isBlank()) {
-                continue;
+            if (! $line->isBlank()) {
+                $anchor = $line->indent;
+                break;
             }
-
-            $anchor = $shallowest
-                ? min($anchor ?? $line->indent, $line->indent)
-                : ($anchor ?? $line->indent);
         }
 
         $by = $anchor === null ? $floor : max($floor, $target - $anchor);
