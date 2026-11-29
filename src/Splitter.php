@@ -611,7 +611,9 @@ class Splitter
 
     /**
      * Indents each line that an own-line comment broke off its statement,
-     * and the comment lines above it, as a continuation of the statement.
+     * and the comment lines above it, as a continuation of the statement,
+     * with the lines inside the brackets and braces it opens, and those
+     * opened on them in turn.
      *
      * @param Line[] $lines
      */
@@ -658,9 +660,11 @@ class Splitter
         foreach ($moved as $index) {
             $last = $index;
 
-            foreach ($lines[$index]->getTokens() as $token) {
-                $closerId = $token->closingToken?->splObjectId();
-                $last = max($last, $tokenLineMap[$closerId] ?? $index);
+            for ($i = $index; $i <= $last; $i ++) {
+                foreach ($lines[$i]->getTokens() as $token) {
+                    $closerId = $token->closingToken?->splObjectId();
+                    $last = max($last, $tokenLineMap[$closerId] ?? $i);
+                }
             }
 
             Line::shiftBy(array_slice($lines, $index + 1, $last - $index), 1);
