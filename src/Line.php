@@ -48,6 +48,50 @@ class Line
     }
 
     /**
+     * Marks whether the lines that hold an opener's own contents are
+     * expanded: when the contents are not a comma list, and the line is not
+     * one of several pieces that a split made of the same line. A line holds
+     * the contents when, past any closers it starts with, it is at the
+     * opener's own level and not inside a bracket nested in it.
+     *
+     * @param Line[] $lines
+     */
+    public static function markContents(array $lines, AToken $opener) : void
+    {
+        $depth = 0;
+        $contents = [];
+        $pieces = [];
+
+        foreach ($lines as $line) {
+            $start = null;
+
+            foreach ($line->tokens as $token) {
+                if (
+                    $start === null
+                    && $token->isContent()
+                    && $token->openingToken === null
+                ) {
+                    $start = $depth;
+                }
+
+                $depth += (int) ($token->closingToken !== null);
+                $depth -= (int) ($token->openingToken !== null);
+            }
+
+            if (($start ?? $depth) === 0) {
+                $contents[] = $line;
+                $id = spl_object_id($line->source());
+                $pieces[$id] = ($pieces[$id] ?? 0) + 1;
+            }
+        }
+
+        foreach ($contents as $line) {
+            $line->isExpanded = self::isExpandedInside($opener)
+                && $pieces[spl_object_id($line->source())] === 1;
+        }
+    }
+
+    /**
      * Moves each line by $by levels.
      *
      * @param Line[] $lines

@@ -794,11 +794,11 @@ class Splitter
 
             for ($i = $lineIndex + 1; $i < $bumpEnd; $i ++) {
                 if (! $lines[$i]->isBlank()) {
-                    $lines[$i]->isExpanded = Line::isExpandedInside($lastToken);
                     $block[] = $lines[$i];
                 }
             }
 
+            Line::markContents($block, $lastToken);
             Line::shiftTo($block, $expectedIndent, floor: 0);
 
             if ($closerFirst === $lastToken->closingToken) {
