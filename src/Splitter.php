@@ -52,7 +52,9 @@ class Splitter
                     unset($pendingClosers[$id]);
 
                     if ($token->isOpener()) {
-                        $openerIndents[$id] = $indents[$id] + $offset;
+                        $openerIndents[$id] = $indents[$id]
+                            + $offset
+                            - $splitLine->followIndent;
                     }
                 }
 
@@ -127,20 +129,69 @@ class Splitter
         }
 
         $lines = [];
+        $openers = $this->enclosingOpeners($line, $split);
+        $shifts = [];
 
-        foreach ($split as $splitLine) {
+        foreach ($split as $n => $splitLine) {
             if ($splitLine->forcedByComment && ! $splitLine->hasComment()) {
                 $splitLine->forceExpand = false;
                 $splitLine->forcedByComment = false;
             }
 
-            $lines = array_merge(
-                $lines,
-                $this->splitLine($splitLine, $pendingIndent),
-            );
+            $given = $splitLine->indent;
+            $follow = $shifts[$openers[$n]] ?? 0;
+            $splitLine->indent += $follow;
+
+            foreach ($this->splitLine($splitLine, $pendingIndent) as $subLine) {
+                $subLine->followIndent += $follow;
+
+                foreach ($subLine->getTokens() as $token) {
+                    if ($token->isOpener()) {
+                        $shifts[$token->splObjectId()] = $subLine->indent - $given;
+                    }
+                }
+
+                $lines[] = $subLine;
+            }
         }
 
         return $lines;
+    }
+
+    /**
+     * The id of the innermost opener that each piece of the split starts
+     * inside, or 0 for none, keyed by piece, so that a piece can follow the
+     * line its opener lands on.
+     *
+     * @param Line[] $split
+     * @return int[]
+     */
+    private function enclosingOpeners(Line $line, array $split) : array
+    {
+        $tokens = $line->getTokens();
+        $open = [];
+        $result = [];
+        $pos = 0;
+
+        foreach ($split as $n => $piece) {
+            $start = $line->findTokenIndex($piece->getTokens()[0]) ?? $pos;
+
+            for (; $pos < $start; $pos ++) {
+                $token = $tokens[$pos];
+                $top = end($open);
+
+                if ($token->isOpener()) {
+                    $open[] = $token;
+                } elseif ($top !== false && $token === $top->closingToken) {
+                    array_pop($open);
+                }
+            }
+
+            $top = end($open);
+            $result[$n] = $top === false ? 0 : $top->splObjectId();
+        }
+
+        return $result;
     }
 
     private function fitsAfterOpenerSplit(Line $line, int $pendingIndent) : bool

@@ -135,6 +135,12 @@ class Line
 
     public int $extraParenIndent = 0;
 
+    /**
+     * How far a split moved this line so that it follows the line of the
+     * bracket it starts in.
+     */
+    public int $followIndent = 0;
+
     private ?self $source = null;
 
     private ?int $length = null;
