@@ -407,7 +407,11 @@ class Splitter
     {
         $tokens = $line->getTokens();
         $indent = $line->indent;
-        $contIndent = $continuation ? $line->continuationIndent() : $indent;
+
+        $contIndent = $continuation
+            ? $line->continuationIndentAt($positions[0])
+            : $indent;
+
         $lead = $tokens[0];
         $split = $tokens[$positions[0]];
 

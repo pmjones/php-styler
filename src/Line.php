@@ -236,6 +236,31 @@ class Line
     }
 
     /**
+     * The indent of a continuation that starts at $pos: inside a bracket
+     * whose closer is on a later line, as for the bracket's contents while
+     * they are still whole, running to the end of the line this came from.
+     */
+    public function continuationIndentAt(int $pos) : int
+    {
+        $opener = null;
+
+        foreach (array_keys($this->splitOpenerClosers()) as $i) {
+            if ($i < $pos) {
+                $opener = $this->tokens[$i];
+            }
+        }
+
+        if (
+            $opener === null
+            || $this->lastContentToken() !== $this->source()->lastContentToken()
+        ) {
+            return $this->continuationIndent();
+        }
+
+        return self::isExpandedInside($opener) ? $this->indent : $this->indent + 1;
+    }
+
+    /**
      * @return array<int, AToken>
      */
     public function getTopLevelTokens() : array
