@@ -166,14 +166,14 @@ class ConvertFromYodaConditionsTest extends TestCase
             'split-marker-stays-beside-swapped-operator' => [
                 <<<'CODE'
                 <?php
-                if ('user' === $level /* no comparable setting */ || $alpha) {
+                if ('user' === $levelOfTheCurrentUserForComparableSettings /* no comparable setting */ || $alpha) {
                 }
                 CODE,
                 <<<'EXPECT'
                 <?php
 
                 if (
-                    $level
+                    $levelOfTheCurrentUserForComparableSettings
                         === 'user' /* no comparable setting */
                     || $alpha
                 ) {

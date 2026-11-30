@@ -3,8 +3,10 @@ declare(strict_types=1);
 
 namespace PhpStyler;
 
+use PhpStyler\Token\AClosingStructure;
 use PhpStyler\Token\AComment;
 use PhpStyler\Token\ADocblock;
+use PhpStyler\Token\AnOpeningStructure;
 use PhpStyler\Token\ASplittable;
 use PhpStyler\Token\AToken;
 use PhpStyler\Token\TSplit;
@@ -179,6 +181,10 @@ class Splitter
             ? $this->splitAfterLeadingComment($line)
             : null;
 
+        $split ??= $line->forcedByComment
+            ? $this->splitAtTopLevelLineComments($line)
+            : null;
+
         $split ??= $this->trySplit($line);
         $split ??= $this->splitAtInteriorLineComments($line);
 
@@ -191,7 +197,7 @@ class Splitter
         $shifts = [];
 
         foreach ($split as $n => $splitLine) {
-            if ($splitLine->forcedByComment && ! $splitLine->hasComment()) {
+            if ($splitLine->forcedByComment && ! $splitLine->hasInteriorComment()) {
                 $splitLine->forceExpand = false;
                 $splitLine->forcedByComment = false;
             }
@@ -310,6 +316,113 @@ class Splitter
     }
 
     /**
+     * A line comment outside the line's own brackets ends the line there,
+     * unless the line is a list to split into items or some split already
+     * falls at the comment, before it or just past the operator it follows:
+     * the comment forces no other split of the line. What follows the
+     * comment continues the line, unless it follows an operator or closes a
+     * block, or opens one.
+     *
+     * @return ?Line[]
+     */
+    private function splitAtTopLevelLineComments(Line $line) : ?array
+    {
+        $breaks = $line->lineCommentBreaks($line->getTopLevelTokens());
+
+        if ($breaks === []) {
+            return null;
+        }
+
+        $tokens = $line->getTokens();
+        $lastIdx = $line->lastContentIndex();
+        $falls = [];
+
+        foreach ($breaks as $break) {
+            $falls[] = $this->nextContentIndex($tokens, $break);
+        }
+
+        $operatorSplits = $this->operatorSplits($tokens, $breaks);
+
+        foreach ($line->getTopLevelTokens() as $pos => $token) {
+            if (
+                $pos > 0
+                && $token instanceof TSplit
+                && (
+                    in_array($this->nextContentIndex($tokens, $pos), $falls, true)
+                    || in_array($pos, $operatorSplits, true)
+                )
+            ) {
+                return null;
+            }
+        }
+
+        foreach ($line->collectSplitGroups() as $group) {
+            foreach ($group['positions'] as $pos) {
+                if (! $group['continuation'] && $pos < $lastIdx) {
+                    return null;
+                }
+            }
+        }
+
+        $prev = $this->prevContentIndex($tokens, $breaks[0] - 2);
+
+        return $this->splitAtPositions(
+            $line,
+            $breaks,
+            $this->operatorSplits($tokens, [$breaks[0]]) === []
+                && ! $tokens[$prev] instanceof AClosingStructure
+                && ! $tokens[$falls[0]] instanceof AnOpeningStructure,
+        );
+    }
+
+    /**
+     * The position of the split before each operator that a line comment
+     * just before a break directly follows.
+     *
+     * @param AToken[] $tokens
+     * @param int[] $breaks
+     * @return int[]
+     */
+    private function operatorSplits(array $tokens, array $breaks) : array
+    {
+        $splits = [];
+
+        foreach ($breaks as $break) {
+            $operator = $this->prevContentIndex($tokens, $break - 2);
+
+            if (($tokens[$operator - 1] ?? null) instanceof TSplit) {
+                $splits[] = $operator - 1;
+            }
+        }
+
+        return $splits;
+    }
+
+    /**
+     * @param AToken[] $tokens
+     */
+    private function nextContentIndex(array $tokens, int $pos) : int
+    {
+        while (isset($tokens[$pos]) && ! $tokens[$pos]->isContent()) {
+            $pos ++;
+        }
+
+        return $pos;
+    }
+
+    /**
+     * @param AToken[] $tokens
+     */
+    private function prevContentIndex(array $tokens, int $pos) : int
+    {
+        while ($pos > 0 && ! $tokens[$pos]->isContent()) {
+            $pos --;
+        }
+
+        return $pos;
+    }
+
+    /**
      * A line comment that starts a forced line, as after an opener, ends
      * its own line before anything else on the line is split.
      *
@@ -340,23 +453,7 @@ class Splitter
      */
     private function splitAtInteriorLineComments(Line $line) : ?array
     {
-        $tokens = $line->getTokens();
-        $lastIdx = $line->lastContentIndex();
-        $positions = [];
-
-        foreach ($tokens as $i => $token) {
-            if (
-                $token instanceof AComment
-                && $i < $lastIdx
-                && ! $line->endsAtClosingTag($i)
-                && (
-                    str_starts_with($token->text, '//')
-                    || str_starts_with($token->text, '#')
-                )
-            ) {
-                $positions[] = $i + 1;
-            }
-        }
+        $positions = $line->lineCommentBreaks($line->getTokens());
 
         if ($positions === []) {
             return null;
@@ -1217,7 +1314,51 @@ class Splitter
 
         array_splice($lines, $lineIndex, 1, $newLines);
 
+        $this->shiftOpenedBy(
+            $lines,
+            end($newLines),
+            $lineIndex + count($newLines),
+            $contentIndent - $indent,
+        );
+
         return $lines;
+    }
+
+    /**
+     * Moves the lines from $from on that lie inside the brackets and braces
+     * $line opens and leaves open, through the line that closes the last of
+     * them, by $by levels.
+     *
+     * @param Line[] $lines
+     */
+    private function shiftOpenedBy(
+        array $lines,
+        Line $line,
+        int $from,
+        int $by,
+    ) : void
+    {
+        $open = [];
+
+        foreach ($line->getTokens() as $token) {
+            unset($open[$token->splObjectId()]);
+
+            if ($token->closingToken !== null) {
+                $open[$token->closingToken->splObjectId()] = true;
+            }
+        }
+
+        $inside = [];
+
+        for ($i = $from; $open !== [] && isset($lines[$i]); $i ++) {
+            $inside[] = $lines[$i];
+
+            foreach ($lines[$i]->getTokens() as $token) {
+                unset($open[$token->splObjectId()]);
+            }
+        }
+
+        Line::shiftBy($inside, $by);
     }
 
     /**

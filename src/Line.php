@@ -596,17 +596,6 @@ class Line
         return false;
     }
 
-    public function hasComment() : bool
-    {
-        foreach ($this->tokens as $token) {
-            if ($token instanceof AComment) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
     public function hasInteriorComment() : bool
     {
         $lastIdx = $this->lastContentIndex();
@@ -622,6 +611,35 @@ class Line
         }
 
         return false;
+    }
+
+    /**
+     * The position just past each line comment among the given tokens of
+     * this line that does not end it.
+     *
+     * @param AToken[] $tokens
+     * @return int[]
+     */
+    public function lineCommentBreaks(array $tokens) : array
+    {
+        $lastIdx = $this->lastContentIndex();
+        $breaks = [];
+
+        foreach ($tokens as $i => $token) {
+            if (
+                $token instanceof AComment
+                && $i < $lastIdx
+                && ! $this->endsAtClosingTag((int) $i)
+                && (
+                    str_starts_with($token->text, '//')
+                    || str_starts_with($token->text, '#')
+                )
+            ) {
+                $breaks[] = (int) $i + 1;
+            }
+        }
+
+        return $breaks;
     }
 
     public function endsAtClosingTag(int $index) : bool

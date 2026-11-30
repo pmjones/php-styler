@@ -968,8 +968,6 @@ class AssemblerTest extends \PHPUnit\Framework\TestCase
                     ],
                     [
                         TVariable::class,
-                    ],
-                    [
                         TSmallerThan::class,
                         TIntegerLiteral::class,
                         TCommentSlashedMidStatement::class,

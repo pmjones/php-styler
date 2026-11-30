@@ -79,8 +79,7 @@ $x = $a
     + $c; // add c
 
 // slashed comment in multiline boolean
-$cond = $a
-    && $b // check b
+$cond = $a && $b // check b
     || $c; // check c
 
 // hashed in multiline expression
@@ -89,6 +88,5 @@ $x = $a
     + $c; # add c
 
 // hashed in multiline boolean
-$cond = $a
-    && $b # check b
+$cond = $a && $b # check b
     || $c; # check c
