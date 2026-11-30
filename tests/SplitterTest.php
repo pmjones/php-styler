@@ -1067,9 +1067,21 @@ class SplitterTest extends TestCase
                 CODE,
                 <<<'EXPECT'
                 <?php
+                $x = $veryLongArrayName[$veryLongIndexVariableName];
+
+                EXPECT,
+            ],
+
+            'paren-bracket-access-splittable-key' => [
+                <<<'CODE'
+                <?php
+                $x = $veryLongArrayName[$veryLongIndex + $offset];
+                CODE,
+                <<<'EXPECT'
+                <?php
 
                 $x = $veryLongArrayName[
-                    $veryLongIndexVariableName
+                    $veryLongIndex + $offset
                 ];
 
                 EXPECT,

@@ -868,6 +868,10 @@ class Line
     }
 
     /**
+     * The brackets the line may expand, by priority: not an element access
+     * whose key cannot split, which would only move the key onto a line of
+     * its own.
+     *
      * @return array<int, array{int, int}>
      */
     public function collectExpansionPairs() : array
@@ -878,7 +882,13 @@ class Line
         foreach ($this->topLevelPairs() as [$openerPos, $closerPos, $opener]) {
             $first = $this->tokens[$openerPos + 1];
 
-            if ($first instanceof Token\TFirstClassCallableEllipsis) {
+            if (
+                $first instanceof Token\TFirstClassCallableEllipsis
+                || (
+                    $opener instanceof Token\TArrayElementOpeningBracket
+                    && ! $this->canSplitBetween($openerPos, $closerPos)
+                )
+            ) {
                 continue;
             }
 
@@ -889,6 +899,27 @@ class Line
         }
 
         return $result;
+    }
+
+    /**
+     * Whether the line has any split or bracket to expand.
+     */
+    public function canSplit() : bool
+    {
+        return $this->collectSplitGroups() !== []
+            || $this->collectExpansionPairs() !== [];
+    }
+
+    /**
+     * Whether the tokens between two positions could split on a line of
+     * their own.
+     */
+    private function canSplitBetween(int $openerPos, int $closerPos) : bool
+    {
+        $length = $closerPos - $openerPos - 1;
+
+        return $this->slice($openerPos + 1, $length, $this->indent, false)
+            ->canSplit();
     }
 
     /**
