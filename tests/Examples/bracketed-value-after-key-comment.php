@@ -18,8 +18,9 @@ $x = [
         ),
     "token" => (
         (
-        // line 15
-        $context["token"]) ?? (
+            // line 15
+            $context["token"]
+        ) ?? (
             isset($context["profile"]) ? $context["profile"] : (
                 function () {
                     throw new RuntimeError(
@@ -52,8 +53,9 @@ $x = [
         ),
     "token" => $a[0] . (
         (
-        // line 15
-        $context["token"]) ?? (
+            // line 15
+            $context["token"]
+        ) ?? (
             isset($context["profile"]) ? $context["profile"] : (
                 function () {
                     throw new RuntimeError(

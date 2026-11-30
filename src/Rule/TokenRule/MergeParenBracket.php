@@ -6,6 +6,7 @@ namespace PhpStyler\Rule\TokenRule;
 use PhpStyler\Token\ACommaListOpener;
 use PhpStyler\Token\ASplittableOperator;
 use PhpStyler\Token\AToken;
+use PhpStyler\Token\TArrayOpeningBracket;
 
 class MergeParenBracket extends ATokenRule
 {
@@ -60,7 +61,7 @@ class MergeParenBracket extends ATokenRule
             }
 
             if ($token->closingToken !== null) {
-                if ($depth === 0 && $token->text === '[') {
+                if ($depth === 0 && $token instanceof TArrayOpeningBracket) {
                     $containsBracket = true;
                 }
 

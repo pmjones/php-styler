@@ -61,6 +61,20 @@ class MergeParenBracketTest extends TestCase
 
                 EXPECT,
             ],
+            'element-access-arg' => [
+                <<<'CODE'
+                <?php
+                $foo = $this->someLongMethodName($arguments['coverageCacheDirectoryForTheAnalysis']);
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                $foo = $this->someLongMethodName(
+                    $arguments['coverageCacheDirectoryForTheAnalysis'],
+                );
+
+                EXPECT,
+            ],
         ];
     }
 
