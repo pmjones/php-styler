@@ -26,7 +26,8 @@ class TStatic extends AToken implements AModifier
         $prev = $parser->getPrevParsed();
 
         if (
-            $prev instanceof TReturnColon
+            $prev instanceof TInstanceof
+            || $prev instanceof TReturnColon
             || $prev instanceof TNullable
             || $prev instanceof TUnion
             || $prev instanceof TIntersection

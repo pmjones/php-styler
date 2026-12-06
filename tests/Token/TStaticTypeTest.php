@@ -12,6 +12,23 @@ class TStaticTypeTest extends TTestCase
     {
         /** @php-styler-expansive */
         return [
+            'instanceof-in-ternary' => [
+                <<<'CODE'
+                <?php
+                $a instanceof static ? $a : $b;
+                CODE,
+                [
+                    TPhpOpeningTag::class,
+                    TVariable::class,
+                    TInstanceof::class,
+                    TStaticType::class,
+                    TTernaryQuestion::class,
+                    TVariable::class,
+                    TTernaryColon::class,
+                    TVariable::class,
+                    TTernaryEndSemicolon::class,
+                ],
+            ],
             'return-type' => [
                 <<<'CODE'
                 <?php
