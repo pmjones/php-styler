@@ -66,7 +66,10 @@ class MergeParenBracket extends ATokenRule
                 }
 
                 $depth ++;
-            } elseif ($depth === 0 && $token instanceof ASplittableOperator) {
+            } elseif (
+                $depth === 0
+                && ($token instanceof ASplittableOperator || $token->isComment())
+            ) {
                 return;
             }
         }
