@@ -8,28 +8,29 @@ $isValid = (
     }
 )();
 
-echo $context["helper"]->setHandler(
-    attribute(
-        $this->env,
-        $this->source,
-        (
-            isset($context["collectorName"])
-                || array_key_exists("collectorName", $context)
-            ? $context["collectorName"]
-            : (
-                function () {
-                    throw new RuntimeError(
-                        'Variable "collectorName" does not exist.',
-                        6,
-                        $this->source,
-                    );
-                }
-            )()
+echo $context["helper"]
+    ->setHandler(
+        attribute(
+            $this->env,
+            $this->source,
+            (
+                isset($context["collectorName"])
+                    || array_key_exists("collectorName", $context)
+                ? $context["collectorName"]
+                : (
+                    function () {
+                        throw new RuntimeError(
+                            'Variable "collectorName" does not exist.',
+                            6,
+                            $this->source,
+                        );
+                    }
+                )()
+            ),
+            "controller",
+            [],
         ),
-        "controller",
-        [],
-    ),
-);
+    );
 
 if (
     version_compare($phpVersion, '8.4', '>=')

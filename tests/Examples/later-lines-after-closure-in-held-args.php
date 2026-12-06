@@ -18,7 +18,8 @@ $this->setName('run-script')
             '',
         ),
         new InputOption('dev', null, InputOption::VALUE_NONE, 'Sets the dev mode.'),
-    ])->setHelp('foo');
+    ])
+    ->setHelp('foo');
 
 $this->setName('run-script')
     ->setDescription('Runs the scripts defined in composer.json')

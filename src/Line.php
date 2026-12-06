@@ -314,6 +314,15 @@ class Line
     }
 
     /**
+     * Whether a bracket that closes on a later line opens before $pos.
+     */
+    public function opensBefore(int $pos) : bool
+    {
+        $first = array_key_first($this->splitOpenerClosers());
+        return $first !== null && $first < $pos;
+    }
+
+    /**
      * @return array<int, AToken>
      */
     public function getTopLevelTokens() : array
@@ -528,6 +537,53 @@ class Line
             if ($this->tokens[$i]->isContent()) {
                 return $i;
             }
+        }
+
+        return 0;
+    }
+
+    /**
+     * The bracket level of each top-level token: one deeper after each
+     * bracket that closes on a later line, one shallower after each closer
+     * of a bracket opened on an earlier line.
+     *
+     * @return array<int, int>
+     */
+    public function bracketLevels() : array
+    {
+        $levels = [];
+        $level = 0;
+
+        foreach ($this->getTopLevelTokens() as $i => $token) {
+            $levels[$i] = $level;
+            $level += $this->levelChange($token);
+        }
+
+        return $levels;
+    }
+
+    /**
+     * How the token moves the bracket level of the tokens after it: into a
+     * bracket that closes on a later line, or out of one opened on an
+     * earlier line.
+     */
+    private function levelChange(AToken $token) : int
+    {
+        if (
+            $token->isOpener()
+            && $this->findTokenIndex($token->closingToken) === null
+        ) {
+            return 1;
+        }
+
+        $opener = $token->openingToken;
+
+        if (
+            $opener !== null
+            && $opener->isOpener()
+            && $this->findTokenIndex($opener) === null
+        ) {
+            return -1;
         }
 
         return 0;
@@ -932,22 +988,37 @@ class Line
         /** @var array<int, array{priority: int, positions: int[], continuation: bool}> $groups */
         $groups = [];
         $splits = [];
+        $levels = $this->bracketLevels();
         $depth = PHP_INT_MAX;
         $last = array_key_last($tokens);
         $deferred = $this->deferredOffsets();
 
         foreach ($this->getTopLevelTokens() as $i => $token) {
-            if ($i > 0 && $token instanceof TSplit) {
+            if (
+                $i > 0
+                && $token instanceof TSplit
+                && ! ($token instanceof TSplitFluent && $token->chainPosition === 0)
+            ) {
                 $splits[$i] = $token;
+            }
+        }
 
-                if ($i !== $last) {
-                    $depth = min($depth, $token->depth);
-                }
+        $level = PHP_INT_MAX;
+
+        foreach ($splits as $i => $token) {
+            if ($i !== $last) {
+                $level = min($level, $levels[$i]);
             }
         }
 
         foreach ($splits as $i => $token) {
-            if ($token->depth > $depth) {
+            if ($i !== $last && $levels[$i] === $level) {
+                $depth = min($depth, $token->depth);
+            }
+        }
+
+        foreach ($splits as $i => $token) {
+            if ($levels[$i] > $level || $token->depth > $depth) {
                 continue;
             }
 
@@ -961,28 +1032,6 @@ class Line
 
             $groups[$order]['positions'][] = $i;
         }
-
-        foreach ($groups as $priority => &$group) {
-            $filtered = [];
-
-            foreach ($group['positions'] as $pos) {
-                $split = $tokens[$pos];
-
-                if ($split instanceof TSplitFluent && $split->chainPosition === 0) {
-                    continue;
-                }
-
-                $filtered[] = $pos;
-            }
-
-            $group['positions'] = $filtered;
-
-            if ($group['positions'] === []) {
-                unset($groups[$priority]);
-            }
-        }
-
-        unset($group);
 
         ksort($groups);
 

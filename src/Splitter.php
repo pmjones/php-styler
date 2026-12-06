@@ -364,6 +364,10 @@ class Splitter
             }
         }
 
+        if ($this->hasListAtComment($line, $breaks)) {
+            return null;
+        }
+
         $prev = $this->prevContentIndex($tokens, $breaks[0] - 2);
 
         return $this->splitAtPositions(
@@ -373,6 +377,37 @@ class Splitter
                 && ! $tokens[$prev] instanceof AClosingStructure
                 && ! $tokens[$falls[0]] instanceof AnOpeningStructure,
         );
+    }
+
+    /**
+     * Whether a split that makes list items falls at the bracket level of a
+     * line comment, before the line's last content.
+     *
+     * @param int[] $breaks
+     */
+    private function hasListAtComment(Line $line, array $breaks) : bool
+    {
+        $levels = $line->bracketLevels();
+        $lastIdx = $line->lastContentIndex();
+        $commentLevels = [];
+
+        foreach ($breaks as $break) {
+            $commentLevels[] = $levels[$break - 1];
+        }
+
+        foreach ($line->getTopLevelTokens() as $pos => $token) {
+            if (
+                $pos > 0
+                && $pos < $lastIdx
+                && $token instanceof TSplit
+                && ! $token->continuation()
+                && in_array($levels[$pos], $commentLevels, true)
+            ) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -571,8 +606,15 @@ class Splitter
         }
 
         $split = $tokens[$positions[0]];
+        $inBracket = $line->opensBefore($positions[0]);
+        $pastBracket = ($line->bracketLevels()[$positions[0]] ?? 0) < 0;
 
-        if ($continuation && $lead instanceof TSplit && $lead->continuation()) {
+        if (
+            $continuation
+            && $lead instanceof TSplit
+            && $lead->continuation()
+            && ! $inBracket
+        ) {
             $contIndent = $split instanceof TSplit
                 && $split->splitPriority() === $lead->splitPriority()
                 && $split->depth === $lead->depth
@@ -609,11 +651,12 @@ class Splitter
                     $start,
                     $end - $start,
                     $start === 0 ? $indent : $contIndent,
-                    false,
+                    $start === 0 && $pastBracket && $line->isExpanded,
                 );
 
                 if (
                     $start === 0
+                    && ! $inBracket
                     && $contIndent > $indent
                     && $this->lineFactory->lineLen > 0
                     && $segLine->length() > $this->lineFactory->lineLen
