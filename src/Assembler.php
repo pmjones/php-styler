@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace PhpStyler;
 
+use PhpStyler\Token\AnEncapsedStringOpening;
 use PhpStyler\Token\AToken;
 use PhpStyler\Token\TIndentDecrement;
 use PhpStyler\Token\TIndentIncrement;
@@ -33,6 +34,7 @@ class Assembler
         $this->lines = [];
         $this->indent = 0;
         $this->line = $this->lineFactory->new();
+        $this->markInterpolated($tokens);
 
         foreach ($tokens as $token) {
             $this->assembleToken($token);
@@ -40,6 +42,32 @@ class Assembler
 
         $this->flushLine();
         return $this->lines;
+    }
+
+    /**
+     * Marks each token inside a string, as text or as interpolated code, so
+     * that no split falls there.
+     *
+     * @param AToken[] $tokens
+     */
+    private function markInterpolated(array $tokens) : void
+    {
+        $closers = [];
+
+        foreach ($tokens as $token) {
+            if (end($closers) === $token) {
+                array_pop($closers);
+            }
+
+            $token->interpolated = $closers !== [];
+
+            if (
+                $token instanceof AnEncapsedStringOpening
+                && $token->closingToken !== null
+            ) {
+                $closers[] = $token->closingToken;
+            }
+        }
     }
 
     private function assembleToken(AToken $token) : void

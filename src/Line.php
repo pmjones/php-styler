@@ -338,6 +338,10 @@ class Line
         for ($i = 0; $i < $count; $i ++) {
             $token = $tokens[$i];
 
+            if ($token->interpolated) {
+                continue;
+            }
+
             if ($token->isOpener()) {
                 $closerPos = $this->findTokenIndex($token->closingToken);
 

@@ -47,6 +47,10 @@
   in its line break; a `TLineBreak` follows it, as one follows a
   `TPhpOpeningTag`.
 
+- `AToken::isOpener()` is false for a bracket inside a string, and
+  `Line::getTopLevelTokens()` leaves out every token inside a string; the
+  `Assembler` marks those tokens with the new `AToken::$interpolated`.
+
 ### Changed (potentially breaking for custom styles)
 
 - An own-line docblock inside an array, argument or parameter list, or

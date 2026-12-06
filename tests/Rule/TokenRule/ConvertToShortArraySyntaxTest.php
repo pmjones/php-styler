@@ -84,6 +84,17 @@ class ConvertToShortArraySyntaxTest extends TestCase
 
                 EXPECT,
             ],
+            'long-array-in-interpolation' => [
+                <<<'CODE'
+                <?php
+                $code = "{$this->m(array($veryLongValueOne, $veryLongValueTwo))}";
+                CODE,
+                <<<'EXPECT'
+                <?php
+                $code = "{$this->m([$veryLongValueOne, $veryLongValueTwo])}";
+
+                EXPECT,
+            ],
             'nested-empty-array-last' => [
                 <<<'CODE'
                 <?php

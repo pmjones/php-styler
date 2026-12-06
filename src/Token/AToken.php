@@ -82,6 +82,9 @@ abstract class AToken extends PhpToken
     /** Whether an annotation scopes the source line this token starts on. */
     public bool $pinned = false;
 
+    /** Whether the token is inside a string, as text or interpolated code. */
+    public bool $interpolated = false;
+
     // @codeCoverageIgnoreStart
     // __debugInfo is only invoked by var_dump / print_r during interactive
     // debugging; the production pipeline never calls it
@@ -151,7 +154,8 @@ abstract class AToken extends PhpToken
     public function isOpener() : bool
     {
         return ($this->text === '(' || $this->text === '[')
-            && $this->closingToken !== null;
+            && $this->closingToken !== null
+            && ! $this->interpolated;
     }
 
     public function splitBefore(Parser $parser) : ?TSplit
