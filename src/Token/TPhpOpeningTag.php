@@ -22,7 +22,10 @@ class TPhpOpeningTag extends AToken
         $eol = strpos($source->text, "\n") !== false
             || strpos($source->text, "\r") !== false;
 
-        if ($prev instanceof TInlineHtml) {
+        if (
+            $prev instanceof TInlineHtml
+            && (! $eol || ! self::startsLine($parser, $prev))
+        ) {
             // keep trailing space as part of the token text
             // so it survives spaceBefore:false on the next token
             $parser->add($source, TPhpOpeningTagContinuation::class);
@@ -30,7 +33,11 @@ class TPhpOpeningTag extends AToken
             return;
         }
 
-        $class = $eol ? self::class : TPhpOpeningTagInline::class;
+        $class = match (true) {
+            $prev instanceof TInlineHtml => TPhpOpeningTagContinuation::class,
+            $eol => self::class,
+            default => TPhpOpeningTagInline::class,
+        };
         $trimmed = rtrim($source->text);
 
         if (
@@ -63,6 +70,10 @@ class TPhpOpeningTag extends AToken
 
         $parser->add($openTagToken, $class);
 
+        if ($class === TPhpOpeningTagContinuation::class) {
+            $parser->lineBreak();
+        }
+
         $whitespace = substr($source->text, strlen($trimmed));
 
         if ($whitespace === '') {
@@ -78,5 +89,25 @@ class TPhpOpeningTag extends AToken
             ),
             TWhitespace::class,
         );
+    }
+
+    /**
+     * Whether the tag after the HTML starts its own line: the HTML ends with
+     * a line break and indentation, or is only indentation at the start of
+     * the file or after a closing tag that ended its line.
+     */
+    private static function startsLine(Parser $parser, TInlineHtml $html) : bool
+    {
+        if (preg_match('/\n[ \t]*$/', $html->text) === 1) {
+            return true;
+        }
+
+        if (trim($html->text, " \t") !== '') {
+            return false;
+        }
+
+        $before = $parser->getPrevParsed(1);
+
+        return $before === null || str_ends_with($before->text, "\n");
     }
 }

@@ -43,6 +43,10 @@
 - `AMemberNormalizer` now implements `apply()`; subclasses implement
   `normalizeRegion(array $lines, array $region)` instead.
 
+- A `TPhpOpeningTagContinuation` that starts its own line no longer ends
+  in its line break; a `TLineBreak` follows it, as one follows a
+  `TPhpOpeningTag`.
+
 ### Changed (potentially breaking for custom styles)
 
 - An own-line docblock inside an array, argument or parameter list, or
