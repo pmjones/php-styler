@@ -1252,17 +1252,33 @@ class Splitter
             $contentIndent = $line->indent + 1;
             $foundIndent = false;
 
-            for ($i = $lineIndex + 1; $i < $closerLineIndex; $i ++) {
-                if ($lines[$i]->isBlank()) {
+            $span = array_slice(
+                $lines,
+                $lineIndex + 1,
+                $closerLineIndex - $lineIndex - 1,
+                true,
+            );
+
+            $contents = [];
+
+            foreach (Line::atLevel($span) as $content) {
+                $contents[spl_object_id($content)] = true;
+            }
+
+            foreach ($span as $i => $content) {
+                if ($content->isBlank()) {
                     continue;
                 }
 
                 if (! $foundIndent) {
-                    $contentIndent = $lines[$i]->indent;
+                    $contentIndent = $content->indent;
                     $foundIndent = true;
                 }
 
-                if ($lines[$i]->findTopLevelComma() !== null) {
+                if (
+                    isset($contents[spl_object_id($content)])
+                    && $content->findTopLevelComma() !== null
+                ) {
                     $lineIndices[$i] = $contentIndent;
                 }
             }
