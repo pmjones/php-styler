@@ -12,6 +12,33 @@ class TReferenceTest extends TTestCase
     {
         /** @php-styler-expansive */
         return [
+            'after-literal-type' => [
+                <<<'CODE'
+                <?php
+                function foo(int|null &$bar, false &...$baz)
+                {
+                }
+                CODE,
+                [
+                    TPhpOpeningTag::class,
+                    TFunction::class,
+                    TFunctionName::class,
+                    TParamsOpeningParen::class,
+                    TInt::class,
+                    TUnion::class,
+                    TNull::class,
+                    TReference::class,
+                    TVariable::class,
+                    TParamsComma::class,
+                    TFalse::class,
+                    TReference::class,
+                    TVariadicEllipsis::class,
+                    TVariable::class,
+                    TParamsClosingParen::class,
+                    TFunctionOpeningBrace::class,
+                    TFunctionClosingBrace::class,
+                ],
+            ],
             'pass-by-reference' => [
                 <<<'CODE'
                 <?php
