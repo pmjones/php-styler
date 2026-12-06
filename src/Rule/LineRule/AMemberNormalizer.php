@@ -88,7 +88,10 @@ abstract class AMemberNormalizer extends ALineRule
         for ($i = $region['openIndex'] + 1; $i < $region['closeIndex']; $i ++) {
             $line = $lines[$i];
 
-            if ($line->indent > $region['memberIndent'] && ! $open) {
+            if (
+                $line->isBlank()
+                || ($line->indent > $region['memberIndent'] && ! $open)
+            ) {
                 continue;
             }
 

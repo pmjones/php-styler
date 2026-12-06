@@ -805,4 +805,59 @@ class NormalizeMemberOrderTest extends TestCase
         $actual = $styler($code);
         $this->assertSame($expect, $actual);
     }
+
+    public function testBlankLineAroundSplitInNestedBody() : void
+    {
+        $styler = new Styler(
+            new DeclarationFormat(rules: [
+                InsertBlankLinesAroundSplits::class => [],
+                NormalizeMemberOrder::class => [],
+                RemoveTrailingBlankLines::class => [],
+            ]),
+        );
+
+        $code = <<<'CODE'
+            <?php
+            class Foo
+            {
+                public function make()
+                {
+                    return new class {
+                        public function run()
+                        {
+                            $this->result = $this->compute($argumentNumberOne, $argumentNumberTwo);
+                            $i ++;
+                        }
+                    };
+                }
+                public const A = 1;
+            }
+            CODE;
+
+        $expect = <<<'EXPECT'
+            <?php
+            class Foo
+            {
+                public const A = 1;
+
+                public function make()
+                {
+                    return new class {
+                        public function run()
+                        {
+                            $this->result = $this->compute(
+                                $argumentNumberOne,
+                                $argumentNumberTwo,
+                            );
+
+                            $i ++;
+                        }
+                    };
+                }
+            }
+
+            EXPECT;
+
+        $this->assertSame($expect, $styler($code));
+    }
 }
