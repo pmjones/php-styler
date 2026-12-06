@@ -34,6 +34,64 @@ class ExpandConstDeclarationsTest extends TestCase
 
                 EXPECT,
             ],
+            'comments-between-declarations' => [
+                <<<'CODE'
+                <?php
+                class Foo
+                {
+                    const
+                        A = 1, // a
+                        B = 2, # b
+                        C = 3, /* c */
+                        // about D
+                        D = 4,
+                        /** doc E */
+                        E = 5;
+                }
+                CODE,
+                <<<'EXPECT'
+                <?php
+                class Foo
+                {
+                    public const A = 1; // a
+
+                    public const B = 2; # b
+
+                    public const C = 3; /* c */
+
+                    // about D
+                    public const D = 4;
+
+                    /** doc E */
+                    public const E = 5;
+                }
+
+                EXPECT,
+            ],
+            'comment-in-head' => [
+                <<<'CODE'
+                <?php
+                class Foo
+                {
+                    const
+                        // types
+                        A = 1,
+                        B = 2;
+                }
+                CODE,
+                <<<'EXPECT'
+                <?php
+                class Foo
+                {
+                    public const
+                    // types
+                    A = 1;
+
+                    public const B = 2;
+                }
+
+                EXPECT,
+            ],
             'namespace-const' => [
                 <<<'CODE'
                 <?php

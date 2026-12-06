@@ -67,6 +67,28 @@ class ExpandPropertyDeclarationsTest extends TestCase
 
                 EXPECT,
             ],
+            'comments-between-declarations' => [
+                <<<'CODE'
+                <?php
+                class Foo
+                {
+                    public $a = 1, // a
+                        // about b
+                        $b = 2;
+                }
+                CODE,
+                <<<'EXPECT'
+                <?php
+                class Foo
+                {
+                    public $a = 1; // a
+
+                    // about b
+                    public $b = 2;
+                }
+
+                EXPECT,
+            ],
             'untyped' => [
                 <<<'CODE'
                 <?php

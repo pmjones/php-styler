@@ -8,7 +8,6 @@ use PhpStyler\Token\AToken;
 use PhpStyler\Token\TBlankLine;
 use PhpStyler\Token\TLineBreak;
 use PhpStyler\Token\TSpace;
-use PhpStyler\Token\TSplit;
 
 abstract class ADeclarationExpander extends ATokenRule
 {
@@ -41,22 +40,18 @@ abstract class ADeclarationExpander extends ATokenRule
             // @codeCoverageIgnoreEnd
 
             $head = $this->collectHead($result);
-            $this->emitEnd($result, $end);
+            [$trailing, $leading, $next] = $this->commentsAfter($tokens, $i + 1);
+            $this->emitEnd($result, $end, $trailing);
+
+            foreach ($leading as $token) {
+                $result[] = $token;
+            }
 
             foreach ($this->cloneTokens($head) as $clone) {
                 $result[] = $clone;
             }
 
-            // skip TSpace/TSplit after the comma to avoid double spacing
-            while (
-                $i + 1 < $count
-                && (
-                    $tokens[$i + 1] instanceof TSpace
-                    || $tokens[$i + 1] instanceof TSplit
-                )
-            ) {
-                $i ++;
-            }
+            $i = $next - 1;
         }
 
         return $result;
@@ -90,14 +85,55 @@ abstract class ADeclarationExpander extends ATokenRule
     }
 
     /**
+     * The comments between a comma and the next declared name: those on the
+     * comma's line, which end the declaration before the comma, and those
+     * on lines of their own, each with a line break, which lead the next
+     * declaration; and the index of the next declared name.
+     *
+     * @param AToken[] $tokens
+     * @return array{AToken[], AToken[], int}
+     */
+    private function commentsAfter(array $tokens, int $i) : array
+    {
+        $trailing = [];
+        $leading = [];
+        $ownLine = false;
+
+        for (; isset($tokens[$i]); $i ++) {
+            $token = $tokens[$i];
+
+            if ($token->isComment() && $ownLine) {
+                $leading[] = $token;
+                $leading[] = new TLineBreak(AToken::SYNTHETIC, '');
+            } elseif ($token->isComment()) {
+                $trailing[] = $token;
+            } elseif ($token instanceof ALineBreaking) {
+                $ownLine = true;
+            } elseif (! $token instanceof TSpace) {
+                break;
+            }
+        }
+
+        return [$trailing, $leading, $i];
+    }
+
+    /**
      * Emit a copy of the declaration's end semicolon to end the split
-     * declaration, with the line breaks its style puts after it.
+     * declaration, with the comments that trail it and the line breaks its
+     * style puts after it.
      *
      * @param AToken[] $result
+     * @param AToken[] $trailing
      */
-    private function emitEnd(array &$result, AToken $end) : void
+    private function emitEnd(array &$result, AToken $end, array $trailing) : void
     {
         $result[] = clone $end;
+
+        foreach ($trailing as $comment) {
+            $result[] = new TSpace(AToken::SYNTHETIC, ' ');
+            $result[] = $comment;
+        }
+
         $result[] = new TLineBreak(AToken::SYNTHETIC, '');
 
         if ($end->style?->blankLineAfter === true) {
@@ -145,6 +181,11 @@ abstract class ADeclarationExpander extends ATokenRule
             }
 
             $head[] = $token;
+        }
+
+        if (end($head) instanceof ALineBreaking) {
+            array_pop($head);
+            $head[] = new TSpace(AToken::SYNTHETIC, ' ');
         }
 
         return $head;
