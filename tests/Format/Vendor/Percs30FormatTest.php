@@ -415,6 +415,20 @@ class Percs30FormatTest extends TestCase
 
                 EXPECT,
             ],
+            'empty-class-collapsed-after-blank-line' => [
+                <<<'CODE'
+                <?php
+                class Foo
+
+                {
+                }
+                CODE,
+                <<<'EXPECT'
+                <?php
+                class Foo {}
+
+                EXPECT,
+            ],
         ];
     }
 }

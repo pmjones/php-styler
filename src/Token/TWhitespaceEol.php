@@ -14,7 +14,12 @@ class TWhitespaceEol extends AToken implements ALineBreaking
             $parser->hasPrev(TWhitespaceEol::class)
             || $parser->hasPrev(TBlankLine::class)
         ) {
-            $parser->blankLine();
+            if (
+                ! $parser->source->peek()?->is('{') || $parser->followsStatement()
+            ) {
+                $parser->blankLine();
+            }
+
             return;
         }
 

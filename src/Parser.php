@@ -326,7 +326,7 @@ class Parser
      * first in a block, even after a comment, nor a token that goes on with
      * an expression, as `yield` and `throw` can.
      */
-    private function followsStatement() : bool
+    public function followsStatement() : bool
     {
         $prev = $this->getPrevParsed();
 
