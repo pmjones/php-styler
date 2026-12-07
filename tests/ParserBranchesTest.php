@@ -832,6 +832,10 @@ class ParserBranchesTest extends TestCase
 
                 EXPECT,
             ],
+            'space-kept-after-opening-tag' => [
+                "<?php ; ?>\n<p>x</p>\n",
+                "<?php ; ?>\n<p>x</p>\n",
+            ],
             'signs-kept-apart' => [
                 <<<'CODE'
                 <?php

@@ -658,7 +658,10 @@ class Parser
         $this->scanParsedTrail(
             function (AToken $token, int $i) : ?bool {
                 if ($token instanceof Token\TSpace) {
-                    $this->removeParsedAt($i);
+                    if (! $this->parsed[$i - 1]->is(T_OPEN_TAG)) {
+                        $this->removeParsedAt($i);
+                    }
+
                     return true;
                 }
 
