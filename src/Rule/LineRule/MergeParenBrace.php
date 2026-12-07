@@ -22,6 +22,7 @@ class MergeParenBrace extends ALineRule
             if (
                 ! $line->isBlank()
                 && $line->contentTokenCount() === 1
+                && $line->firstContentToken()?->isComment() !== true
                 && $nextLine->firstContentToken() instanceof TFunctionOpeningBrace
             ) {
                 $merged = array_merge(

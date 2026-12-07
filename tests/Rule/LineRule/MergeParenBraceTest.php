@@ -68,6 +68,26 @@ class MergeParenBraceTest extends TestCase
                 EXPECT,
             ],
 
+            'no-rejoin-when-line-is-comment' => [
+                <<<'CODE'
+                <?php
+                function foo()
+                // comment
+                {
+                    return 1;
+                }
+                CODE,
+                <<<'EXPECT'
+                <?php
+                function foo()
+                // comment
+                {
+                    return 1;
+                }
+
+                EXPECT,
+            ],
+
         ];
     }
 
