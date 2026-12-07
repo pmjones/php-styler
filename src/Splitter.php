@@ -646,29 +646,35 @@ class Splitter
 
             $segment = array_slice($tokens, $start, $end - $start);
 
-            if ($segment !== []) {
-                $segLine = $line->slice(
-                    $start,
-                    $end - $start,
-                    $start === 0 ? $indent : $contIndent,
-                    $start === 0 && $pastBracket && $line->isExpanded,
-                );
+            $content = array_filter(
+                $segment,
+                fn (AToken $token) : bool => $token->isContent(),
+            );
 
-                if (
-                    $start === 0
-                    && ! $inBracket
-                    && $contIndent > $indent
-                    && $this->lineFactory->lineLen > 0
-                    && $segLine->length() > $this->lineFactory->lineLen
-                    && $this->hasTopLevelOpener($segment)
-                ) {
-                    $segLine->extraParenIndent = 1;
-                }
-
-                $lines[] = $segLine;
-                $prevStart = $start;
+            if ($content === []) {
+                continue;
             }
 
+            $segLine = $line->slice(
+                $start,
+                $end - $start,
+                $start === 0 ? $indent : $contIndent,
+                $start === 0 && $pastBracket && $line->isExpanded,
+            );
+
+            if (
+                $start === 0
+                && ! $inBracket
+                && $contIndent > $indent
+                && $this->lineFactory->lineLen > 0
+                && $segLine->length() > $this->lineFactory->lineLen
+                && $this->hasTopLevelOpener($segment)
+            ) {
+                $segLine->extraParenIndent = 1;
+            }
+
+            $lines[] = $segLine;
+            $prevStart = $start;
             $start = $end;
         }
 

@@ -1971,6 +1971,28 @@ class SplitterTest extends TestCase
 
                 EXPECT,
             ],
+            'match-arm-trailing-comma-before-long-body' => [
+                <<<'CODE'
+                <?php
+                match ($name) {
+                    'alpha', 'bravo', => $context[$name] = filter_var($charlieeeeeeeeeeeeeeeeeeeeeeeeee, \FILTER_VALIDATE_BOOLEAN),
+                    default => null,
+                };
+                CODE,
+                <<<'EXPECT'
+                <?php
+                match ($name) {
+                    'alpha',
+                    'bravo',
+                    => $context[$name] = filter_var(
+                        $charlieeeeeeeeeeeeeeeeeeeeeeeeee,
+                        \FILTER_VALIDATE_BOOLEAN,
+                    ),
+                    default => null,
+                };
+
+                EXPECT,
+            ],
             'directive-after-opener-stays-on-its-line' => [
                 <<<'CODE'
                 <?php
