@@ -49,6 +49,10 @@ class ConvertFromYodaConditions extends AYodaConverter
             $prefix = $literalInfo['prefix'];
             $before = $this->keptBetween(array_slice($result, $literalIdx + 1));
 
+            $after = $this->keptAfter(
+                array_slice($tokens, $i + 1, $variableIdx - $i - 1),
+            );
+
             array_splice($result, $literalInfo['spliceFrom']);
 
             $result[] = $variable;
@@ -56,6 +60,7 @@ class ConvertFromYodaConditions extends AYodaConverter
             array_push($result, ...$before);
             $result[] = $token;
             $result[] = new TSpace(AToken::SYNTHETIC, ' ');
+            array_push($result, ...$after);
 
             if ($prefix !== null) {
                 $result[] = $prefix;

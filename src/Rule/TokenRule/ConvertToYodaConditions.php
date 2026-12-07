@@ -46,6 +46,10 @@ class ConvertToYodaConditions extends AYodaConverter
             $variable = $result[$variableIdx];
             $before = $this->keptBetween(array_slice($result, $variableIdx + 1));
 
+            $after = $this->keptAfter(
+                array_slice($tokens, $i + 1, $literalIdx - $i - 1),
+            );
+
             array_splice($result, $variableIdx);
 
             $result[] = $literal;
@@ -53,6 +57,7 @@ class ConvertToYodaConditions extends AYodaConverter
             array_push($result, ...$before);
             $result[] = $token;
             $result[] = new TSpace(AToken::SYNTHETIC, ' ');
+            array_push($result, ...$after);
             $result[] = $variable;
 
             $i = $literalIdx;

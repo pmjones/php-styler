@@ -69,6 +69,26 @@ abstract class AYodaConverter extends ATokenRule
     }
 
     /**
+     * The comments between an operator and the operand after it, each with
+     * a space after it, which stay after the operator when the operands
+     * swap.
+     *
+     * @param AToken[] $tokens
+     * @return AToken[]
+     */
+    protected function keptAfter(array $tokens) : array
+    {
+        $kept = [];
+
+        foreach ($this->keptBetween($tokens) as $token) {
+            $kept[] = $token;
+            $kept[] = new TSpace(AToken::SYNTHETIC, ' ');
+        }
+
+        return $kept;
+    }
+
+    /**
      * @param AToken[] $tokens
      */
     protected function startsOperand(array $tokens, int $idx) : bool

@@ -181,6 +181,23 @@ class ConvertFromYodaConditionsTest extends TestCase
 
                 EXPECT,
             ],
+            'comment-stays-after-operator' => [
+                <<<'CODE'
+                <?php
+                if ('x' === /* why */ $var) {
+                }
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                if (
+                    $var
+                    === /* why */ 'x'
+                ) {
+                }
+
+                EXPECT,
+            ],
         ];
     }
 
