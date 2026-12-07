@@ -248,7 +248,7 @@ class Parser
             $this->removePrevWhitespace();
             $this->space();
         } else {
-            $this->applyStyleBefore($style);
+            $this->applyStyleBefore($style, $source);
         }
 
         $token = $this->createToken($source, $tokenClass, $style);
@@ -300,7 +300,7 @@ class Parser
         return $token;
     }
 
-    private function applyStyleBefore(Style $style) : void
+    private function applyStyleBefore(Style $style, PhpToken $source) : void
     {
         $this->removePrevWhitespace();
         $afterOpener = in_array($this->getPrevParsed()?->text, ['(', '['], true);
@@ -312,10 +312,30 @@ class Parser
         }
 
         if ($style->blankLineBefore === true) {
-            $this->blankLine();
+            if (! $this->continuesExpression($source)) {
+                $this->blankLine();
+            }
         } elseif ($style->lineBreakBefore === true) {
             $this->lineBreak(takeComment: false);
         }
+    }
+
+    /**
+     * Whether the token goes on with an expression rather than starting a
+     * statement, as `yield` and `throw` can; a comment never does.
+     */
+    private function continuesExpression(PhpToken $source) : bool
+    {
+        if ($source->isIgnorable()) {
+            return false;
+        }
+
+        $prev = $this->getPrevParsed();
+
+        return $prev !== null
+            && ! $prev->endsStatement()
+            && ! $prev instanceof Token\AnOpeningStructure
+            && ! $prev instanceof Token\TGotoLabelColon;
     }
 
     private function applyStyleAfter(Style $style, bool $takeComment) : void

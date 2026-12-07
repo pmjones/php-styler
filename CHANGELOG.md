@@ -61,6 +61,10 @@
   match is now a `TDocCommentInList`, with no blank line before it; styles
   keyed on `TDocComment` no longer reach it.
 
+- `blankLineBefore` applies to a token only where it starts a statement,
+  not where it goes on with an expression (`$x = yield $y`,
+  `$a ?? throw new E()`); comments still take it anywhere.
+
 ### Changed (potentially breaking for custom formats)
 
 - Blank lines around split statements now come from the

@@ -220,6 +220,57 @@ class DoctrineFormatTest extends TestCase
 
                 EXPECT,
             ],
+            'no-blank-line-before-expression' => [
+                <<<'CODE'
+                <?php
+                function foo()
+                {
+                    $x = yield $y;
+                    (yield $k => $v);
+                    $w = yield from $gen;
+                    $z = $q ?? throw new Exception();
+                    $f = fn () => throw new Exception();
+                    // comment
+                    yield $x;
+                }
+                CODE,
+                <<<'EXPECT'
+                <?php
+                function foo()
+                {
+                    $x = yield $y;
+                    (yield $k => $v);
+                    $w = yield from $gen;
+                    $z = $q ?? throw new Exception();
+                    $f = fn () => throw new Exception();
+                    // comment
+
+                    yield $x;
+                }
+
+                EXPECT,
+            ],
+            'blank-line-before-statement-at-start-and-after-label' => [
+                <<<'CODE'
+                <?php
+                return function () {
+                    retry:
+                    yield 1;
+                    goto retry;
+                };
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                return function () {
+                    retry:
+
+                    yield 1;
+                    goto retry;
+                };
+
+                EXPECT,
+            ],
             'blank-line-after-if-block' => [
                 <<<'CODE'
                 <?php
