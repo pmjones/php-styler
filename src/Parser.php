@@ -216,6 +216,15 @@ class Parser
     }
 
     /**
+     * Whether the comment holds an annotation scoped to its own line.
+     */
+    public function coversSameLine(PhpToken $source) : bool
+    {
+        return Docblock::parse($source->text)
+            ->coversSameLine($this->format->annotationScopes);
+    }
+
+    /**
      * @param class-string<AToken> $tokenClass
      */
     public function addMidComment(PhpToken $source, string $tokenClass) : void

@@ -13,7 +13,11 @@ class TCommentSlashed extends AToken implements ADocblock
     public static function parse(Parser $parser, PhpToken $source) : void
     {
         if (in_array($parser->getPrevParsed()?->text, ['(', '['], true)) {
-            $parser->lineBreak(false);
+            if ($parser->coversSameLine($source)) {
+                $parser->space();
+            } else {
+                $parser->lineBreak(false);
+            }
         }
 
         if ($parser->hasPrevLineBreak()) {

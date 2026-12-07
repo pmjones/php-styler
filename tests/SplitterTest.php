@@ -1971,6 +1971,42 @@ class SplitterTest extends TestCase
 
                 EXPECT,
             ],
+            'directive-after-opener-stays-on-its-line' => [
+                <<<'CODE'
+                <?php
+                if ($alpha && in_array($bravo, [ // @phpstan-ignore-line
+                    'x',
+                ], true)) {
+                    echo 1;
+                }
+                $x = foo( # @phpstan-ignore-line
+                    $bravo,
+                );
+                $y = [
+                    // @phpstan-ignore-line
+                    1,
+                ];
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                if ($alpha && in_array($bravo, [ // @phpstan-ignore-line
+                    'x',
+                ], true)) {
+                    echo 1;
+                }
+
+                $x = foo( # @phpstan-ignore-line
+                    $bravo,
+                );
+
+                $y = [
+                    // @phpstan-ignore-line
+                    1,
+                ];
+
+                EXPECT,
+            ],
             'own-line-comment-in-bracket-of-moved-line-moves-with-it' => [
                 <<<'CODE'
                 <?php
