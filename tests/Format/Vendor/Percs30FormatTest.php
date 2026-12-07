@@ -429,6 +429,51 @@ class Percs30FormatTest extends TestCase
 
                 EXPECT,
             ],
+            'empty-class-collapsed-below-line-comment' => [
+                <<<'CODE'
+                <?php
+                class Foo
+                // comment
+                {
+                }
+                CODE,
+                <<<'EXPECT'
+                <?php
+                class Foo
+                // comment
+                {}
+
+                EXPECT,
+            ],
+            'empty-function-collapsed-below-hash-comment' => [
+                <<<'CODE'
+                <?php
+                function foo()
+                # comment
+                {
+                }
+                CODE,
+                <<<'EXPECT'
+                <?php
+                function foo()
+                # comment
+                {}
+
+                EXPECT,
+            ],
+            'empty-function-collapsed-after-block-comment' => [
+                <<<'CODE'
+                <?php
+                function foo() /* comment */
+                {
+                }
+                CODE,
+                <<<'EXPECT'
+                <?php
+                function foo() /* comment */ {}
+
+                EXPECT,
+            ],
         ];
     }
 }

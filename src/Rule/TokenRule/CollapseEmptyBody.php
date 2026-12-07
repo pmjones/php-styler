@@ -82,7 +82,8 @@ class CollapseEmptyBody extends ATokenRule
 
     /**
      * Replace the last TLineBreak in result with a TSpace, bringing
-     * the opening brace onto the same line as the declaration.
+     * the opening brace onto the same line as the declaration, unless the
+     * line break ends a line comment.
      *
      * @param AToken[] $result
      */
@@ -90,8 +91,18 @@ class CollapseEmptyBody extends ATokenRule
     {
         $lastIndex = count($result) - 1;
 
-        if ($lastIndex >= 0 && $result[$lastIndex] instanceof TLineBreak) {
+        if (
+            $lastIndex > 0
+            && $result[$lastIndex] instanceof TLineBreak
+            && ! $this->isLineComment($result[$lastIndex - 1])
+        ) {
             $result[$lastIndex] = new TSpace(T_WHITESPACE, ' ');
         }
+    }
+
+    private function isLineComment(AToken $token) : bool
+    {
+        return str_starts_with($token->text, '//')
+            || str_starts_with($token->text, '#');
     }
 }
