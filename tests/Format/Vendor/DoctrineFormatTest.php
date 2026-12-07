@@ -23,6 +23,13 @@ class DoctrineFormatTest extends TestCase
         $this->assertSame($expect, $actual);
     }
 
+    public function testByteOrderMarkStartsTheFile() : void
+    {
+        $code = "\u{FEFF}<?php\n/**\n * Doc.\n */\nreturn [];\n";
+        $expect = "<?php\n\n/**\n * Doc.\n */\n\nreturn [];\n";
+        $this->assertSame($expect, ($this->styler)($code));
+    }
+
     public function testStylesOverrideMergesWithDoctrineDefaults() : void
     {
         $styler = new Styler(new DoctrineFormat(

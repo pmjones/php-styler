@@ -55,6 +55,10 @@
   splitter no longer breaks a line at it as a list comma; it adds its own
   split point, except in an anonymous class.
 
+- A `TInlineHtml` that holds only a byte-order mark is ignorable, so
+  `Parser::getPrevParsed()` passes over it as it passes over the opening
+  tag.
+
 ### Changed (potentially breaking for custom styles)
 
 - An own-line docblock inside an array, argument or parameter list, or

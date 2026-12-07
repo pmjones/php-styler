@@ -25,6 +25,14 @@ class RemoveBomTest extends TestCase
                 $bom . "html<?php\necho 2;\n",
                 "html<?php\necho 2;\n",
             ],
+            'bom-before-docblock' => [
+                $bom . "<?php\n/**\n * Doc.\n */\nreturn [];\n",
+                "<?php\n\n/**\n * Doc.\n */\nreturn [];\n",
+            ],
+            'bom-after-closing-tag-kept' => [
+                "<?php\necho 1;\n?>" . $bom . "<?php\necho 2;\n",
+                "<?php\necho 1;\n?>" . $bom . "<?php\necho 2;\n",
+            ],
             'no-bom-unchanged' => ["<?php\necho 3;\n", "<?php\necho 3;\n"],
             'empty-input' => ['', "\n"],
         ];

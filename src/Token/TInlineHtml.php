@@ -19,4 +19,12 @@ class TInlineHtml extends AToken
     {
         $parser->add($source, self::class);
     }
+
+    /**
+     * A byte-order mark alone is not content.
+     */
+    public function isIgnorable() : bool
+    {
+        return $this->text === "\u{FEFF}";
+    }
 }
