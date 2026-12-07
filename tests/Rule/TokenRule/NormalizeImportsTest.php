@@ -630,6 +630,10 @@ class NormalizeImportsTest extends TestCase
 
                 EXPECT,
             ],
+            'all-imports-unused-in-template' => [
+                "<p>x</p>\n<?php use Foo\\Alpha; ?>\n<p>y</p>\n",
+                "<p>x</p>\n<?php ?>\n<p>y</p>\n",
+            ],
             'all-imports-unused-in-braced-namespace-before-docblock' => [
                 <<<'CODE'
                 <?php

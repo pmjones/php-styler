@@ -367,7 +367,7 @@ class NormalizeImports extends ATokenRule
 
     private function isSeparator(AToken $token) : bool
     {
-        return $token instanceof ALineBreaking;
+        return $token instanceof ALineBreaking || $token instanceof TSpace;
     }
 
     /**
