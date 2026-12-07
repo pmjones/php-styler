@@ -51,13 +51,16 @@ class RemovePhpClosingTag extends ATokenRule
             array_pop($tokens);
         }
 
-        $last = $this->findPrevContent($tokens);
+        for ($i = count($tokens) - 1; $i >= 0; $i --) {
+            if ($tokens[$i]->endsStatement()) {
+                break;
+            }
 
-        if ($last === null || $tokens[$last]->endsStatement()) {
-            return $tokens;
+            if (! $tokens[$i]->isIgnorable()) {
+                array_splice($tokens, $i + 1, 0, [new TSemicolon(ord(';'), ';')]);
+                break;
+            }
         }
-
-        array_splice($tokens, $last + 1, 0, [new TSemicolon(ord(';'), ';')]);
 
         return $tokens;
     }

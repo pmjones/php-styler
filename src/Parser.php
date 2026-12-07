@@ -934,6 +934,21 @@ class Parser
         );
     }
 
+    /**
+     * Whether a statement has begun, and not yet ended, since the last
+     * opening tag.
+     */
+    public function inStatement() : bool
+    {
+        return $this->scanParsedTrail(
+            fn (AToken $token) : ?bool => match (true) {
+                $token->endsStatement() => false,
+                $token->isIgnorable() => null,
+                default => true,
+            },
+        );
+    }
+
     public function atClassBody() : bool
     {
         return $this->atNesting(Token\TClasslikeOpeningBrace::class)

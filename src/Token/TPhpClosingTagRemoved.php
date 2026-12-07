@@ -15,9 +15,7 @@ class TPhpClosingTagRemoved extends AToken
             return;
         }
 
-        $prev = $parser->getPrevParsed();
-
-        if ($prev !== null && ! $prev->endsStatement()) {
+        if ($parser->inStatement()) {
             $semicolon = new PhpToken(ord(';'), ';', $source->line, $source->pos);
             $parser->parse($semicolon, TSemicolon::class);
         }

@@ -59,6 +59,14 @@ class TPhpClosingTagRemovedTest extends TestCase
                 '<?php if ($a) {} ?>',
                 "<?php if (\$a) {\n}\n",
             ],
+            'nothing-to-end-after-html' => [
+                "<p>x</p>\n<?php /* c */ ?>",
+                "<p>x</p>\n<?php /* c */\n",
+            ],
+            'nothing-to-end-after-block' => [
+                "<?php \$a = 1; ?>\n<?php /* c */ ?>",
+                "<?php \$a = 1; ?>\n<?php /* c */\n",
+            ],
             'no-closing-tag' => [
                 <<<'CODE'
                 <?php

@@ -63,6 +63,10 @@ class RemovePhpClosingTagTest extends TestCase
 
                 EXPECT,
             ],
+            'nothing-to-end-after-html' => [
+                "<p>x</p>\n<?php /* c */ ?>",
+                "<p>x</p>\n<?php /* c */\n",
+            ],
             'no-closing-tag' => [
                 <<<'CODE'
                 <?php
