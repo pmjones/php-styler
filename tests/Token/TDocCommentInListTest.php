@@ -74,6 +74,82 @@ class TDocCommentInListTest extends TTestCase
                     TSemicolon::class,
                 ],
             ],
+            'first-match-arm' => [
+                <<<'CODE'
+                <?php
+                $x = match ($a) {
+                    /** @var int */
+                    1 => 2,
+                };
+                CODE,
+                [
+                    TPhpOpeningTag::class,
+                    TVariable::class,
+                    TAssign::class,
+                    TMatch::class,
+                    TMatchOpeningParen::class,
+                    TVariable::class,
+                    TMatchClosingParen::class,
+                    TMatchOpeningBrace::class,
+                    TDocCommentInList::class,
+                    TIntegerLiteral::class,
+                    TMatchDoubleArrow::class,
+                    TIntegerLiteral::class,
+                    TMatchReturnComma::class,
+                    TMatchClosingBrace::class,
+                    TSemicolon::class,
+                ],
+            ],
+            'after-extends-comma' => [
+                <<<'CODE'
+                <?php
+                interface A extends B,
+                    /** @var int */
+                    C
+                {
+                }
+                CODE,
+                [
+                    TPhpOpeningTag::class,
+                    TInterface::class,
+                    TInterfaceName::class,
+                    TExtends::class,
+                    TUnqualifiedName::class,
+                    TExtendsComma::class,
+                    TDocComment::class,
+                    TUnqualifiedName::class,
+                    TInterfaceOpeningBrace::class,
+                    TInterfaceClosingBrace::class,
+                ],
+            ],
+            'mid-expression' => [
+                <<<'CODE'
+                <?php
+                foo(
+                    $x->bar()
+                        /** @todo baz */
+                        ->qux(),
+                );
+                CODE,
+                [
+                    TPhpOpeningTag::class,
+                    TFunctionCallName::class,
+                    TArgsOpeningParen::class,
+                    TVariable::class,
+                    TObjectOperator::class,
+                    TMethodCallName::class,
+                    TArgsOpeningParen::class,
+                    TArgsClosingParen::class,
+                    TDocComment::class,
+                    TObjectOperator::class,
+                    TMethodCallName::class,
+                    TArgsOpeningParen::class,
+                    TArgsClosingParen::class,
+                    TArgsComma::class,
+                    TArgsClosingParen::class,
+                    TSemicolon::class,
+                ],
+            ],
             'statement-level' => [
                 <<<'CODE'
                 <?php
@@ -181,6 +257,27 @@ class TDocCommentInListTest extends TTestCase
                     /** @phpstan-ignore argument.type */
                     default => 'other',
                 };
+
+                EXPECT,
+            ],
+            'mid-expression-stays-on-its-line' => [
+                <<<'CODE'
+                <?php
+                foo(
+                    $x->bar()
+                        /** @todo baz */
+                        ->qux(),
+                );
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                foo(
+                    $x->bar()
+
+                    /** @todo baz */
+                    ->qux(),
+                );
 
                 EXPECT,
             ],

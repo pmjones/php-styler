@@ -61,9 +61,9 @@
 
 ### Changed (potentially breaking for custom styles)
 
-- An own-line docblock inside an array, argument or parameter list, or
-  match is now a `TDocCommentInList`, with no blank line before it; styles
-  keyed on `TDocComment` no longer reach it.
+- An own-line docblock that leads an element of an array, argument or
+  parameter list, or match is now a `TDocCommentInList`, with no blank line
+  before it; styles keyed on `TDocComment` no longer reach it.
 
 - `blankLineBefore` applies to a token only where it starts a statement
   after the start of the code, the end of a statement, or a goto label:
