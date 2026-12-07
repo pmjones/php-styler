@@ -974,6 +974,9 @@ class PlainFormat extends AFormat
         Token\TPhpClosingTagContinuation::class => [
             'spaceBefore' => true,
         ],
+        Token\TPhpEchoOpeningTag::class => [
+            'spaceAfter' => true,
+        ],
         Token\TPhpEchoOpeningTagContinuation::class => [
             'spaceAfter' => true,
         ],

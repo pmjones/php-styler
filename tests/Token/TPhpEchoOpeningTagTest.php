@@ -3,6 +3,10 @@ declare(strict_types=1);
 
 namespace PhpStyler\Token;
 
+use PhpStyler\Format\DeclarationFormat;
+use PhpStyler\Styler;
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class TPhpEchoOpeningTagTest extends TTestCase
 {
     /**
@@ -40,5 +44,24 @@ class TPhpEchoOpeningTagTest extends TTestCase
                 ],
             ],
         ];
+    }
+
+    /** @return array<string, array{0: string, 1: string}> */
+    public static function provideStyle() : array
+    {
+        return [
+            'space-after-tag-at-start' => ["<?= \$a ?>\n", "<?= \$a;\n"],
+            'space-after-tag-after-closing-tag' => [
+                "<p><?php echo 1; ?><?= \$a ?></p>\n",
+                "<p><?php echo 1; ?><?= \$a ?></p>\n",
+            ],
+        ];
+    }
+
+    #[DataProvider('provideStyle')]
+    public function testStyle(string $code, string $expect) : void
+    {
+        $styler = new Styler(new DeclarationFormat());
+        $this->assertSame($expect, $styler($code));
     }
 }
