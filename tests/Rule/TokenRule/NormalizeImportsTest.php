@@ -630,6 +630,34 @@ class NormalizeImportsTest extends TestCase
 
                 EXPECT,
             ],
+            'all-imports-unused-in-braced-namespace-before-docblock' => [
+                <<<'CODE'
+                <?php
+                namespace Qux {
+                    use Foo\Alpha;
+
+                    /**
+                     * Baz
+                     */
+                    class Baz
+                    {
+                    }
+                }
+                CODE,
+                <<<'EXPECT'
+                <?php
+                namespace Qux
+                {
+                    /**
+                     * Baz
+                     */
+                    class Baz
+                    {
+                    }
+                }
+
+                EXPECT,
+            ],
             'all-imports-unused-after-namespace-before-docblock' => [
                 <<<'CODE'
                 <?php

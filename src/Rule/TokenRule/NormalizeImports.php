@@ -6,6 +6,7 @@ namespace PhpStyler\Rule\TokenRule;
 use PhpStyler\Source;
 use PhpStyler\Token\ADocblock;
 use PhpStyler\Token\ALineBreaking;
+use PhpStyler\Token\AnOpeningStructure;
 use PhpStyler\Token\AToken;
 use PhpStyler\Token\AUseGroupCloser;
 use PhpStyler\Token\AUseGroupOpener;
@@ -206,7 +207,7 @@ class NormalizeImports extends ATokenRule
             $wantsBlankLine = $comments !== []
                 || (
                     $next?->style?->blankLineBefore === true
-                    && ! $this->endsWithBlankLine($result)
+                    && $this->takesBlankLine($result)
                 );
 
             if ($wantsBlankLine) {
@@ -250,23 +251,28 @@ class NormalizeImports extends ATokenRule
     }
 
     /**
+     * Whether a blank line may come next: the result does not already end in
+     * one, nor in an opening brace or colon.
+     *
      * @param AToken[] $result
      */
-    private function endsWithBlankLine(array $result) : bool
+    private function takesBlankLine(array $result) : bool
     {
         for ($i = count($result) - 1; $i >= 0; $i --) {
             $token = $result[$i];
 
-            if ($token instanceof TBlankLine) {
-                return true;
+            if (
+                $token instanceof TBlankLine || $token instanceof AnOpeningStructure
+            ) {
+                return false;
             }
 
-            if (! $token instanceof ALineBreaking && ! $token instanceof TSpace) {
+            if (! $token->is([AToken::SYNTHETIC, T_WHITESPACE])) {
                 break;
             }
         }
 
-        return false;
+        return true;
     }
 
     /**
