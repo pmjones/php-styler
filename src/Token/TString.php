@@ -22,6 +22,17 @@ class TString extends AToken implements AType
         $prev = $parser->getPrevParsed();
         $isName = self::isMemberName($parser, $prev);
 
+        if (
+            $prev instanceof TGoto
+            || (
+                $parser->source->peek()?->is(':')
+                && self::startsStatementAfter($prev)
+            )
+        ) {
+            $parser->add($source, TGotoLabel::class);
+            return;
+        }
+
         if ($text === 'string' && ! $isName) {
             $parser->add($source, static::class);
             return;
@@ -201,17 +212,6 @@ class TString extends AToken implements AType
             return;
         }
 
-        if (
-            $prev instanceof TGoto
-            || (
-                $parser->source->peek()?->is(':')
-                && self::startsStatementAfter($prev)
-            )
-        ) {
-            $parser->add($source, TGotoLabel::class);
-            return;
-        }
-
         if ($parser->source->peek()?->is('(')) {
             if ($prev?->is([T_OBJECT_OPERATOR, T_NULLSAFE_OBJECT_OPERATOR])) {
                 if ($prev instanceof AnObjectOperator) {
@@ -272,6 +272,7 @@ class TString extends AToken implements AType
     {
         return $prev === null
             || $prev->endsStatement()
-            || in_array($prev->text, ['{', ':'], true);
+            || $prev instanceof AnOpeningStructure
+            || $prev instanceof TGotoLabelColon;
     }
 }

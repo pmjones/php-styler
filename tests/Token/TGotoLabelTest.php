@@ -78,6 +78,82 @@ class TGotoLabelTest extends TTestCase
                     TSwitchAfterCaseClosingBrace::class,
                 ],
             ],
+            'keyword-name' => [
+                <<<'CODE'
+                <?php
+                goto self;
+                self:
+                null:
+                string:
+                $foo = 1;
+                CODE,
+                [
+                    TPhpOpeningTag::class,
+                    TGoto::class,
+                    TGotoLabel::class,
+                    TSemicolon::class,
+                    TGotoLabel::class,
+                    TGotoLabelColon::class,
+                    TGotoLabel::class,
+                    TGotoLabelColon::class,
+                    TGotoLabel::class,
+                    TGotoLabelColon::class,
+                    TVariable::class,
+                    TAssign::class,
+                    TIntegerLiteral::class,
+                    TSemicolon::class,
+                ],
+            ],
+            'statement-starts' => [
+                <<<'CODE'
+                <?php
+                function foo()
+                {
+                    one:
+                    two:
+                    if ($a):
+                        three:
+                    endif;
+                    switch ($a) {
+                        case 1:
+                            four:
+                    }
+                }
+                CODE,
+                [
+                    TPhpOpeningTag::class,
+                    TFunction::class,
+                    TFunctionName::class,
+                    TParamsOpeningParen::class,
+                    TParamsClosingParen::class,
+                    TFunctionOpeningBrace::class,
+                    TGotoLabel::class,
+                    TGotoLabelColon::class,
+                    TGotoLabel::class,
+                    TGotoLabelColon::class,
+                    TIf::class,
+                    TIfOpeningParen::class,
+                    TVariable::class,
+                    TIfClosingParen::class,
+                    TIfColon::class,
+                    TGotoLabel::class,
+                    TGotoLabelColon::class,
+                    TEndif::class,
+                    TSemicolon::class,
+                    TSwitch::class,
+                    TSwitchOpeningParen::class,
+                    TVariable::class,
+                    TSwitchClosingParen::class,
+                    TSwitchOpeningBrace::class,
+                    TCase::class,
+                    TIntegerLiteral::class,
+                    TCaseColon::class,
+                    TGotoLabel::class,
+                    TGotoLabelColon::class,
+                    TSwitchAfterCaseClosingBrace::class,
+                    TFunctionClosingBrace::class,
+                ],
+            ],
         ];
     }
 }
