@@ -832,6 +832,19 @@ class ParserBranchesTest extends TestCase
 
                 EXPECT,
             ],
+            'signs-kept-apart' => [
+                <<<'CODE'
+                <?php
+                $a = - -$b;
+                $a = + +$b;
+                CODE,
+                <<<'EXPECT'
+                <?php
+                $a = - -$b;
+                $a = + +$b;
+
+                EXPECT,
+            ],
         ];
     }
 

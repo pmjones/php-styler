@@ -311,6 +311,10 @@ class Parser
             $this->noSpace();
         }
 
+        if ($this->joinsSign($source)) {
+            $this->space();
+        }
+
         if ($style->blankLineBefore === true) {
             if ($source->isIgnorable() || $this->followsStatement()) {
                 $this->blankLine();
@@ -318,6 +322,18 @@ class Parser
         } elseif ($style->lineBreakBefore === true) {
             $this->lineBreak(takeComment: false);
         }
+    }
+
+    /**
+     * Whether the token would join the one before it into an increment or a
+     * decrement, as `-` would after `-`, or `++` after `+`.
+     */
+    private function joinsSign(PhpToken $source) : bool
+    {
+        $sign = substr($source->text, 0, 1);
+
+        return ($sign === '+' || $sign === '-')
+            && str_ends_with((string) $this->getPrevParsed()?->text, $sign);
     }
 
     /**
