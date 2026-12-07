@@ -271,6 +271,23 @@ class DoctrineFormatTest extends TestCase
 
                 EXPECT,
             ],
+            'increment-and-decrement-spacing' => [
+                <<<'CODE'
+                <?php
+                $a = $b + ++$c;
+                $a = $b - --$c;
+                $a = ++$c * $d--;
+                $a = - --$c;
+                CODE,
+                <<<'EXPECT'
+                <?php
+                $a = $b + ++$c;
+                $a = $b - --$c;
+                $a = ++$c * $d--;
+                $a = - --$c;
+
+                EXPECT,
+            ],
             'no-blank-line-before-first-statement-after-comment' => [
                 <<<'CODE'
                 <?php

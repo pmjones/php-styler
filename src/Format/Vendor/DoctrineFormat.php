@@ -82,14 +82,8 @@ class DoctrineFormat extends DeclarationFormat
                 'spaceBefore' => false,
                 'spaceAfter' => false,
             ],
-            Token\TPreIncrement::class => [
-                'spaceBefore' => false,
-                'spaceAfter' => false,
-            ],
-            Token\TPreDecrement::class => [
-                'spaceBefore' => false,
-                'spaceAfter' => false,
-            ],
+            Token\TPreIncrement::class => ['spaceAfter' => false],
+            Token\TPreDecrement::class => ['spaceAfter' => false],
             Token\TReturn::class => ['blankLineBefore' => true],
             Token\TThrow::class => ['blankLineBefore' => true],
             Token\TYield::class => ['blankLineBefore' => true],
