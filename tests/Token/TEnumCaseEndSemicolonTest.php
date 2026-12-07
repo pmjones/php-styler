@@ -28,6 +28,38 @@ class TEnumCaseEndSemicolonTest extends TTestCase
                     TEnumClosingBrace::class,
                 ],
             ],
+            'after-ternary' => [
+                <<<'CODE'
+                <?php
+                enum Foo : int {
+                    case Bar = 1 ? 2 : 3;
+                    case Baz = 4;
+                }
+                CODE,
+                [
+                    TPhpOpeningTag::class,
+                    TEnum::class,
+                    TEnumName::class,
+                    TEnumBackedColon::class,
+                    TInt::class,
+                    TEnumOpeningBrace::class,
+                    TEnumCase::class,
+                    TEnumCaseName::class,
+                    TAssign::class,
+                    TIntegerLiteral::class,
+                    TTernaryQuestion::class,
+                    TIntegerLiteral::class,
+                    TTernaryColon::class,
+                    TIntegerLiteral::class,
+                    TEnumCaseEndSemicolon::class,
+                    TEnumCase::class,
+                    TEnumCaseName::class,
+                    TAssign::class,
+                    TIntegerLiteral::class,
+                    TEnumCaseEndSemicolon::class,
+                    TEnumClosingBrace::class,
+                ],
+            ],
         ];
     }
 }

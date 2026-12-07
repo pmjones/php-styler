@@ -41,6 +41,36 @@ class TPropertyHookSetSemicolonTest extends TTestCase
                     TClassClosingBrace::class,
                 ],
             ],
+            'after-ternary' => [
+                <<<'CODE'
+                <?php
+                class Foo {
+                    public int $bar {
+                        set => $value ? 1 : 2;
+                    }
+                }
+                CODE,
+                [
+                    TPhpOpeningTag::class,
+                    TClass::class,
+                    TClassName::class,
+                    TClassOpeningBrace::class,
+                    TPublic::class,
+                    TInt::class,
+                    TVariable::class,
+                    TPropertyHooksOpeningBrace::class,
+                    TPropertyHookSet::class,
+                    TPropertyHookSetDoubleArrow::class,
+                    TVariable::class,
+                    TTernaryQuestion::class,
+                    TIntegerLiteral::class,
+                    TTernaryColon::class,
+                    TIntegerLiteral::class,
+                    TPropertyHookSetSemicolon::class,
+                    TPropertyHooksClosingBrace::class,
+                    TClassClosingBrace::class,
+                ],
+            ],
         ];
     }
 }

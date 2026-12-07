@@ -67,6 +67,13 @@
   `$a ?? throw new E()`), nor first in a block after a comment. Comments
   still take it anywhere.
 
+- After a ternary or arrow function, the semicolon that ends a property,
+  enum case, property hook, `for` clause, `echo`, or `static` declaration
+  is now that statement's own (`TPropertyEndSemicolon`,
+  `TEnumCaseEndSemicolon`, `TPropertyHookGetSemicolon`, `TForSemicolon`,
+  `TEchoEndSemicolon`, and so on), not a `TTernaryEndSemicolon`,
+  `TElvisEndSemicolon`, or `TFnEndSemicolon`.
+
 ### Changed (potentially breaking for custom formats)
 
 - Blank lines around split statements now come from the

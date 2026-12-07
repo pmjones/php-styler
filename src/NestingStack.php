@@ -154,6 +154,29 @@ class NestingStack
         return $depth;
     }
 
+    /**
+     * The nesting beneath any ternaries, yields, and arrow functions on top
+     * of the stack.
+     */
+    public function beneathTernary() : ?Nesting
+    {
+        $offset = count($this->nesting) - 1;
+
+        while ($offset >= 0) {
+            $token = $this->nesting[$offset]->token;
+
+            if ($token instanceof ATernaryNesting || $token instanceof TYield) {
+                $offset --;
+            } elseif ($token instanceof AFnNesting) {
+                $offset -= 2;
+            } else {
+                break;
+            }
+        }
+
+        return $this->nesting[$offset] ?? null;
+    }
+
     public function popTernary() : void
     {
         while ($this->nesting !== []) {

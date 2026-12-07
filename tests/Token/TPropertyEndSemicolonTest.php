@@ -52,6 +52,31 @@ class TPropertyEndSemicolonTest extends TTestCase
                     TClassClosingBrace::class,
                 ],
             ],
+            'after-ternary' => [
+                <<<'CODE'
+                <?php
+                class Foo {
+                    public int $x = 1 ? 2 : 3;
+                }
+                CODE,
+                [
+                    TPhpOpeningTag::class,
+                    TClass::class,
+                    TClassName::class,
+                    TClassOpeningBrace::class,
+                    TPublic::class,
+                    TInt::class,
+                    TVariable::class,
+                    TAssignProperty::class,
+                    TIntegerLiteral::class,
+                    TTernaryQuestion::class,
+                    TIntegerLiteral::class,
+                    TTernaryColon::class,
+                    TIntegerLiteral::class,
+                    TPropertyEndSemicolon::class,
+                    TClassClosingBrace::class,
+                ],
+            ],
         ];
     }
 }

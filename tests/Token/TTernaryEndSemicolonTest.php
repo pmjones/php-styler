@@ -79,6 +79,24 @@ class TTernaryEndSemicolonTest extends TTestCase
                     TTernaryEndSemicolon::class,
                 ],
             ],
+            'after-yield' => [
+                <<<'CODE'
+                <?php
+                $foo = yield $bar ? 1 : 2;
+                CODE,
+                [
+                    TPhpOpeningTag::class,
+                    TVariable::class,
+                    TAssign::class,
+                    TYield::class,
+                    TVariable::class,
+                    TTernaryQuestion::class,
+                    TIntegerLiteral::class,
+                    TTernaryColon::class,
+                    TIntegerLiteral::class,
+                    TTernaryEndSemicolon::class,
+                ],
+            ],
         ];
     }
 }

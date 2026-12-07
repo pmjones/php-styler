@@ -20,7 +20,9 @@ class TSemicolon extends AToken
             return;
         }
 
-        if ($parser->atNesting(ATernaryNesting::class, TConst::class)) {
+        $owner = $parser->nestingStack->beneathTernary();
+
+        if ($owner?->token instanceof TConst || $owner?->endSemicolon !== null) {
             $parser->popTernaryNesting();
         }
 
@@ -76,12 +78,6 @@ class TSemicolon extends AToken
         if ($parseClass !== null) {
             $parser->parse($source, $parseClass);
             $parser->popTernaryNesting();
-
-            // pop stacked statement-level nesting left after ternary/elvis
-            // (e.g., echo $x ? "a" : "b"; leaves TEcho after TTernaryColon pops)
-            if ($parser->atNesting(AStatementNesting::class)) {
-                $parser->popNesting($parser->getNesting());
-            }
 
             if ($parser->atNesting(TOpeningBraceless::class)) {
                 $parser->endBracelessBody($source);
