@@ -18,6 +18,9 @@ class TImplements extends AToken
     public static function parse(Parser $parser, PhpToken $source) : void
     {
         $parser->add($source, static::class);
-        $parser->addSplit(new TSplitListComma(AToken::SYNTHETIC, ''));
+
+        if (! $parser->atNesting(TAnonymousClass::class)) {
+            $parser->addSplit(new TSplitListComma(AToken::SYNTHETIC, ''));
+        }
     }
 }

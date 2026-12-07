@@ -51,6 +51,10 @@
   `Line::getTopLevelTokens()` leaves out every token inside a string; the
   `Assembler` marks those tokens with the new `AToken::$interpolated`.
 
+- `TImplementsComma` extends `AToken`, not `ASplittableComma`, so the
+  splitter no longer breaks a line at it as a list comma; it adds its own
+  split point, except in an anonymous class.
+
 ### Changed (potentially breaking for custom styles)
 
 - An own-line docblock inside an array, argument or parameter list, or
