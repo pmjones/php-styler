@@ -10,7 +10,7 @@ class TPhpClosingTagRemoved extends AToken
 {
     public static function parse(Parser $parser, PhpToken $source) : void
     {
-        if ($parser->source->peek() !== null) {
+        if ($parser->source->findNextNonWhitespace() !== null) {
             TPhpClosingTag::parse($parser, $source);
             return;
         }

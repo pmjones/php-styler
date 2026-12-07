@@ -67,6 +67,10 @@ class TPhpClosingTagRemovedTest extends TestCase
                 "<?php \$a = 1; ?>\n<?php /* c */ ?>",
                 "<?php \$a = 1; ?>\n<?php /* c */\n",
             ],
+            'kept-before-comment-only-block' => [
+                "<?php \$a = 1; ?>\n<?php /* c */\n",
+                "<?php \$a = 1; ?>\n<?php /* c */\n",
+            ],
             'no-closing-tag' => [
                 <<<'CODE'
                 <?php

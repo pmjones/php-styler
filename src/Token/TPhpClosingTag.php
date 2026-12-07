@@ -22,7 +22,7 @@ class TPhpClosingTag extends AToken
             $parser->parse($semicolon, TClosingBraceless::class);
         }
 
-        if ($parser->source->peek() !== null) {
+        if ($parser->source->findNextNonWhitespace() !== null) {
             $parser->parse($source, TPhpClosingTagContinuation::class);
 
             return;

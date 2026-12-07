@@ -24,6 +24,21 @@ class TPhpClosingTagTest extends TTestCase
                     TPhpClosingTag::class,
                 ],
             ],
+            'continues-to-comment-only-block' => [
+                <<<'CODE'
+                <?php echo 1; ?>
+                <?php /* c */
+                CODE,
+                [
+                    TPhpOpeningTagInline::class,
+                    TEcho::class,
+                    TIntegerLiteral::class,
+                    TEchoEndSemicolon::class,
+                    TPhpClosingTagContinuation::class,
+                    TPhpOpeningTagContinuation::class,
+                    TCommentStarredMidStatement::class,
+                ],
+            ],
             'ends-global-in-block' => [
                 <<<'CODE'
                 <?php function f() { global $a ?>

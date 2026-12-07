@@ -67,6 +67,14 @@ class RemovePhpClosingTagTest extends TestCase
                 "<p>x</p>\n<?php /* c */ ?>",
                 "<p>x</p>\n<?php /* c */\n",
             ],
+            'docblock-after-last-closing-tag-kept' => [
+                "<?php echo 1; ?>\n<?php /** a */\n",
+                "<?php echo 1; ?>\n<?php /** a */\n",
+            ],
+            'comment-after-last-closing-tag-kept' => [
+                "<?php echo 1; ?>\n<?php\n// b\n",
+                "<?php echo 1; ?>\n<?php\n// b\n",
+            ],
             'no-closing-tag' => [
                 <<<'CODE'
                 <?php
