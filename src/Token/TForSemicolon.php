@@ -23,4 +23,9 @@ class TForSemicolon extends ASplittableComma
 
         $parser->add($source, self::class);
     }
+
+    public function endsStatement() : bool
+    {
+        return false;
+    }
 }
