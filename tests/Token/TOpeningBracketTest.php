@@ -137,6 +137,97 @@ class TOpeningBracketTest extends TTestCase
                     TSemicolon::class,
                 ],
             ],
+            'element-after-magic-constant' => [
+                <<<'CODE'
+                <?php
+                $a0 = __CLASS__[0];
+                $a1 = __DIR__[0];
+                $a2 = __FILE__[0];
+                $a3 = __FUNCTION__[0];
+                $a4 = __LINE__[0];
+                $a5 = __METHOD__[0];
+                $a6 = __NAMESPACE__[0];
+                $a7 = __TRAIT__[0];
+                CODE,
+                [
+                    TPhpOpeningTag::class,
+                    TVariable::class,
+                    TAssign::class,
+                    TMagicClassConstant::class,
+                    TArrayElementOpeningBracket::class,
+                    TIntegerLiteral::class,
+                    TArrayElementClosingBracket::class,
+                    TSemicolon::class,
+                    TVariable::class,
+                    TAssign::class,
+                    TMagicDirConstant::class,
+                    TArrayElementOpeningBracket::class,
+                    TIntegerLiteral::class,
+                    TArrayElementClosingBracket::class,
+                    TSemicolon::class,
+                    TVariable::class,
+                    TAssign::class,
+                    TMagicFileConstant::class,
+                    TArrayElementOpeningBracket::class,
+                    TIntegerLiteral::class,
+                    TArrayElementClosingBracket::class,
+                    TSemicolon::class,
+                    TVariable::class,
+                    TAssign::class,
+                    TMagicFunctionConstant::class,
+                    TArrayElementOpeningBracket::class,
+                    TIntegerLiteral::class,
+                    TArrayElementClosingBracket::class,
+                    TSemicolon::class,
+                    TVariable::class,
+                    TAssign::class,
+                    TMagicLineConstant::class,
+                    TArrayElementOpeningBracket::class,
+                    TIntegerLiteral::class,
+                    TArrayElementClosingBracket::class,
+                    TSemicolon::class,
+                    TVariable::class,
+                    TAssign::class,
+                    TMagicMethodConstant::class,
+                    TArrayElementOpeningBracket::class,
+                    TIntegerLiteral::class,
+                    TArrayElementClosingBracket::class,
+                    TSemicolon::class,
+                    TVariable::class,
+                    TAssign::class,
+                    TMagicNamespaceConstant::class,
+                    TArrayElementOpeningBracket::class,
+                    TIntegerLiteral::class,
+                    TArrayElementClosingBracket::class,
+                    TSemicolon::class,
+                    TVariable::class,
+                    TAssign::class,
+                    TMagicTraitConstant::class,
+                    TArrayElementOpeningBracket::class,
+                    TIntegerLiteral::class,
+                    TArrayElementClosingBracket::class,
+                    TSemicolon::class,
+                ],
+            ],
+            'element-after-interpolated-string' => [
+                <<<'CODE'
+                <?php
+                $a = "x$b"[0];
+                CODE,
+                [
+                    TPhpOpeningTag::class,
+                    TVariable::class,
+                    TAssign::class,
+                    TDoubleQuoteOpening::class,
+                    TStringFragment::class,
+                    TEncapsedVariable::class,
+                    TDoubleQuoteClosing::class,
+                    TArrayElementOpeningBracket::class,
+                    TIntegerLiteral::class,
+                    TArrayElementClosingBracket::class,
+                    TSemicolon::class,
+                ],
+            ],
             'element-after-string-literal' => [
                 <<<'CODE'
                 <?php

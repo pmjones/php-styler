@@ -21,9 +21,19 @@ class TOpeningBracket extends AToken
                 T_NAME_RELATIVE,
                 T_CONSTANT_ENCAPSED_STRING,
                 T_STRING_VARNAME,
+                T_CLASS_C,
+                T_DIR,
+                T_FILE,
+                T_FUNC_C,
+                T_LINE,
+                T_METHOD_C,
+                T_NS_C,
+                T_PROPERTY_C,
+                T_TRAIT_C,
                 ']',
                 ')',
             ])
+                || $prev instanceof TDoubleQuoteClosing
                 || $prev instanceof TDynamicMemberClosingBrace
                 || $prev instanceof TDynamicVariableClosingBrace
         ) {

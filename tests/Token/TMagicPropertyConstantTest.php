@@ -41,6 +41,35 @@ class TMagicPropertyConstantTest extends TTestCase
                     TClassClosingBrace::class,
                 ],
             ],
+            'element-bracket' => [
+                <<<'CODE'
+                <?php
+                class Foo {
+                    public string $bar {
+                        get => __PROPERTY__[0];
+                    }
+                }
+                CODE,
+                [
+                    TPhpOpeningTag::class,
+                    TClass::class,
+                    TClassName::class,
+                    TClassOpeningBrace::class,
+                    TPublic::class,
+                    TString::class,
+                    TVariable::class,
+                    TPropertyHooksOpeningBrace::class,
+                    TPropertyHookGet::class,
+                    TPropertyHookGetDoubleArrow::class,
+                    TMagicPropertyConstant::class,
+                    TArrayElementOpeningBracket::class,
+                    TIntegerLiteral::class,
+                    TArrayElementClosingBracket::class,
+                    TPropertyHookGetSemicolon::class,
+                    TPropertyHooksClosingBrace::class,
+                    TClassClosingBrace::class,
+                ],
+            ],
         ];
     }
 }
