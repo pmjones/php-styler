@@ -61,9 +61,11 @@
   match is now a `TDocCommentInList`, with no blank line before it; styles
   keyed on `TDocComment` no longer reach it.
 
-- `blankLineBefore` applies to a token only where it starts a statement,
+- `blankLineBefore` applies to a token only where it starts a statement
+  after the start of the code, the end of a statement, or a goto label:
   not where it goes on with an expression (`$x = yield $y`,
-  `$a ?? throw new E()`); comments still take it anywhere.
+  `$a ?? throw new E()`), nor first in a block after a comment. Comments
+  still take it anywhere.
 
 ### Changed (potentially breaking for custom formats)
 

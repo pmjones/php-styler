@@ -312,7 +312,7 @@ class Parser
         }
 
         if ($style->blankLineBefore === true) {
-            if (! $this->continuesExpression($source)) {
+            if ($source->isIgnorable() || $this->followsStatement()) {
                 $this->blankLine();
             }
         } elseif ($style->lineBreakBefore === true) {
@@ -321,21 +321,18 @@ class Parser
     }
 
     /**
-     * Whether the token goes on with an expression rather than starting a
-     * statement, as `yield` and `throw` can; a comment never does.
+     * Whether the next token starts a statement that follows the start of
+     * the code, the end of a statement, or a goto label; not one that comes
+     * first in a block, even after a comment, nor a token that goes on with
+     * an expression, as `yield` and `throw` can.
      */
-    private function continuesExpression(PhpToken $source) : bool
+    private function followsStatement() : bool
     {
-        if ($source->isIgnorable()) {
-            return false;
-        }
-
         $prev = $this->getPrevParsed();
 
-        return $prev !== null
-            && ! $prev->endsStatement()
-            && ! $prev instanceof Token\AnOpeningStructure
-            && ! $prev instanceof Token\TGotoLabelColon;
+        return $prev === null
+            || $prev->endsStatement()
+            || $prev instanceof Token\TGotoLabelColon;
     }
 
     private function applyStyleAfter(Style $style, bool $takeComment) : void

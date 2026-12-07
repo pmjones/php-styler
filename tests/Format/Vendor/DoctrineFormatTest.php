@@ -271,6 +271,44 @@ class DoctrineFormatTest extends TestCase
 
                 EXPECT,
             ],
+            'no-blank-line-before-first-statement-after-comment' => [
+                <<<'CODE'
+                <?php
+                function foo()
+                {
+                    if ($x) {
+                        // only one
+                        return 1;
+                    } else { // other
+                        throw new Exception();
+                    }
+                    switch ($x) {
+                        case 1:
+                            // one
+                            return 1;
+                    }
+                }
+                CODE,
+                <<<'EXPECT'
+                <?php
+                function foo()
+                {
+                    if ($x) {
+                        // only one
+                        return 1;
+                    } else { // other
+                        throw new Exception();
+                    }
+
+                    switch ($x) {
+                        case 1:
+                            // one
+                            return 1;
+                    }
+                }
+
+                EXPECT,
+            ],
             'blank-line-after-if-block' => [
                 <<<'CODE'
                 <?php
