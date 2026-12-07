@@ -57,7 +57,6 @@ class ExpandPropertyDeclarationsTest extends TestCase
                     public $d;
 
                     #[Attr]
-
                     /** doc */
                     public $e;
 

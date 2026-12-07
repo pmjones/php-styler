@@ -116,7 +116,7 @@ class TDocCommentInListTest extends TTestCase
                     TExtends::class,
                     TUnqualifiedName::class,
                     TExtendsComma::class,
-                    TDocComment::class,
+                    TDocCommentInStatement::class,
                     TUnqualifiedName::class,
                     TInterfaceOpeningBrace::class,
                     TInterfaceClosingBrace::class,
@@ -140,7 +140,7 @@ class TDocCommentInListTest extends TTestCase
                     TMethodCallName::class,
                     TArgsOpeningParen::class,
                     TArgsClosingParen::class,
-                    TDocComment::class,
+                    TDocCommentInStatement::class,
                     TObjectOperator::class,
                     TMethodCallName::class,
                     TArgsOpeningParen::class,
@@ -274,7 +274,6 @@ class TDocCommentInListTest extends TTestCase
 
                 foo(
                     $x->bar()
-
                     /** @todo baz */
                     ->qux(),
                 );

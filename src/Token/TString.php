@@ -24,10 +24,7 @@ class TString extends AToken implements AType
 
         if (
             $prev instanceof TGoto
-            || (
-                $parser->source->peek()?->is(':')
-                && self::startsStatementAfter($prev)
-            )
+            || ($parser->source->peek()?->is(':') && $parser->startsStatement())
         ) {
             $parser->add($source, TGotoLabel::class);
             return;
@@ -266,13 +263,5 @@ class TString extends AToken implements AType
             $prev instanceof TArgsComma => (bool) $next?->is(':'),
             default => false,
         };
-    }
-
-    private static function startsStatementAfter(?AToken $prev) : bool
-    {
-        return $prev === null
-            || $prev->endsStatement()
-            || $prev instanceof AnOpeningStructure
-            || $prev instanceof TGotoLabelColon;
     }
 }

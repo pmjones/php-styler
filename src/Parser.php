@@ -360,6 +360,17 @@ class Parser
             || $prev instanceof Token\TGotoLabelColon;
     }
 
+    /**
+     * Whether the next token starts a statement: one that follows the start
+     * of the code, the end of a statement, a goto label, or an opening brace
+     * or colon.
+     */
+    public function startsStatement() : bool
+    {
+        return $this->followsStatement()
+            || $this->getPrevParsed() instanceof Token\AnOpeningStructure;
+    }
+
     private function applyStyleAfter(Style $style, bool $takeComment) : void
     {
         if ($style->spaceAfter === true) {

@@ -65,6 +65,11 @@
   parameter list, or match is now a `TDocCommentInList`, with no blank line
   before it; styles keyed on `TDocComment` no longer reach it.
 
+- An own-line docblock inside a statement, as between the links of a
+  chain or after an attribute, is now a `TDocCommentInStatement`, with a
+  line break but no blank line before it; styles keyed on `TDocComment` no
+  longer reach it.
+
 - `blankLineBefore` applies to a token only where it starts a statement
   after the start of the code, the end of a statement, or a goto label:
   not where it goes on with an expression (`$x = yield $y`,
