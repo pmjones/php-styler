@@ -1079,6 +1079,211 @@ class ParserBranchesTest extends TestCase
 
                 EXPECT,
             ],
+            'empty-if-body' => [
+                <<<'CODE'
+                <?php
+                if ($a);
+                $z = ($y);
+                CODE,
+                <<<'EXPECT'
+                <?php
+                if ($a);
+
+                $z = ($y);
+
+                EXPECT,
+            ],
+            'empty-else-body' => [
+                <<<'CODE'
+                <?php
+                if ($a) $b = 1; else;
+                $z = ($y);
+                CODE,
+                <<<'EXPECT'
+                <?php
+                if ($a) {
+                    $b = 1;
+                } else;
+
+                $z = ($y);
+
+                EXPECT,
+            ],
+            'empty-elseif-body' => [
+                <<<'CODE'
+                <?php
+                if ($a) $b = 1; elseif ($c);
+                $z = ($y);
+                CODE,
+                <<<'EXPECT'
+                <?php
+                if ($a) {
+                    $b = 1;
+                } elseif ($c);
+
+                $z = ($y);
+
+                EXPECT,
+            ],
+            'empty-if-body-in-braceless-body' => [
+                <<<'CODE'
+                <?php
+                if ($q) if ($a);
+                $z = ($y);
+                CODE,
+                <<<'EXPECT'
+                <?php
+                if ($q) {
+                    if ($a);
+                }
+
+                $z = ($y);
+
+                EXPECT,
+            ],
+            'empty-if-body-before-block' => [
+                <<<'CODE'
+                <?php
+                if ($a); { $b = 1; }
+                CODE,
+                <<<'EXPECT'
+                <?php
+                if ($a);
+
+                {
+                    $b = 1;
+                }
+
+                EXPECT,
+            ],
+            'empty-for-body-at-closing-tag' => [
+                <<<'CODE'
+                <?php
+                for (;;) ?>x<?php $z = ($y);
+                CODE,
+                <<<'EXPECT'
+                <?php
+                for (; ; ) ?>x<?php $z = ($y);
+
+                EXPECT,
+            ],
+            'empty-for-body-at-closing-tag-in-braceless-body' => [
+                <<<'CODE'
+                <?php
+                if ($a) for (;;) ?>x<?php $z = ($y);
+                CODE,
+                <<<'EXPECT'
+                <?php
+                if ($a) {
+                    for (; ; );
+                } ?>x<?php $z = ($y);
+
+                EXPECT,
+            ],
+            'empty-if-body-at-closing-tag' => [
+                <<<'CODE'
+                <?php
+                if ($a) ?>x<?php $z = ($y);
+                CODE,
+                <<<'EXPECT'
+                <?php
+                if ($a) ?>x<?php $z = ($y);
+
+                EXPECT,
+            ],
+            'empty-if-body-before-else' => [
+                <<<'CODE'
+                <?php
+                if ($a); else $b = 1;
+                CODE,
+                <<<'EXPECT'
+                <?php
+                if ($a) {
+                    ;
+                } else {
+                    $b = 1;
+                }
+
+                EXPECT,
+            ],
+            'empty-if-body-before-elseif' => [
+                <<<'CODE'
+                <?php
+                if ($a); elseif ($c) $b = 1;
+                CODE,
+                <<<'EXPECT'
+                <?php
+                if ($a) {
+                    ;
+                } elseif ($c) {
+                    $b = 1;
+                }
+
+                EXPECT,
+            ],
+            'empty-elseif-body-before-else' => [
+                <<<'CODE'
+                <?php
+                if ($a) $b = 1; elseif ($c); else $d = 1;
+                CODE,
+                <<<'EXPECT'
+                <?php
+                if ($a) {
+                    $b = 1;
+                } elseif ($c) {
+                    ;
+                } else {
+                    $d = 1;
+                }
+
+                EXPECT,
+            ],
+            'empty-do-body' => [
+                <<<'CODE'
+                <?php
+                do; while ($a);
+                CODE,
+                <<<'EXPECT'
+                <?php
+                do {
+                    ;
+                } while ($a);
+
+                EXPECT,
+            ],
+            'empty-if-body-at-closing-tag-before-else' => [
+                <<<'CODE'
+                <?php
+                if ($a) ?>
+                <?php else $b = 1;
+                CODE,
+                <<<'EXPECT'
+                <?php
+                if ($a) { ?>
+                <?php } else {
+                    $b = 1;
+                }
+
+                EXPECT,
+            ],
+            'empty-inner-if-body-before-else-in-alternative-if' => [
+                <<<'CODE'
+                <?php
+                if ($x): if ($a); else $b = 1; endif;
+                CODE,
+                <<<'EXPECT'
+                <?php
+                if ($x):
+                    if ($a) {
+                        ;
+                    } else {
+                        $b = 1;
+                    }
+
+                endif;
+
+                EXPECT,
+            ],
         ];
     }
 
@@ -1745,6 +1950,11 @@ class ParserBranchesTest extends TestCase
             'echo yield 1',
             'do $a ++; while ($b)',
             'while ($a)',
+            'for (;;)',
+            'foreach ($a as $b)',
+            'if ($a)',
+            'if ($a) $b = 1; elseif ($c)',
+            'if ($a) $b = 1; else',
             'goto a',
         ];
 

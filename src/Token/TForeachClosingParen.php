@@ -12,8 +12,6 @@ class TForeachClosingParen extends AToken
     {
         $parser->closeNesting($source, self::class, TForeachOpeningParen::class);
 
-        if (! $parser->source->peek()?->is(['{', ':', ';'])) {
-            $parser->parse($source, TOpeningBraceless::class);
-        }
+        $parser->beginBody($source);
     }
 }

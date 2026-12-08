@@ -19,6 +19,8 @@ class TElse extends AToken implements ABracelessOwner
 
     public const CLOSING_BRACE = TElseClosingBrace::class;
 
+    public const END_SEMICOLON = TElseEndSemicolon::class;
+
     public static function parse(Parser $parser, PhpToken $source) : void
     {
         $prev = $parser->getPrevParsed();
@@ -43,8 +45,6 @@ class TElse extends AToken implements ABracelessOwner
 
         $parser->addNesting($source, self::class);
 
-        if (! $parser->source->peek()?->is(['{', ':'])) {
-            $parser->parse($source, TOpeningBraceless::class);
-        }
+        $parser->beginBody($source);
     }
 }

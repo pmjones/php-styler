@@ -42,6 +42,9 @@
   body for a closing-brace token; the second also ends the braceless body
   the statement makes up, if any.
 
+- `Parser::beginBody()` decides, after a control structure's header,
+  whether its body gets braces.
+
 ### Renamed (potentially breaking for custom styles and library extenders)
 
 - `Rule\LineRule\NormalizeTrailingCommas` is now
@@ -108,6 +111,13 @@
   tag.
 
 ### Changed (potentially breaking for custom styles)
+
+- An empty body (`if ($a);`, `else;`, or a `for`, `foreach`, `if`,
+  `elseif`, or `else` that a closing tag ends) no longer gets braces, as
+  an empty `while`, `for`, `foreach`, or `declare` body already did. Its
+  semicolon is the new `TIfEndSemicolon`, `TElseifEndSemicolon`, or
+  `TElseEndSemicolon`. An empty body that an `else`, `elseif`, or a `do`'s
+  `while` goes on from keeps its braces.
 
 - A style set on a token class now applies to the classes that extend it,
   key by key, except where a style on the nearer class sets the same key

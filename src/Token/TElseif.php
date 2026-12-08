@@ -19,6 +19,8 @@ class TElseif extends AToken implements ABracelessOwner
 
     public const CLOSING_BRACE = TElseifClosingBrace::class;
 
+    public const END_SEMICOLON = TElseifEndSemicolon::class;
+
     public static function isContinuedBy(?PhpToken $next) : bool
     {
         return $next?->is([T_ELSE, T_ELSEIF]) === true;

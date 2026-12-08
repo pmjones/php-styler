@@ -803,6 +803,29 @@ class Parser
     }
 
     /**
+     * Begins the body after a control structure's header: a lone statement
+     * gets braces, and a braced body, an alternative-syntax body, or an
+     * empty body that nothing goes on from is left as it is.
+     */
+    public function beginBody(PhpToken $source) : void
+    {
+        $next = $this->source->peek();
+
+        if ($next?->is(['{', ':']) === true) {
+            return;
+        }
+
+        if (
+            $next?->is([';', T_CLOSE_TAG]) === true
+            && ! $this->nestingStack->isContinuedBy($this->source->peek(1))
+        ) {
+            return;
+        }
+
+        $this->parse($source, Token\TOpeningBraceless::class);
+    }
+
+    /**
      * Parse now the comment that the last statement's line break took, so
      * a closing brace added after the statement comes after the comment.
      */

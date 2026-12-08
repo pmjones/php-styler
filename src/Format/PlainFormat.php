@@ -455,6 +455,11 @@ class PlainFormat extends AFormat
             'blankLineBefore' => false,
             'blankLineAfter' => true,
         ],
+        Token\TElseEndSemicolon::class => [
+            'spaceBefore' => false,
+            'spaceAfter' => true,
+            'lineBreakAfter' => true,
+        ],
         Token\TElseColon::class => [
             'spaceBefore' => false,
             'spaceAfter' => true,
@@ -488,6 +493,11 @@ class PlainFormat extends AFormat
             'spaceBefore' => true,
             'spaceAfter' => true,
             'blankLineBefore' => false,
+        ],
+        Token\TElseifEndSemicolon::class => [
+            'spaceBefore' => false,
+            'spaceAfter' => true,
+            'lineBreakAfter' => true,
         ],
         Token\TElseifOpeningBrace::class => [
             'lineBreakAfter' => true,
@@ -784,6 +794,11 @@ class PlainFormat extends AFormat
             'spaceBefore' => true,
             'spaceAfter' => true,
             'blankLineBefore' => false,
+        ],
+        Token\TIfEndSemicolon::class => [
+            'spaceBefore' => false,
+            'spaceAfter' => true,
+            'lineBreakAfter' => true,
         ],
         Token\TIfOpeningBrace::class => [
             'lineBreakAfter' => true,
@@ -1568,7 +1583,9 @@ class PlainFormat extends AFormat
             Token\TDocCommentBlankLine::class,
             Token\TDoWhileEndSemicolon::class,
             Token\TElseClosingBrace::class,
+            Token\TElseEndSemicolon::class,
             Token\TElseifClosingBrace::class,
+            Token\TElseifEndSemicolon::class,
             Token\TEnumCaseEndSemicolon::class,
             Token\TEnumClosingBrace::class,
             Token\TFinallyClosingBrace::class,
@@ -1579,6 +1596,7 @@ class PlainFormat extends AFormat
             Token\TFunctionClosingBrace::class,
             Token\TMagicMethodClosingBrace::class,
             Token\TIfClosingBrace::class,
+            Token\TIfEndSemicolon::class,
             Token\TInterfaceClosingBrace::class,
             Token\TNamespaceEndSemicolon::class,
             Token\TPropertyEndSemicolon::class,

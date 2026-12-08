@@ -12,8 +12,6 @@ class TWhileClosingParen extends AToken
     {
         $parser->closeNesting($source, self::class, TWhileOpeningParen::class);
 
-        if (! $parser->source->peek()?->is(['{', ':', ';', T_CLOSE_TAG])) {
-            $parser->parse($source, TOpeningBraceless::class);
-        }
+        $parser->beginBody($source);
     }
 }
