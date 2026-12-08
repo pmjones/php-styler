@@ -21,10 +21,24 @@ use PhpStyler\Token\TSplit;
 use PhpStyler\Token\TSplitComma;
 use PhpStyler\Token\TSplitListComma;
 use PhpStyler\Token\TTrue;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class FormatStyleTest extends TestCase
 {
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function provideGroupedImportSpacing() : array
+    {
+        return [
+            'group' => ['<?php use Foo\\{Bar, Baz} ?>'],
+            'trailing-comma' => ['<?php use Foo\\{Bar, Baz,};'],
+            'function-group' => ['<?php use function Foo\\{bar,} ?>'],
+            'const-group' => ['<?php use const Foo\\{BAR} ?>'],
+        ];
+    }
+
     public function testNoOverrides() : void
     {
         $format = new PlainFormat();
@@ -241,5 +255,12 @@ class FormatStyleTest extends TestCase
         EXPECT;
 
         $this->assertSame($expect, $styler($code));
+    }
+
+    #[DataProvider('provideGroupedImportSpacing')]
+    public function testGroupedImportSpacing(string $code) : void
+    {
+        $styler = new Styler(new PlainFormat());
+        $this->assertSame($code . "\n", $styler($code));
     }
 }

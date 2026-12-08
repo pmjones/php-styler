@@ -919,6 +919,9 @@ class PlainFormat extends AFormat
             'lineBreakAfter' => true,
             'blankLineAfter' => false,
         ],
+        Token\TNamespaceSeparator::class => [
+            'spaceBefore' => false,
+        ],
         Token\TNull::class => [
             'case' => 'strtolower',
         ],
@@ -1245,11 +1248,19 @@ class PlainFormat extends AFormat
             'spaceBefore' => true,
             'spaceAfter' => true,
         ],
+        Token\TUseClosingBrace::class => [
+            'spaceBefore' => false,
+            'spaceAfter' => true,
+        ],
         Token\TUseComma::class => [
             'spaceBefore' => false,
             'spaceAfter' => true,
         ],
         Token\TUseConst::class => [
+            'spaceAfter' => true,
+        ],
+        Token\TUseConstClosingBrace::class => [
+            'spaceBefore' => false,
             'spaceAfter' => true,
         ],
         Token\TUseEndSemicolon::class => [
@@ -1258,6 +1269,10 @@ class PlainFormat extends AFormat
             'lineBreakAfter' => true,
         ],
         Token\TUseFunction::class => [
+            'spaceAfter' => true,
+        ],
+        Token\TUseFunctionClosingBrace::class => [
+            'spaceBefore' => false,
             'spaceAfter' => true,
         ],
         Token\TUseTrait::class => [
