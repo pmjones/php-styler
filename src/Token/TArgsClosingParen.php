@@ -6,7 +6,7 @@ namespace PhpStyler\Token;
 use PhpStyler\Parser;
 use PhpToken;
 
-class TArgsClosingParen extends AToken
+class TArgsClosingParen extends AToken implements AnOperandEnd
 {
     public static function parse(Parser $parser, PhpToken $source) : void
     {

@@ -94,6 +94,33 @@ class Parser
         T_READONLY => 5,
     ];
 
+    /**
+     * @var array<int, int|string>
+     */
+    private const OPERAND_END = [
+        T_CLASS_C,
+        T_CONSTANT_ENCAPSED_STRING,
+        T_DEC,
+        T_DIR,
+        T_DNUMBER,
+        T_END_HEREDOC,
+        T_FILE,
+        T_FUNC_C,
+        T_INC,
+        T_LINE,
+        T_LNUMBER,
+        T_METHOD_C,
+        T_NAME_FULLY_QUALIFIED,
+        T_NAME_QUALIFIED,
+        T_NAME_RELATIVE,
+        T_NS_C,
+        T_PROPERTY_C,
+        T_STRING,
+        T_STRING_VARNAME,
+        T_TRAIT_C,
+        T_VARIABLE,
+    ];
+
     private AFormat $format;
 
     public NestingStack $nestingStack;
@@ -369,6 +396,18 @@ class Parser
     {
         return $this->followsStatement()
             || $this->getPrevParsed() instanceof Token\AnOpeningStructure;
+    }
+
+    /**
+     * Whether the last token ends an operand: a variable, name, literal,
+     * magic constant, postfix `++` or `--`, or an AnOperandEnd.
+     */
+    public function followsOperand() : bool
+    {
+        $prev = $this->getPrevParsed();
+
+        return $prev instanceof Token\AnOperandEnd
+            || $prev?->is(self::OPERAND_END) === true;
     }
 
     private function applyStyleAfter(Style $style, bool $takeComment) : void

@@ -17,23 +17,7 @@ class TIncrement extends AToken
 {
     public static function parse(Parser $parser, PhpToken $source) : void
     {
-        $prev = $parser->getPrevParsed();
-
-        if (
-            $prev?->is([
-                T_VARIABLE,
-                T_LNUMBER,
-                T_DNUMBER,
-                T_CONSTANT_ENCAPSED_STRING,
-                T_STRING,
-                T_NAME_QUALIFIED,
-                T_NAME_FULLY_QUALIFIED,
-                T_NAME_RELATIVE,
-                ')',
-                ']',
-                '}',
-            ])
-        ) {
+        if ($parser->followsOperand()) {
             $parser->add($source, TPostIncrement::class);
             return;
         }

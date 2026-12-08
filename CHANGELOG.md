@@ -11,6 +11,12 @@
   coverage and PHPCS ignores; pass `annotationScopes` to a format's
   constructor to add or change one, or map one to `[]` to turn it off.
 
+- `Parser::followsOperand()` and the `AnOperandEnd` marker interface tell
+  whether the last token ends an operand, which decides whether a `[` or
+  `(` after it indexes or calls, and whether a sign, `++`, or `--` after it
+  is binary or postfix. `AnExpressionClosingBrace` now extends
+  `AnOperandEnd`.
+
 ### Renamed (potentially breaking for custom styles and library extenders)
 
 - `Rule\LineRule\NormalizeTrailingCommas` is now

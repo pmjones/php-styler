@@ -69,22 +69,8 @@ class TOpeningParen extends AToken
         }
 
         if (
-            $prev?->is([
-                T_EXIT,
-                T_HALT_COMPILER,
-                T_ISSET,
-                T_LIST,
-                T_NAME_FULLY_QUALIFIED,
-                T_NAME_QUALIFIED,
-                T_NAME_RELATIVE,
-                T_STRING,
-                T_UNSET,
-                T_VARIABLE,
-                ')',
-                ']',
-            ])
-                || $prev instanceof TDynamicMemberClosingBrace
-                || $prev instanceof TDynamicVariableClosingBrace
+            $parser->followsOperand()
+            || $prev?->is([T_EXIT, T_HALT_COMPILER, T_ISSET, T_LIST, T_UNSET])
         ) {
             $parser->parse($source, TArgsOpeningParen::class);
             return;
