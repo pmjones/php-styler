@@ -10,8 +10,6 @@ class TClassClosingBrace extends TClasslikeClosingBrace
 {
     public static function parse(Parser $parser, PhpToken $source) : void
     {
-        $parser->removeTrailingBlankLine();
-        $parser->indentDecr();
-        $parser->closeNesting($source, self::class, TClass::class);
+        $parser->closeBody($source, self::class, TClass::class);
     }
 }

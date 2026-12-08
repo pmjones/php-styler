@@ -10,10 +10,7 @@ class TMagicMethodClosingBrace extends TFunctionClosingBrace
 {
     public static function parse(Parser $parser, PhpToken $source) : void
     {
-        $parser->removeTrailingBlankLine();
-        $parser->indentDecr();
-
-        $parser->closeNesting($source, self::class, TMagicMethod::class);
+        $parser->closeBody($source, self::class, TMagicMethod::class);
     }
 
     public function memberType() : string

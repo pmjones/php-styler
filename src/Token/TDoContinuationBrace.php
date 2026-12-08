@@ -10,9 +10,6 @@ class TDoContinuationBrace extends AToken implements AClosingStructure
 {
     public static function parse(Parser $parser, PhpToken $source) : void
     {
-        $parser->removeTrailingBlankLine();
-        $parser->indentDecr();
-
-        $parser->closeNesting($source, self::class, TDo::class);
+        $parser->closeBody($source, self::class, TDo::class);
     }
 }

@@ -10,14 +10,7 @@ class TPropertyHooksClosingBrace extends AMemberClosing implements AClosingStruc
 {
     public static function parse(Parser $parser, PhpToken $source) : void
     {
-        $parser->removeTrailingBlankLine();
-        $parser->indentDecr();
-
-        $parser->closeNesting(
-            $source,
-            self::class,
-            TPropertyHooksOpeningBrace::class,
-        );
+        $parser->closeBody($source, self::class, TPropertyHooksOpeningBrace::class);
     }
 
     public function memberType() : string

@@ -1507,6 +1507,121 @@ class ParserBranchesTest extends TestCase
         $this->assertSame($code, $styler($code));
     }
 
+    /** @return array<string, array{0: string, 1: string}> */
+    public static function provideBracelessBody() : array
+    {
+        return [
+            'closure' => [
+                <<<'CODE'
+                <?php
+                if ($q) $f = function () { return 1; };
+                $z = ($y);
+                CODE,
+                <<<'CODE'
+                <?php
+                if ($q) { $f = function () { return 1; }; }
+                $z = ($y);
+                CODE,
+            ],
+            'closure-argument' => [
+                <<<'CODE'
+                <?php
+                if ($q) foo(function () { return 1; });
+                $z = ($y);
+                CODE,
+                <<<'CODE'
+                <?php
+                if ($q) { foo(function () { return 1; }); }
+                $z = ($y);
+                CODE,
+            ],
+            'anonymous-class' => [
+                <<<'CODE'
+                <?php
+                while ($q) $o = new class { };
+                $z = ($y);
+                CODE,
+                <<<'CODE'
+                <?php
+                while ($q) { $o = new class { }; }
+                $z = ($y);
+                CODE,
+            ],
+            'match' => [
+                <<<'CODE'
+                <?php
+                foreach ($a as $b) $m = match ($x) { 1 => 2, default => 3 };
+                $z = ($y);
+                CODE,
+                <<<'CODE'
+                <?php
+                foreach ($a as $b) { $m = match ($x) { 1 => 2, default => 3 }; }
+                $z = ($y);
+                CODE,
+            ],
+            'nested-elseif-chain' => [
+                <<<'CODE'
+                <?php
+                if ($q) if ($r) $a = 1; elseif ($s) $b = 2; else $c = 3;
+                $z = ($y);
+                CODE,
+                <<<'CODE'
+                <?php
+                if ($q) { if ($r) { $a = 1; } elseif ($s) { $b = 2; } else { $c = 3; } }
+                $z = ($y);
+                CODE,
+            ],
+            'try-catch' => [
+                <<<'CODE'
+                <?php
+                if ($q) try { $y = 1; } catch (E $e) { }
+                $z = ($y);
+                CODE,
+                <<<'CODE'
+                <?php
+                if ($q) { try { $y = 1; } catch (E $e) { } }
+                $z = ($y);
+                CODE,
+            ],
+            'switch-in-else' => [
+                <<<'CODE'
+                <?php
+                if ($q) $a = 1; else switch ($x) { case 1: $y = 1; }
+                $z = ($y);
+                CODE,
+                <<<'CODE'
+                <?php
+                if ($q) { $a = 1; } else { switch ($x) { case 1: $y = 1; } }
+                $z = ($y);
+                CODE,
+            ],
+            'do-in-if' => [
+                <<<'CODE'
+                <?php
+                if ($q) do $a++; while ($b);
+                $z = ($y);
+                CODE,
+                <<<'CODE'
+                <?php
+                if ($q) { do { $a++; } while ($b); }
+                $z = ($y);
+                CODE,
+            ],
+        ];
+    }
+
+    #[DataProvider('provideBracelessBody')]
+    public function testBracelessBodyPrintsAsBraced(
+        string $code,
+        string $braced,
+    ) : void
+    {
+        $styler = new Styler(
+            new TestFormat(rules: [RemoveTrailingBlankLines::class]),
+        );
+        $this->assertSame($styler($braced), $styler($code));
+    }
+
     /** @return array<string, array{0: string}> */
     public static function provideClosingTagEndsStatement() : array
     {

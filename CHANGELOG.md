@@ -38,6 +38,10 @@
   `while` after `do`), and the `ABracelessOwner` marker names the
   structures whose body may go without braces.
 
+- `Parser::closeBody()` and `Parser::closeStatementBody()` close a braced
+  body for a closing-brace token; the second also ends the braceless body
+  the statement makes up, if any.
+
 ### Renamed (potentially breaking for custom styles and library extenders)
 
 - `Rule\LineRule\NormalizeTrailingCommas` is now

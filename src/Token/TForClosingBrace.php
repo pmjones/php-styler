@@ -10,13 +10,6 @@ class TForClosingBrace extends AToken implements AClosingStructure
 {
     public static function parse(Parser $parser, PhpToken $source) : void
     {
-        $parser->removeTrailingBlankLine();
-        $parser->indentDecr();
-
-        $parser->closeNesting($source, self::class, TFor::class);
-
-        if ($parser->atNesting(TOpeningBraceless::class)) {
-            $parser->endBracelessBody($source);
-        }
+        $parser->closeStatementBody($source, self::class, TFor::class);
     }
 }

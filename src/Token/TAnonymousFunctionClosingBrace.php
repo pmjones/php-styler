@@ -12,8 +12,6 @@ class TAnonymousFunctionClosingBrace extends AToken implements
 {
     public static function parse(Parser $parser, PhpToken $source) : void
     {
-        $parser->removeTrailingBlankLine();
-        $parser->indentDecr();
-        $parser->closeNesting($source, self::class, TAnonymousFunction::class);
+        $parser->closeBody($source, self::class, TAnonymousFunction::class);
     }
 }

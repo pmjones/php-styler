@@ -902,6 +902,44 @@ class Parser
         return $closer;
     }
 
+    /**
+     * Closes a braced body: removes the blank line before the brace,
+     * outdents, and pairs the brace with its opener.
+     *
+     * @param class-string<AToken> $closerClass
+     */
+    public function closeBody(
+        PhpToken $source,
+        string $closerClass,
+        string $openerClass,
+        string ...$openerClasses,
+    ) : void
+    {
+        $this->removeTrailingBlankLine();
+        $this->indentDecr();
+        $this->closeNesting($source, $closerClass, $openerClass, ...$openerClasses);
+    }
+
+    /**
+     * Closes the braced body of a statement, and the braceless body the
+     * statement makes up, if any.
+     *
+     * @param class-string<AToken> $closerClass
+     */
+    public function closeStatementBody(
+        PhpToken $source,
+        string $closerClass,
+        string $openerClass,
+        string ...$openerClasses,
+    ) : void
+    {
+        $this->closeBody($source, $closerClass, $openerClass, ...$openerClasses);
+
+        if ($this->atNesting(Token\TOpeningBraceless::class)) {
+            $this->endBracelessBody($source);
+        }
+    }
+
     public function popNesting(string $expect, string ...$expects) : AToken
     {
         $token = $this->nestingStack->pop();
