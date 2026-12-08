@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace PhpStyler;
 
+use PhpStyler\Token\AStatementEnd;
 use PhpStyler\Token\AToken;
 
 class Nesting
@@ -15,7 +16,7 @@ class Nesting
     /** @var ?class-string<AToken> */
     public readonly ?string $closingBrace;
 
-    /** @var ?class-string<AToken> */
+    /** @var ?class-string<AToken&AStatementEnd> */
     public readonly ?string $endSemicolon;
 
     /** @var ?class-string<AToken> */

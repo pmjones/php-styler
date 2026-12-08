@@ -8,15 +8,13 @@ use PhpToken;
 
 class TAbstractMagicMethodEndSemicolon extends TAbstractMethodEndSemicolon
 {
-    public static function parse(Parser $parser, PhpToken $source) : void
+    public static function close(Parser $parser, PhpToken $source) : void
     {
         if ($parser->atNesting(TReturnColon::class)) {
             $parser->popNesting(TReturnColon::class);
         }
 
         $parser->popNesting(TMagicMethod::class);
-
-        $parser->add($source, self::class);
     }
 
     public function memberType() : string

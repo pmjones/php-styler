@@ -6,12 +6,16 @@ namespace PhpStyler\Token;
 use PhpStyler\Parser;
 use PhpToken;
 
-class TTernaryEndSemicolon extends AToken
+class TTernaryEndSemicolon extends AToken implements AStatementEnd
 {
     public static function parse(Parser $parser, PhpToken $source) : void
     {
-        $parser->popNesting(TTernaryColon::class);
-
+        self::close($parser, $source);
         $parser->add($source, self::class);
+    }
+
+    public static function close(Parser $parser, PhpToken $source) : void
+    {
+        $parser->popNesting(TTernaryColon::class);
     }
 }

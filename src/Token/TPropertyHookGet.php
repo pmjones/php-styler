@@ -6,7 +6,7 @@ namespace PhpStyler\Token;
 use PhpStyler\Parser;
 use PhpToken;
 
-class TPropertyHookGet extends AToken implements AStatementNesting
+class TPropertyHookGet extends AToken
 {
     public const OPENING_BRACE = TPropertyHookGetOpeningBrace::class;
 

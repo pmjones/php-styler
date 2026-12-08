@@ -860,6 +860,47 @@ class Parser
         $this->parse($source, $braceless);
     }
 
+    /**
+     * The token that ends the statement at the current nesting, as a
+     * semicolon or a closing tag does. When the statement itself has an
+     * end, the ternaries and arrow functions it holds are popped first.
+     *
+     * @return ?class-string<Token\AToken&Token\AStatementEnd>
+     */
+    public function statementEnd() : ?string
+    {
+        $owner = $this->nestingStack->beneathTernary();
+
+        if ($owner?->token instanceof Token\ACaseNesting) {
+            $this->popTernaryNesting();
+            return Token\TCaseColon::class;
+        }
+
+        if (
+            $owner?->token instanceof Token\TConst || $owner?->endSemicolon !== null
+        ) {
+            $this->popTernaryNesting();
+        }
+
+        return match ($this->getNesting()) {
+            Token\TConst::class
+                => $this->atNesting(
+                    Token\TConst::class,
+                    Token\AClassBodyOpening::class,
+                )
+                ? Token\TConstEndSemicolon::class
+                : Token\TNamespaceConstEndSemicolon::class,
+            Token\TReturnColon::class
+                => $this->atNesting(
+                    Token\TReturnColon::class,
+                    Token\TMagicMethod::class,
+                )
+                ? Token\TAbstractMagicMethodEndSemicolon::class
+                : Token\TAbstractMethodEndSemicolon::class,
+            default => $this->nestingStack->getEndSemicolon(),
+        };
+    }
+
     public function popTernaryNesting() : void
     {
         $this->nestingStack->popTernary();

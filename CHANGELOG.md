@@ -28,6 +28,11 @@
   to ask whether anything follows; `Source::peek()` passes over comments
   and opening tags to find the next token of code.
 
+- `Parser::statementEnd()` names the token that ends the statement at the
+  current nesting. A semicolon parses it; a closing tag, which ends the
+  statement in its place, calls its `close()` from the new `AStatementEnd`
+  interface, which closes the statement's nesting and prints nothing.
+
 ### Renamed (potentially breaking for custom styles and library extenders)
 
 - `Rule\LineRule\NormalizeTrailingCommas` is now
@@ -44,7 +49,13 @@
 
 - `Line::$wasSplit`; use `Line::source()`
 
+- `AStatementNesting`; a closing tag now ends whatever statement a
+  semicolon would, through `Parser::statementEnd()`
+
 ### Changed (potentially breaking for library extenders)
+
+- A token's `END_SEMICOLON` must name a class that implements
+  `AStatementEnd`; move the nesting work of its `parse()` into `close()`.
 
 - `Line::collectExpansionPairs()`: each pair is now `[$openerPos,
   $closerPos]`, without the opener's `int $argCount`; pass the opener to

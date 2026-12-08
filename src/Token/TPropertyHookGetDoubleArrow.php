@@ -6,7 +6,7 @@ namespace PhpStyler\Token;
 use PhpStyler\Parser;
 use PhpToken;
 
-class TPropertyHookGetDoubleArrow extends AToken implements AStatementNesting
+class TPropertyHookGetDoubleArrow extends AToken
 {
     public const END_SEMICOLON = TPropertyHookGetSemicolon::class;
 

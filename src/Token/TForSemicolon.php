@@ -6,7 +6,7 @@ namespace PhpStyler\Token;
 use PhpStyler\Parser;
 use PhpToken;
 
-class TForSemicolon extends ASplittableComma
+class TForSemicolon extends ASplittableComma implements AStatementEnd
 {
     protected const SPLIT_CLASS = TSplitForSemicolon::class;
 
@@ -22,6 +22,10 @@ class TForSemicolon extends ASplittableComma
         }
 
         $parser->add($source, self::class);
+    }
+
+    public static function close(Parser $parser, PhpToken $source) : void
+    {
     }
 
     public function endsStatement() : bool

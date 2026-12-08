@@ -13,7 +13,7 @@ use PhpToken;
  *
  * Reference: https://www.php.net/manual/en/language.generators.syntax.php#control-structures.yield generators
  */
-class TYield extends AToken implements AStatementNesting
+class TYield extends AToken
 {
     public const END_SEMICOLON = TYieldEndSemicolon::class;
 

@@ -13,7 +13,7 @@ use PhpToken;
  *
  * Reference: https://www.php.net/manual/en/language.namespaces.php namespaces
  */
-class TNamespace extends AToken implements AStatementNesting
+class TNamespace extends AToken
 {
     public const OPENING_BRACE = TNamespaceOpeningBrace::class;
 

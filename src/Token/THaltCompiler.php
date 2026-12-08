@@ -13,7 +13,7 @@ use PhpToken;
  *
  * Reference: https://www.php.net/manual/en/function.halt-compiler.php __halt_compiler
  */
-class THaltCompiler extends AToken implements AStatementNesting
+class THaltCompiler extends AToken
 {
     public const END_SEMICOLON = THaltCompilerSemicolon::class;
 

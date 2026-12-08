@@ -1361,6 +1361,32 @@ class ParserBranchesTest extends TestCase
                 <?php { $b = (1); }
                 CODE,
             ],
+            'arrow-function-ternary' => [
+                <<<'CODE'
+                <?php
+                $f = fn () => $a ? 1 : 2 ?>
+                <p></p>
+                CODE,
+            ],
+            'echo-tag-elvis-chain' => [
+                <<<'CODE'
+                <p><?= $a ?: $b ?: $c ?></p>
+                CODE,
+            ],
+            'property' => [
+                <<<'CODE'
+                <?php
+                class A { public $a = 1 ?>
+                <?php }
+                CODE,
+            ],
+            'for-header' => [
+                <<<'CODE'
+                <?php
+                for ($i = 0 ?>
+                <?php $i < 3; $i++) { }
+                CODE,
+            ],
             'interface-hook' => [
                 <<<'CODE'
                 <?php
@@ -1482,10 +1508,10 @@ class ParserBranchesTest extends TestCase
     }
 
     /** @return array<string, array{0: string}> */
-    public static function provideClosingTagEndsCaseLabel() : array
+    public static function provideClosingTagEndsStatement() : array
     {
-        return [
-            'case-before-statement' => [
+        $cases = [
+            'label case-before-statement' => [
                 <<<'CODE'
                 <?php
                 switch ($a) { case 1{end}
@@ -1493,7 +1519,7 @@ class ParserBranchesTest extends TestCase
                 $c = ($d);
                 CODE,
             ],
-            'case-before-statements' => [
+            'label case-before-statements' => [
                 <<<'CODE'
                 <?php
                 switch ($a) { case 1{end}
@@ -1503,7 +1529,7 @@ class ParserBranchesTest extends TestCase
                 $c = ($d);
                 CODE,
             ],
-            'default-before-statements' => [
+            'label default-before-statements' => [
                 <<<'CODE'
                 <?php
                 switch ($a): default{end}
@@ -1513,7 +1539,7 @@ class ParserBranchesTest extends TestCase
                 $c = ($d);
                 CODE,
             ],
-            'case-before-closing-brace' => [
+            'label case-before-closing-brace' => [
                 <<<'CODE'
                 <?php
                 switch ($a) { case 1{end}
@@ -1521,7 +1547,7 @@ class ParserBranchesTest extends TestCase
                 $c = ($d);
                 CODE,
             ],
-            'default-before-closing-brace' => [
+            'label default-before-closing-brace' => [
                 <<<'CODE'
                 <?php
                 switch ($a) { default{end}
@@ -1529,7 +1555,7 @@ class ParserBranchesTest extends TestCase
                 $c = ($d);
                 CODE,
             ],
-            'case-before-case' => [
+            'label case-before-case' => [
                 <<<'CODE'
                 <?php
                 switch ($a) { case 1{end}
@@ -1537,7 +1563,7 @@ class ParserBranchesTest extends TestCase
                 $c = ($d);
                 CODE,
             ],
-            'case-before-default' => [
+            'label case-before-default' => [
                 <<<'CODE'
                 <?php
                 switch ($a) { case 1{end}
@@ -1545,7 +1571,7 @@ class ParserBranchesTest extends TestCase
                 $c = ($d);
                 CODE,
             ],
-            'default-after-case' => [
+            'label default-after-case' => [
                 <<<'CODE'
                 <?php
                 switch ($a) { case 1: echo 1; default{end}
@@ -1553,7 +1579,7 @@ class ParserBranchesTest extends TestCase
                 $c = ($d);
                 CODE,
             ],
-            'ternary-case' => [
+            'label ternary-case' => [
                 <<<'CODE'
                 <?php
                 switch ($a) { case $b ? 1 : 2{end}
@@ -1561,7 +1587,7 @@ class ParserBranchesTest extends TestCase
                 $c = ($d);
                 CODE,
             ],
-            'case-before-html' => [
+            'label case-before-html' => [
                 <<<'CODE'
                 <?php
                 switch ($a) { case 1{end}
@@ -1570,7 +1596,7 @@ class ParserBranchesTest extends TestCase
                 $c = ($d);
                 CODE,
             ],
-            'alternative-default' => [
+            'label alternative-default' => [
                 <<<'CODE'
                 <?php
                 switch ($a): default{end}
@@ -1578,7 +1604,7 @@ class ParserBranchesTest extends TestCase
                 $c = ($d);
                 CODE,
             ],
-            'alternative-case' => [
+            'label alternative-case' => [
                 <<<'CODE'
                 <?php
                 switch ($a): case 1{end}
@@ -1587,10 +1613,90 @@ class ParserBranchesTest extends TestCase
                 CODE,
             ],
         ];
+
+        $statements = [
+            'echo 1',
+            'echo $a ? 1 : 2',
+            'echo $a ?: 2',
+            '$a = $b ? ($c ? 1 : 2) : 3',
+            '$f = fn () => $a ? 1 : 2',
+            'global $a, $b',
+            'static $a = $b ? 1 : 2',
+            'unset($a)',
+            'return $a ? 1 : 2',
+            'throw new E()',
+            'yield $a ? 1 : 2',
+            'yield from $a',
+            'echo yield 1',
+            'do $a ++; while ($b)',
+            'while ($a)',
+            'goto a',
+        ];
+
+        foreach ($statements as $statement) {
+            $cases["function {$statement}"] = [
+                "<?php\nfunction f()\n{\n    {$statement}{end}\n<?php \$c = (\$d);\n}\n",
+            ];
+        }
+
+        $declarations = [
+            'namespace Foo',
+            'use Foo\\Bar',
+            'use Foo\\{Bar, Baz}',
+            'use function Foo\\bar',
+            'use const Foo\\BAR',
+            'const A = 1, B = 2',
+            'const A = true ? 1 : 2',
+            'declare(ticks=1)',
+        ];
+
+        foreach ($declarations as $declaration) {
+            $cases["file {$declaration}"] = [
+                "<?php\n{$declaration}{end}\n<?php \$c = (\$d);\n",
+            ];
+        }
+
+        $members = [
+            'abstract class A' => [
+                'const B = 1, C = 2',
+                'public const int B = $a ? 1 : 2',
+                'public $a = 1',
+                'public static ?int $a, $b',
+                'use T, U',
+                'abstract public function f()',
+                'abstract public function f(): ?static',
+                'abstract public function __toString(): string',
+                'abstract public function f(int $a = 1, string ...$b): void',
+                'public int $a { get => $this->a ?? 0',
+                'public int $a { set => $value',
+            ],
+            'interface I' => [
+                'function f()',
+                'public static function __callStatic($a, $b): mixed',
+                'public int $a { get',
+                'public int $a { get; set',
+            ],
+            'enum E: int' => [
+                'case A = 1 + 1',
+                'const B = self::A',
+                'use T',
+            ],
+        ];
+
+        foreach ($members as $declaration => $list) {
+            foreach ($list as $member) {
+                $close = str_contains($member, '{') ? ' }' : '';
+                $cases["{$declaration} {$member}"] = [
+                    "<?php\n{$declaration}\n{\n    {$member}{end}\n<?php{$close}\n}\n\n\$c = (\$d);\n",
+                ];
+            }
+        }
+
+        return $cases;
     }
 
-    #[DataProvider('provideClosingTagEndsCaseLabel')]
-    public function testClosingTagEndsCaseLabel(string $template) : void
+    #[DataProvider('provideClosingTagEndsStatement')]
+    public function testClosingTagEndsStatement(string $template) : void
     {
         $styler = new Styler(
             new TestFormat(rules: [RemoveTrailingBlankLines::class]),

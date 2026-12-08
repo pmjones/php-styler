@@ -18,7 +18,7 @@ abstract class AToken extends PhpToken
     /** @var ?class-string<self> */
     public const CLOSING_BRACE = null;
 
-    /** @var ?class-string<self> */
+    /** @var ?class-string<AToken&AStatementEnd> */
     public const END_SEMICOLON = null;
 
     /** @var ?class-string<self> */

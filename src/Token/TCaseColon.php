@@ -6,7 +6,7 @@ namespace PhpStyler\Token;
 use PhpStyler\Parser;
 use PhpToken;
 
-class TCaseColon extends AnOpeningStructure
+class TCaseColon extends AnOpeningStructure implements AStatementEnd
 {
     public static function parse(Parser $parser, PhpToken $source) : void
     {
@@ -19,6 +19,12 @@ class TCaseColon extends AnOpeningStructure
 
         $parser->addNesting($source, self::class);
 
+        $parser->indentIncr();
+    }
+
+    public static function close(Parser $parser, PhpToken $source) : void
+    {
+        $parser->pushNesting($source, self::class);
         $parser->indentIncr();
     }
 }

@@ -13,7 +13,7 @@ use PhpToken;
  *
  * Reference: https://www.php.net/manual/en/control-structures.declare.php declare
  */
-class TDeclare extends AToken implements AStatementNesting
+class TDeclare extends AToken
 {
     public const OPENING_BRACE = TDeclareOpeningBrace::class;
 

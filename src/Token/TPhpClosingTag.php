@@ -10,16 +10,22 @@ class TPhpClosingTag extends AToken
 {
     public static function parse(Parser $parser, PhpToken $source) : void
     {
-        $parser->popTernaryNesting();
+        $end = $parser->statementEnd();
 
-        // closing tag ends the statement it interrupts
-        while ($parser->atNesting(AStatementNesting::class)) {
-            $parser->popNesting($parser->getNesting());
+        if ($end !== null) {
+            $end::close($parser, $source);
         }
 
-        if ($parser->atNesting(ACaseNesting::class)) {
-            $parser->pushNesting($source, TCaseColon::class);
-            $parser->indentIncr();
+        $parser->popTernaryNesting();
+
+        if (
+            $parser->atNesting(TPhpEchoOpeningTag::class)
+            || $parser->atNesting(TPhpEchoOpeningTagContinuation::class)
+        ) {
+            $parser->popNesting(
+                TPhpEchoOpeningTag::class,
+                TPhpEchoOpeningTagContinuation::class,
+            );
         }
 
         $openingTag = $parser->source->findNextNonWhitespace();

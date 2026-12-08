@@ -6,7 +6,7 @@ namespace PhpStyler\Token;
 use PhpStyler\Parser;
 use PhpToken;
 
-class TUseTrait extends AToken implements AStatementNesting
+class TUseTrait extends AToken
 {
     public const OPENING_BRACE = TUseTraitOpeningBrace::class;
 

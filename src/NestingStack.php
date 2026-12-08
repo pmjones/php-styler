@@ -5,6 +5,7 @@ namespace PhpStyler;
 
 use PhpStyler\Token\AFnNesting;
 use PhpStyler\Token\AnEncapsedStringOpening;
+use PhpStyler\Token\AStatementEnd;
 use PhpStyler\Token\ATernaryNesting;
 use PhpStyler\Token\AToken;
 use PhpStyler\Token\TFn;
@@ -77,7 +78,7 @@ class NestingStack
     }
 
     /**
-     * @return ?class-string<AToken>
+     * @return ?class-string<AToken&AStatementEnd>
      */
     public function getEndSemicolon() : ?string
     {
