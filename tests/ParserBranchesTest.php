@@ -1393,6 +1393,126 @@ class ParserBranchesTest extends TestCase
         $this->assertSame([], $parser->listNesting());
     }
 
+    /** @return array<string, array{0: string}> */
+    public static function provideClosingTagEndsCaseLabel() : array
+    {
+        return [
+            'case-before-statement' => [
+                <<<'CODE'
+                <?php
+                switch ($a) { case 1{end}
+                <?php echo (2); }
+                $c = ($d);
+                CODE,
+            ],
+            'case-before-statements' => [
+                <<<'CODE'
+                <?php
+                switch ($a) { case 1{end}
+                <?php echo (2);
+                echo (3);
+                break; }
+                $c = ($d);
+                CODE,
+            ],
+            'default-before-statements' => [
+                <<<'CODE'
+                <?php
+                switch ($a): default{end}
+                <?php echo (2);
+                echo (3);
+                endswitch;
+                $c = ($d);
+                CODE,
+            ],
+            'case-before-closing-brace' => [
+                <<<'CODE'
+                <?php
+                switch ($a) { case 1{end}
+                <?php }
+                $c = ($d);
+                CODE,
+            ],
+            'default-before-closing-brace' => [
+                <<<'CODE'
+                <?php
+                switch ($a) { default{end}
+                <?php }
+                $c = ($d);
+                CODE,
+            ],
+            'case-before-case' => [
+                <<<'CODE'
+                <?php
+                switch ($a) { case 1{end}
+                <?php case 2: echo (2); }
+                $c = ($d);
+                CODE,
+            ],
+            'case-before-default' => [
+                <<<'CODE'
+                <?php
+                switch ($a) { case 1{end}
+                <?php default: echo (2); }
+                $c = ($d);
+                CODE,
+            ],
+            'default-after-case' => [
+                <<<'CODE'
+                <?php
+                switch ($a) { case 1: echo 1; default{end}
+                <?php echo (2); }
+                $c = ($d);
+                CODE,
+            ],
+            'ternary-case' => [
+                <<<'CODE'
+                <?php
+                switch ($a) { case $b ? 1 : 2{end}
+                <?php echo (2); }
+                $c = ($d);
+                CODE,
+            ],
+            'case-before-html' => [
+                <<<'CODE'
+                <?php
+                switch ($a) { case 1{end}
+                x
+                <?php break; }
+                $c = ($d);
+                CODE,
+            ],
+            'alternative-default' => [
+                <<<'CODE'
+                <?php
+                switch ($a): default{end}
+                <?php endswitch;
+                $c = ($d);
+                CODE,
+            ],
+            'alternative-case' => [
+                <<<'CODE'
+                <?php
+                switch ($a): case 1{end}
+                <?php echo 1; endswitch;
+                $c = ($d);
+                CODE,
+            ],
+        ];
+    }
+
+    #[DataProvider('provideClosingTagEndsCaseLabel')]
+    public function testClosingTagEndsCaseLabel(string $template) : void
+    {
+        $styler = new Styler(
+            new TestFormat(rules: [RemoveTrailingBlankLines::class]),
+        );
+        $semicolon = $styler(str_replace('{end}', '; ?>', $template));
+        $this->assertSame(1, substr_count($semicolon, '; ?>'));
+        $expect = str_replace('; ?>', ' ?>', $semicolon);
+        $this->assertSame($expect, $styler(str_replace('{end}', ' ?>', $template)));
+    }
+
     #[DataProvider('provideClosingTagBeforeContinuation')]
     public function testClosingTagBeforeContinuation(
         string $code,

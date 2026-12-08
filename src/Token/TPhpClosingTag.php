@@ -17,6 +17,11 @@ class TPhpClosingTag extends AToken
             $parser->popNesting($parser->getNesting());
         }
 
+        if ($parser->atNesting(ACaseNesting::class)) {
+            $parser->pushNesting($source, TCaseColon::class);
+            $parser->indentIncr();
+        }
+
         $openingTag = $parser->source->findNextNonWhitespace();
 
         if (
