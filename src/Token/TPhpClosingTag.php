@@ -17,6 +17,21 @@ class TPhpClosingTag extends AToken
             $parser->popNesting($parser->getNesting());
         }
 
+        $openingTag = $parser->source->findNextNonWhitespace();
+
+        if (
+            $openingTag !== null
+            && $parser->source->getAt($openingTag)->is(T_OPEN_TAG)
+            && self::continuesBracelessBody($parser)
+        ) {
+            $parser->parse($source, TPhpClosingTagContinuation::class);
+            $parser->source->setOffset($openingTag);
+            $parser->parse($parser->source->current(), TPhpOpeningTag::class);
+            $parser->endBracelessBody($source);
+
+            return;
+        }
+
         if ($parser->atNesting(TOpeningBraceless::class)) {
             $semicolon = new PhpToken(ord(';'), ';', $source->line, $source->pos);
             $parser->parse($semicolon, TClosingBraceless::class);
@@ -29,5 +44,36 @@ class TPhpClosingTag extends AToken
         }
 
         $parser->add($source, static::class);
+    }
+
+    /**
+     * Whether the code after the tags goes on with a braceless body that the
+     * closing tag ends, or with one that holds it: the `else` or `elseif` of
+     * an `if`, or the `while` of a `do`.
+     */
+    private static function continuesBracelessBody(Parser $parser) : bool
+    {
+        $nesting = $parser->listNesting();
+        $continuation = $parser->source->peek()?->is([T_ELSE, T_ELSEIF]) === true;
+
+        for (
+            $i = count($nesting) - 1;
+            $i > 0 && $nesting[$i] === TOpeningBraceless::class;
+            $i -= 2
+        ) {
+            $owner = $nesting[$i - 1];
+
+            if (
+                $owner === TDo::class
+                || (
+                    $continuation
+                    && ($owner === TIf::class || $owner === TElseif::class)
+                )
+            ) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

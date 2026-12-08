@@ -164,6 +164,38 @@ class ParserBranchesTest extends TestCase
 
                 EXPECT,
             ],
+            'closing-tag-ends-braceless-body-before-other-code' => [
+                <<<'CODE'
+                <?php
+                if ($a) $b = 1 ?>
+                <?php $c = ($d);
+                CODE,
+                <<<'EXPECT'
+                <?php
+                if ($a) {
+                    $b = 1;
+                } ?>
+                <?php $c = ($d);
+
+                EXPECT,
+            ],
+            'closing-tag-before-html-keeps-the-html-in-invalid-do-while' => [
+                <<<'CODE'
+                <?php
+                do $a++ ?>
+
+                <?php while ($b);
+                CODE,
+                <<<'EXPECT'
+                <?php
+                do {
+                    $a ++;
+                } ?>
+
+                <?php while ($b);
+
+                EXPECT,
+            ],
             'do-while-braceless-in-braceless-while' => [
                 <<<'CODE'
                 <?php
@@ -1058,5 +1090,156 @@ class ParserBranchesTest extends TestCase
         );
         $actual = $styler($code);
         $this->assertSame($expect, $actual);
+    }
+
+    /** @return array<string, array{0: string, 1: string}> */
+    public static function provideClosingTagBeforeContinuation() : array
+    {
+        return [
+            'else' => [
+                <<<'CODE'
+                <?php
+                if ($a) $b = 1 ?>
+                <?php else $c = 2;
+                CODE,
+                <<<'BRACED'
+                <?php
+                if ($a) { $b = 1 ?>
+                <?php } else { $c = 2; }
+                BRACED,
+            ],
+            'elseif' => [
+                <<<'CODE'
+                <?php
+                if ($a) $b = 1 ?>
+                <?php elseif ($c) $d = 2;
+                CODE,
+                <<<'BRACED'
+                <?php
+                if ($a) { $b = 1 ?>
+                <?php } elseif ($c) { $d = 2; }
+                BRACED,
+            ],
+            'chain' => [
+                <<<'CODE'
+                <?php
+                if ($a) $b = 1 ?>
+                <?php elseif ($c) $d = 2 ?>
+                <?php else $e = 3;
+                CODE,
+                <<<'BRACED'
+                <?php
+                if ($a) { $b = 1 ?>
+                <?php } elseif ($c) { $d = 2 ?>
+                <?php } else { $e = 3; }
+                BRACED,
+            ],
+            'adjacent' => [
+                <<<'CODE'
+                <?php
+                if ($a) $b = 1 ?><?php else $c = 2;
+                CODE,
+                <<<'BRACED'
+                <?php
+                if ($a) { $b = 1 ?><?php } else { $c = 2; }
+                BRACED,
+            ],
+            'comments' => [
+                <<<'CODE'
+                <?php
+                if ($a) $b = 1 /* c */ ?>
+                <?php /* d */ else $c = 2;
+                CODE,
+                <<<'BRACED'
+                <?php
+                if ($a) { $b = 1 /* c */ ?>
+                <?php } /* d */ else { $c = 2; }
+                BRACED,
+            ],
+            'if-in-if' => [
+                <<<'CODE'
+                <?php
+                if ($a) if ($b) $c = 1 ?>
+                <?php else $d = 2;
+                CODE,
+                <<<'BRACED'
+                <?php
+                if ($a) { if ($b) { $c = 1 ?>
+                <?php } else { $d = 2; } }
+                BRACED,
+            ],
+            'while-in-if' => [
+                <<<'CODE'
+                <?php
+                if ($a) while ($b) $c = 1 ?>
+                <?php else $d = 2;
+                CODE,
+                <<<'BRACED'
+                <?php
+                if ($a) { while ($b) { $c = 1 ?>
+                <?php } } else { $d = 2; }
+                BRACED,
+            ],
+            'do' => [
+                <<<'CODE'
+                <?php
+                do $a++ ?>
+                <?php while ($b);
+                CODE,
+                <<<'BRACED'
+                <?php
+                do { $a++ ?>
+                <?php } while ($b);
+                BRACED,
+            ],
+            'do-in-do' => [
+                <<<'CODE'
+                <?php
+                do do { } while ($a) ?>
+                <?php while ($b);
+                CODE,
+                <<<'BRACED'
+                <?php
+                do { do { } while ($a) ?>
+                <?php } while ($b);
+                BRACED,
+            ],
+            'if-in-do' => [
+                <<<'CODE'
+                <?php
+                do if ($a) $b = 1 ?>
+                <?php while ($c);
+                CODE,
+                <<<'BRACED'
+                <?php
+                do { if ($a) { $b = 1 ?>
+                <?php } } while ($c);
+                BRACED,
+            ],
+            'do-in-if' => [
+                <<<'CODE'
+                <?php
+                if ($a) do $b++ ?>
+                <?php while ($c); else $d = 2;
+                CODE,
+                <<<'BRACED'
+                <?php
+                if ($a) { do { $b++ ?>
+                <?php } while ($c); } else { $d = 2; }
+                BRACED,
+            ],
+        ];
+    }
+
+    #[DataProvider('provideClosingTagBeforeContinuation')]
+    public function testClosingTagBeforeContinuation(
+        string $code,
+        string $braced,
+    ) : void
+    {
+        $styler = new Styler(
+            new TestFormat(rules: [RemoveTrailingBlankLines::class]),
+        );
+        $this->assertSame($styler($braced), $styler($code));
     }
 }
