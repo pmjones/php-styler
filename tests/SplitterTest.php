@@ -1293,6 +1293,80 @@ class SplitterTest extends TestCase
     {
         /** @php-styler-expansive */
         return [
+            'line-comment-before-semicolon-continues' => [
+                <<<'CODE'
+                <?php
+                foo($a) // c
+                ;
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                foo($a) // c
+                    ;
+
+                EXPECT,
+            ],
+            'line-comment-after-trailing-comma-list-continues' => [
+                <<<'CODE'
+                <?php
+                foo($a, $b,) // c
+                ;
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                foo($a, $b) // c
+                    ;
+
+                EXPECT,
+            ],
+            'line-comment-after-list-before-operator-continues' => [
+                <<<'CODE'
+                <?php
+                $x = foo($a, $b) // c
+                + $b;
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                $x = foo($a, $b) // c
+                    + $b;
+
+                EXPECT,
+            ],
+            'line-comment-after-chain-link-splits-the-chain' => [
+                <<<'CODE'
+                <?php
+                $x = $doc->a(1)->item(0)-> // c
+                    b(2)->item(0);
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                $x = $doc->a(1)
+                    ->item(0)
+                    ->// c
+                    b(2)
+                    ->item(0);
+
+                EXPECT,
+            ],
+            'line-comment-after-operator-stays-level' => [
+                <<<'CODE'
+                <?php
+                $x = $a + // c
+                $b;
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                $x = $a
+                    + // c
+                    $b;
+
+                EXPECT,
+            ],
             'block-comment-before-semicolon-not-split' => [
                 <<<'CODE'
                 <?php

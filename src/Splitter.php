@@ -11,6 +11,7 @@ use PhpStyler\Token\ASplittable;
 use PhpStyler\Token\AToken;
 use PhpStyler\Token\TSplit;
 use PhpStyler\Token\TSplitFluent;
+use PhpStyler\Token\TSplitOperator;
 
 class Splitter
 {
@@ -424,8 +425,11 @@ class Splitter
 
         foreach ($breaks as $break) {
             $operator = $this->prevContentIndex($tokens, $break - 2);
+            $split = $tokens[$operator - 1] ?? null;
 
-            if (($tokens[$operator - 1] ?? null) instanceof TSplit) {
+            if (
+                $split instanceof TSplitOperator || $split instanceof TSplitFluent
+            ) {
                 $splits[] = $operator - 1;
             }
         }
