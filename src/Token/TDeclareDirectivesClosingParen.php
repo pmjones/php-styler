@@ -15,5 +15,9 @@ class TDeclareDirectivesClosingParen extends AToken
             self::class,
             TDeclareDirectivesOpeningParen::class,
         );
+
+        if (! $parser->source->peek()?->is(['{', ':', ';', T_CLOSE_TAG])) {
+            $parser->parse($source, TOpeningBraceless::class);
+        }
     }
 }

@@ -307,6 +307,102 @@ class ParserBranchesTest extends TestCase
 
                 EXPECT,
             ],
+            'braceless-declare' => [
+                <<<'CODE'
+                <?php
+                declare(ticks=1) $a = ($b);
+                $c = ($d);
+                CODE,
+                <<<'EXPECT'
+                <?php
+                declare(ticks=1) {
+                    $a = ($b);
+                }
+                $c = ($d);
+
+                EXPECT,
+            ],
+            'declare-ended-by-closing-tag' => [
+                <<<'CODE'
+                <?php
+                declare(ticks=1) ?>
+                x
+                <?php $a = ($b);
+                CODE,
+                <<<'EXPECT'
+                <?php
+                declare(ticks=1) ?>
+                x
+                <?php $a = ($b);
+
+                EXPECT,
+            ],
+            'braceless-declare-in-braceless-declare' => [
+                <<<'CODE'
+                <?php
+                declare(ticks=1) declare(ticks=2) $a = ($b);
+                CODE,
+                <<<'EXPECT'
+                <?php
+                declare(ticks=1) {
+                    declare(ticks=2) {
+                        $a = ($b);
+                    }
+                }
+
+                EXPECT,
+            ],
+            'braceless-declare-around-braced-if' => [
+                <<<'CODE'
+                <?php
+                declare(ticks=1) if ($a) { $b = ($c); }
+                $d = ($e);
+                CODE,
+                <<<'EXPECT'
+                <?php
+                declare(ticks=1) {
+                    if ($a) {
+                        $b = ($c);
+                    }
+                }
+                $d = ($e);
+
+                EXPECT,
+            ],
+            'braceless-declare-around-braceless-do' => [
+                <<<'CODE'
+                <?php
+                declare(ticks=1) do $a++; while ($b);
+                $c = ($d);
+                CODE,
+                <<<'EXPECT'
+                <?php
+                declare(ticks=1) {
+                    do {
+                        $a ++;
+                    } while ($b);
+                }
+                $c = ($d);
+
+                EXPECT,
+            ],
+            'braceless-declare-in-braceless-if-before-else' => [
+                <<<'CODE'
+                <?php
+                if ($a) declare(ticks=1) $b = ($c); else $d = ($e);
+                CODE,
+                <<<'EXPECT'
+                <?php
+                if ($a) {
+                    declare(ticks=1) {
+                        $b = ($c);
+                    }
+                } else {
+                    $d = ($e);
+                }
+
+                EXPECT,
+            ],
             'nested-braceless-outer-function-def' => [
                 <<<'CODE'
                 <?php

@@ -192,10 +192,6 @@ class AnOperandEndTest extends TestCase
 
         foreach ($forms as [$form, $statement, $operator, $class]) {
             foreach (self::NOT_OPERAND_ENDS as $name => $before) {
-                if ($form === 'paren' && $name === 'declare-paren') {
-                    continue;
-                }
-
                 $pos = strlen("<?php\n{$before}");
                 $code = "<?php\n{$before}{$statement}\n";
                 $cases["{$form}-after-{$name}"] = [$code, $pos, $operator, $class];

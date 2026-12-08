@@ -90,6 +90,81 @@ class TDeclareTest extends TTestCase
                     TSemicolon::class,
                 ],
             ],
+            'braceless' => [
+                <<<'CODE'
+                <?php
+                declare(ticks=1) $a = ($b);
+                CODE,
+                [
+                    TPhpOpeningTag::class,
+                    TDeclare::class,
+                    TDeclareDirectivesOpeningParen::class,
+                    TDeclareDirective::class,
+                    TAssignDirective::class,
+                    TIntegerLiteral::class,
+                    TDeclareDirectivesClosingParen::class,
+                    TDeclareOpeningBrace::class,
+                    TVariable::class,
+                    TAssign::class,
+                    TExpressionOpeningParen::class,
+                    TVariable::class,
+                    TExpressionClosingParen::class,
+                    TSemicolon::class,
+                    TDeclareClosingBrace::class,
+                ],
+            ],
+            'ended-by-closing-tag' => [
+                '<?php declare(ticks=1) ?> x <?php $a = ($b);',
+                [
+                    TPhpOpeningTagInline::class,
+                    TDeclare::class,
+                    TDeclareDirectivesOpeningParen::class,
+                    TDeclareDirective::class,
+                    TAssignDirective::class,
+                    TIntegerLiteral::class,
+                    TDeclareDirectivesClosingParen::class,
+                    TPhpClosingTagContinuation::class,
+                    TInlineHtml::class,
+                    TPhpOpeningTagContinuation::class,
+                    TVariable::class,
+                    TAssign::class,
+                    TExpressionOpeningParen::class,
+                    TVariable::class,
+                    TExpressionClosingParen::class,
+                    TSemicolon::class,
+                ],
+            ],
+            'braceless-compound' => [
+                <<<'CODE'
+                <?php
+                declare(ticks=1) if ($a) {
+                }
+                $b = ($c);
+                CODE,
+                [
+                    TPhpOpeningTag::class,
+                    TDeclare::class,
+                    TDeclareDirectivesOpeningParen::class,
+                    TDeclareDirective::class,
+                    TAssignDirective::class,
+                    TIntegerLiteral::class,
+                    TDeclareDirectivesClosingParen::class,
+                    TDeclareOpeningBrace::class,
+                    TIf::class,
+                    TIfOpeningParen::class,
+                    TVariable::class,
+                    TIfClosingParen::class,
+                    TIfOpeningBrace::class,
+                    TIfClosingBrace::class,
+                    TDeclareClosingBrace::class,
+                    TVariable::class,
+                    TAssign::class,
+                    TExpressionOpeningParen::class,
+                    TVariable::class,
+                    TExpressionClosingParen::class,
+                    TSemicolon::class,
+                ],
+            ],
         ];
     }
 }
