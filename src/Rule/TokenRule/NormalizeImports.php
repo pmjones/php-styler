@@ -6,6 +6,7 @@ namespace PhpStyler\Rule\TokenRule;
 use PhpStyler\Source;
 use PhpStyler\Token\ADocblock;
 use PhpStyler\Token\ALineBreaking;
+use PhpStyler\Token\APhpClosingTag;
 use PhpStyler\Token\AToken;
 use PhpStyler\Token\AUseGroupCloser;
 use PhpStyler\Token\AUseGroupOpener;
@@ -123,6 +124,20 @@ class NormalizeImports extends ATokenRule
                     continue;
                 }
 
+                break;
+            }
+
+            if ($token instanceof APhpClosingTag && $token->statementEnd !== null) {
+                while (
+                    end($currentStatement) instanceof TSpace
+                    || end($currentStatement) instanceof ALineBreaking
+                ) {
+                    array_pop($currentStatement);
+                }
+
+                $currentStatement[] = $token->statementEnd;
+                $block[] = $currentStatement;
+                $currentStatement = [];
                 break;
             }
 

@@ -164,6 +164,52 @@ class ExpandPropertyDeclarationsTest extends TestCase
 
                 EXPECT,
             ],
+            'property-ended-by-closing-tag' => [
+                <<<'CODE'
+                <?php
+                class Foo
+                {
+                    public static $a = 1, $b = 2 ?>
+                <?php
+                }
+                CODE,
+                <<<'EXPECT'
+                <?php
+                class Foo
+                {
+                    public static $a = 1;
+
+                    public static $b = 2 ?>
+                <?php
+                }
+
+                EXPECT,
+            ],
+            'static-property-ended-by-closing-tag-stays-static' => [
+                <<<'CODE'
+                <?php
+                class Foo
+                {
+                    public $c = 3;
+
+                    public static $a = 1, $b = 2 ?>
+                <?php
+                }
+                CODE,
+                <<<'EXPECT'
+                <?php
+                class Foo
+                {
+                    public static $a = 1;
+
+                    public $c = 3;
+
+                    public static $b = 2 ?>
+                <?php
+                }
+
+                EXPECT,
+            ],
             'single-property' => [
                 <<<'CODE'
                 <?php

@@ -11,9 +11,12 @@ class TPhpClosingTag extends APhpClosingTag
     public static function parse(Parser $parser, PhpToken $source) : void
     {
         $end = $parser->statementEnd();
+        $statementEnd = null;
 
         if ($end !== null) {
             $end::close($parser, $source);
+            $semicolon = new PhpToken(ord(';'), ';', $source->line, $source->pos);
+            $statementEnd = $parser->newToken($semicolon, $end);
         }
 
         $parser->popTernaryNesting();
@@ -35,7 +38,7 @@ class TPhpClosingTag extends APhpClosingTag
             && $parser->source->getAt($openingTag)->is(T_OPEN_TAG)
             && self::continuesBracelessBody($parser)
         ) {
-            $parser->parse($source, TPhpClosingTagContinuation::class);
+            self::addContinuation($parser, $source, $statementEnd);
             $parser->source->setOffset($openingTag);
             $parser->parse($parser->source->current(), TPhpOpeningTag::class);
             $parser->endBracelessBody($source);
@@ -49,12 +52,26 @@ class TPhpClosingTag extends APhpClosingTag
         }
 
         if ($parser->source->hasContentAhead()) {
-            $parser->parse($source, TPhpClosingTagContinuation::class);
+            self::addContinuation($parser, $source, $statementEnd);
 
             return;
         }
 
-        $parser->add($source, static::class);
+        $parser->add($source, static::class)->statementEnd = $statementEnd;
+    }
+
+    private static function addContinuation(
+        Parser $parser,
+        PhpToken $source,
+        ?AToken $statementEnd,
+    ) : void
+    {
+        $parser->parse($source, TPhpClosingTagContinuation::class);
+        $tag = $parser->getPrevParsed();
+
+        if ($tag instanceof APhpClosingTag) {
+            $tag->statementEnd = $statementEnd;
+        }
     }
 
     /**

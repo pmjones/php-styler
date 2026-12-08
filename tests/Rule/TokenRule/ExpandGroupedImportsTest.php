@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace PhpStyler\Rule\TokenRule;
 
 use PhpStyler\Format\DeclarationFormat;
+use PhpStyler\Format\PlainFormat;
 use PhpStyler\Parser;
 use PhpStyler\Rule\LineRule\RemoveTrailingBlankLines;
 use PhpStyler\Styler;
@@ -289,13 +290,46 @@ class ExpandGroupedImportsTest extends TestCase
                 CODE,
                 <<<'EXPECT'
                 <?php
-                use Foo\Bar ?>
+                use Foo\Bar;
+
+                ?>
                 <p>html</p>
                 <?php
                 use Baz\A;
                 use Baz\B;
 
                 new Bar(new A(new B()));
+
+                EXPECT,
+            ],
+            'grouped-import-ended-by-closing-tag' => [
+                <<<'CODE'
+                <?php
+                use Foo\{Zed, Bar} ?>
+                <?php
+                echo new Zed(new Bar());
+                CODE,
+                <<<'EXPECT'
+                <?php
+                use Foo\Bar;
+                use Foo\Zed;
+
+                ?>
+                <?php
+                echo new Zed(new Bar());
+
+                EXPECT,
+            ],
+            'grouped-import-ended-by-closing-tag-at-end' => [
+                <<<'CODE'
+                <?php
+                /** @see Bar */
+                use Foo\{Zed, Bar} ?>
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                /** @see Bar */
 
                 EXPECT,
             ],
@@ -334,11 +368,29 @@ class ExpandGroupedImportsTest extends TestCase
         $this->assertSame($expect, $actual);
     }
 
-    /**
-     * Resilience: a grouped use missing its trailing semicolon / closing
-     * brace is passed through unchanged instead of being consumed as an
-     * expansion.
-     */
+    public function testGroupEndedByClosingTagEndsItsLastImport() : void
+    {
+        $styler = new Styler(new PlainFormat(rules: [ExpandGroupedImports::class]));
+
+        $code = <<<'CODE'
+            <?php
+            use Foo\{Zed, Bar} ?>
+            <?php
+            echo 1;
+            CODE;
+
+        $expect = <<<'EXPECT'
+            <?php
+            use Foo\Zed;
+            use Foo\Bar ?>
+            <?php
+            echo 1;
+
+            EXPECT;
+
+        $this->assertSame($expect, $styler($code));
+    }
+
     public function testExpandedImportsAreCode() : void
     {
         $parser = new Parser(new DeclarationFormat());
@@ -353,6 +405,11 @@ class ExpandGroupedImportsTest extends TestCase
         }
     }
 
+    /**
+     * Resilience: a grouped use missing its trailing semicolon / closing
+     * brace is passed through unchanged instead of being consumed as an
+     * expansion.
+     */
     public function testMalformedGroupedUseMissingSemicolonPassesThrough() : void
     {
         // `use Foo\{Bar}` with the opening brace and closer but NO

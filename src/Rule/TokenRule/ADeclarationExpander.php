@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace PhpStyler\Rule\TokenRule;
 
 use PhpStyler\Token\ALineBreaking;
+use PhpStyler\Token\APhpClosingTag;
 use PhpStyler\Token\AToken;
 use PhpStyler\Token\TBlankLine;
 use PhpStyler\Token\TLineBreak;
@@ -74,8 +75,14 @@ abstract class ADeclarationExpander extends ATokenRule
     private function findEnd(array $tokens, int $i, int $count) : ?AToken
     {
         for ($j = $i + 1; $j < $count; $j ++) {
-            if ($this->isEnd($tokens[$j])) {
-                return $tokens[$j];
+            $end = $tokens[$j];
+
+            if ($end instanceof APhpClosingTag) {
+                $end = $end->statementEnd;
+            }
+
+            if ($end !== null && $this->isEnd($end)) {
+                return $end;
             }
         }
 

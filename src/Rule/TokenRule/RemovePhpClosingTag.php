@@ -32,7 +32,10 @@ class RemovePhpClosingTag extends ATokenRule
 
             if ($token instanceof TPhpClosingTag) {
                 // remove from this index to end
-                return $this->endLastStatement(array_slice($tokens, 0, $i));
+                return $this->endLastStatement(
+                    array_slice($tokens, 0, $i),
+                    $token->statementEnd ?? new TSemicolon(ord(';'), ';'),
+                );
             }
 
             break;
@@ -45,7 +48,7 @@ class RemovePhpClosingTag extends ATokenRule
      * @param AToken[] $tokens
      * @return AToken[]
      */
-    private function endLastStatement(array $tokens) : array
+    private function endLastStatement(array $tokens, AToken $end) : array
     {
         while (end($tokens) instanceof TSpace) {
             array_pop($tokens);
@@ -57,7 +60,7 @@ class RemovePhpClosingTag extends ATokenRule
             }
 
             if (! $tokens[$i]->isIgnorable()) {
-                array_splice($tokens, $i + 1, 0, [new TSemicolon(ord(';'), ';')]);
+                array_splice($tokens, $i + 1, 0, [$end]);
                 break;
             }
         }

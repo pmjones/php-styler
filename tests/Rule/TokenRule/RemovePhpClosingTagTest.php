@@ -22,6 +22,20 @@ class RemovePhpClosingTagTest extends TestCase
 
                 EXPECT,
             ],
+            'implied-import-end-sorts-and-drops-unused' => [
+                <<<'CODE'
+                <?php
+                /** @see Zed */
+                use Foo\Zed;
+                use Foo\Bar ?>
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                /** @see Zed */
+
+                EXPECT,
+            ],
             'implied-semicolon-kept' => [
                 '<?php phpinfo() ?>',
                 <<<'EXPECT'

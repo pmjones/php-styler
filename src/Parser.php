@@ -321,6 +321,22 @@ class Parser
     }
 
     /**
+     * A styled token of $tokenClass for $source that is not added.
+     *
+     * @template T of AToken
+     * @param class-string<T> $tokenClass
+     * @return T
+     */
+    public function newToken(PhpToken $source, string $tokenClass) : AToken
+    {
+        return $this->createToken(
+            $source,
+            $tokenClass,
+            $this->getStyle($tokenClass),
+        );
+    }
+
+    /**
      * @template T of AToken
      * @param class-string<T> $tokenClass
      * @return T

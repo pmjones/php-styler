@@ -89,6 +89,7 @@ class ExpandGroupedImports extends ATokenRule
             // find closing brace and semicolon in one pass
             $closeBraceIndex = null;
             $semicolonIndex = null;
+            $tagIndex = null;
 
             for ($j = $braceIndex + 1; $j < $count; $j ++) {
                 $t = $tokens[$j];
@@ -101,6 +102,8 @@ class ExpandGroupedImports extends ATokenRule
                 if ($closeBraceIndex !== null && ! $t->isIgnorable()) {
                     if ($t instanceof TUseEndSemicolon) {
                         $semicolonIndex = $j;
+                    } elseif ($t instanceof APhpClosingTag) {
+                        $tagIndex = $j;
                     }
 
                     break;
@@ -111,7 +114,10 @@ class ExpandGroupedImports extends ATokenRule
             // has both a closing brace and trailing semicolon. Malformed
             // streams from upstream rules pass the original TUse through
             // unchanged. Pinned by testMalformedGroupedUse*.
-            if ($closeBraceIndex === null || $semicolonIndex === null) {
+            if (
+                $closeBraceIndex === null
+                || ($semicolonIndex === null && $tagIndex === null)
+            ) {
                 $result[] = $token;
                 continue;
             }
@@ -171,7 +177,9 @@ class ExpandGroupedImports extends ATokenRule
                     $result[] = new TUseAlias(T_STRING, $segment['alias']);
                 }
 
-                $result[] = new TUseEndSemicolon(ord(';'), ';');
+                if ($tagIndex === null || $idx < count($segments) - 1) {
+                    $result[] = new TUseEndSemicolon(ord(';'), ';');
+                }
 
                 foreach ($trailing[$idx] ?? [] as $comment) {
                     $class = Source::lineBreakCommentClass($comment, false);
@@ -185,7 +193,7 @@ class ExpandGroupedImports extends ATokenRule
                 $result[] = $comment;
             }
 
-            $i = $semicolonIndex;
+            $i = $semicolonIndex ?? $closeBraceIndex;
         }
 
         return $result;

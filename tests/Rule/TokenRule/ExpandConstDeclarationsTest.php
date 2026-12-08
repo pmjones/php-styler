@@ -136,6 +136,55 @@ class ExpandConstDeclarationsTest extends TestCase
 
                 EXPECT,
             ],
+            'class-const-ended-by-closing-tag' => [
+                <<<'CODE'
+                <?php
+                class Foo
+                {
+                    const A = 1, B = 2 ?>
+                <?php
+                }
+                CODE,
+                <<<'EXPECT'
+                <?php
+                class Foo
+                {
+                    public const A = 1;
+
+                    public const B = 2 ?>
+                <?php
+                }
+
+                EXPECT,
+            ],
+            'namespace-const-ended-by-closing-tag' => [
+                <<<'CODE'
+                <?php
+                const A = 1, B = 2 ?>
+                <?php
+                echo A;
+                CODE,
+                <<<'EXPECT'
+                <?php
+                const A = 1;
+                const B = 2 ?>
+                <?php
+                echo A;
+
+                EXPECT,
+            ],
+            'namespace-const-ended-by-closing-tag-at-end' => [
+                <<<'CODE'
+                <?php
+                const A = 1, B = 2 ?>
+                CODE,
+                <<<'EXPECT'
+                <?php
+                const A = 1;
+                const B = 2;
+
+                EXPECT,
+            ],
             'single-const' => [
                 <<<'CODE'
                 <?php

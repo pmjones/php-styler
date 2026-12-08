@@ -45,6 +45,13 @@
 - `Parser::beginBody()` decides, after a control structure's header,
   whether its body gets braces.
 
+- `APhpClosingTag` is the base of `TPhpClosingTag` and
+  `TPhpClosingTagContinuation`. Its `$statementEnd` holds the end token of
+  the statement the tag ends, as a semicolon there would have parsed, and
+  `RemovePhpClosingTag` puts that token in the tag's place instead of a
+  plain `TSemicolon`. `Parser::newToken()` makes a styled token without
+  adding it.
+
 ### Renamed (potentially breaking for custom styles and library extenders)
 
 - `Rule\LineRule\NormalizeTrailingCommas` is now

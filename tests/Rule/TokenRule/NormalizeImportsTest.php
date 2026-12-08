@@ -724,6 +724,77 @@ class NormalizeImportsTest extends TestCase
             ],
 
             // --- combined test ---
+            'import-ended-by-closing-tag' => [
+                <<<'CODE'
+                <?php
+                use Foo\Zed;
+                use Foo\Bar ?>
+                <?php
+                echo new Bar(new Zed());
+                CODE,
+                <<<'EXPECT'
+                <?php
+                use Foo\Bar;
+                use Foo\Zed;
+
+                ?>
+                <?php
+                echo new Bar(new Zed());
+
+                EXPECT,
+            ],
+            'import-ended-by-closing-tag-after-blank-line' => [
+                <<<'CODE'
+                <?php
+                use Foo\Zed;
+                use Foo\Bar
+
+                ?>
+                <?php
+                echo new Bar(new Zed());
+                CODE,
+                <<<'EXPECT'
+                <?php
+                use Foo\Bar;
+                use Foo\Zed;
+
+                ?>
+                <?php
+                echo new Bar(new Zed());
+
+                EXPECT,
+            ],
+            'import-ended-by-semicolon-before-closing-tag' => [
+                <<<'CODE'
+                <?php
+                use Foo\Zed;
+                use Foo\Bar; ?>
+                <?php
+                echo new Bar(new Zed());
+                CODE,
+                <<<'EXPECT'
+                <?php
+                use Foo\Bar;
+                use Foo\Zed;
+
+                ?>
+                <?php
+                echo new Bar(new Zed());
+
+                EXPECT,
+            ],
+            'unused-import-ended-by-closing-tag' => [
+                <<<'CODE'
+                <?php
+                use Foo\Bar ?>
+                <p>html</p>
+                CODE,
+                <<<'EXPECT'
+                <?php
+                ?>
+                <p>html</p>
+                EXPECT,
+            ],
             'remove-unused-then-order' => [
                 <<<'CODE'
                 <?php
