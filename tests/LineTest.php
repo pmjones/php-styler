@@ -179,4 +179,15 @@ class LineTest extends TestCase
         Line::shiftTo($lines, 9, 1);
         $this->assertSame([2], $this->indentsOf($lines));
     }
+
+    public function testBlankTakesTheIndentStringsOfItsReference() : void
+    {
+        $ref = new Line([new TVariable(T_VARIABLE, '$a')], 2, "\t", 8);
+        $blank = Line::blank($ref);
+        $this->assertTrue($blank->isBlank());
+        $this->assertSame(0, $blank->indent);
+        $this->assertSame("\t", $blank->indentStr);
+        $this->assertSame(8, $blank->indentLen);
+        $this->assertSame('', $blank->render());
+    }
 }

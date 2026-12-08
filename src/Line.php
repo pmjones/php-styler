@@ -21,6 +21,19 @@ use PhpStyler\Token\TSplitFluent;
 class Line
 {
     /**
+     * A blank line to put among lines like $ref.
+     */
+    public static function blank(Line $ref) : self
+    {
+        return new self(
+            [new TBlankLine(AToken::SYNTHETIC, '')],
+            0,
+            $ref->indentStr,
+            $ref->indentLen,
+        );
+    }
+
+    /**
      * @param Line[] $lines
      * @return array<int, int>
      */

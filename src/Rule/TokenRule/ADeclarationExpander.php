@@ -137,8 +137,7 @@ abstract class ADeclarationExpander extends ATokenRule
         $result[] = new TLineBreak(AToken::SYNTHETIC, '');
 
         if ($end->style?->blankLineAfter === true) {
-            $result[] = new TBlankLine(AToken::SYNTHETIC, '');
-            $result[] = new TLineBreak(AToken::SYNTHETIC, '');
+            TBlankLine::appendTo($result);
         }
     }
 

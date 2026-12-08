@@ -5,8 +5,6 @@ namespace PhpStyler\Rule\LineRule;
 
 use PhpStyler\Line;
 use PhpStyler\Token\AMemberClosing;
-use PhpStyler\Token\AToken;
-use PhpStyler\Token\TBlankLine;
 
 class NormalizeMemberOrder extends AMemberNormalizer
 {
@@ -133,7 +131,7 @@ class NormalizeMemberOrder extends AMemberNormalizer
                 $lastToken = $lastLine->lastNonCommentToken();
 
                 if ($lastToken !== null && $lastToken->wantsBlankLineAfter()) {
-                    $newRegionLines[] = $this->createBlankLine($refLine);
+                    $newRegionLines[] = Line::blank($refLine);
                 }
             }
 
@@ -149,7 +147,7 @@ class NormalizeMemberOrder extends AMemberNormalizer
             $lastToken = $lastLine->lastNonCommentToken();
 
             if ($lastToken !== null && $lastToken->wantsBlankLineAfter()) {
-                $newRegionLines[] = $this->createBlankLine($refLine);
+                $newRegionLines[] = Line::blank($refLine);
             }
 
             foreach ($trailingLines as $line) {
@@ -182,15 +180,5 @@ class NormalizeMemberOrder extends AMemberNormalizer
     {
         $pos = array_search($type, $this->order, true);
         return $pos !== false ? (int) $pos : count($this->order);
-    }
-
-    private function createBlankLine(Line $refLine) : Line
-    {
-        return new Line(
-            [new TBlankLine(AToken::SYNTHETIC, '')],
-            0,
-            $refLine->indentStr,
-            $refLine->indentLen,
-        );
     }
 }

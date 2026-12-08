@@ -5,8 +5,6 @@ namespace PhpStyler\Rule\LineRule;
 
 use PhpStyler\Line;
 use PhpStyler\Token\AMemberClosing;
-use PhpStyler\Token\AToken;
-use PhpStyler\Token\TBlankLine;
 
 class NormalizeMemberSpacing extends AMemberNormalizer
 {
@@ -97,12 +95,7 @@ class NormalizeMemberSpacing extends AMemberNormalizer
                 $blanks = [];
 
                 for ($b = 0; $b < $desired - $actual; $b ++) {
-                    $blanks[] = new Line(
-                        [new TBlankLine(AToken::SYNTHETIC, '')],
-                        0,
-                        $refLine->indentStr,
-                        $refLine->indentLen,
-                    );
+                    $blanks[] = Line::blank($refLine);
                 }
 
                 array_splice($lines, $insertAt, 0, $blanks);

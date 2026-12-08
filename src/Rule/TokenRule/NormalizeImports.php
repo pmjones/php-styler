@@ -6,7 +6,6 @@ namespace PhpStyler\Rule\TokenRule;
 use PhpStyler\Source;
 use PhpStyler\Token\ADocblock;
 use PhpStyler\Token\ALineBreaking;
-use PhpStyler\Token\AnOpeningStructure;
 use PhpStyler\Token\AToken;
 use PhpStyler\Token\AUseGroupCloser;
 use PhpStyler\Token\AUseGroupOpener;
@@ -204,15 +203,8 @@ class NormalizeImports extends ATokenRule
         }
 
         if ($statements === []) {
-            $wantsBlankLine = $comments !== []
-                || (
-                    $next?->style?->blankLineBefore === true
-                    && $this->takesBlankLine($result)
-                );
-
-            if ($wantsBlankLine) {
-                $result[] = new TBlankLine(AToken::SYNTHETIC, '');
-                $result[] = new TLineBreak(AToken::SYNTHETIC, '');
+            if ($comments !== [] || $next?->style?->blankLineBefore === true) {
+                TBlankLine::appendTo($result);
             }
 
             return;
@@ -232,8 +224,7 @@ class NormalizeImports extends ATokenRule
                 $result[] = new TLineBreak(AToken::SYNTHETIC, '');
 
                 if ($statement['kind'] !== $prevKind) {
-                    $result[] = new TBlankLine(AToken::SYNTHETIC, '');
-                    $result[] = new TLineBreak(AToken::SYNTHETIC, '');
+                    TBlankLine::appendTo($result);
                 }
             }
 
@@ -246,33 +237,7 @@ class NormalizeImports extends ATokenRule
 
         // blank line after last import
         $result[] = new TLineBreak(AToken::SYNTHETIC, '');
-        $result[] = new TBlankLine(AToken::SYNTHETIC, '');
-        $result[] = new TLineBreak(AToken::SYNTHETIC, '');
-    }
-
-    /**
-     * Whether a blank line may come next: the result does not already end in
-     * one, nor in an opening brace or colon.
-     *
-     * @param AToken[] $result
-     */
-    private function takesBlankLine(array $result) : bool
-    {
-        for ($i = count($result) - 1; $i >= 0; $i --) {
-            $token = $result[$i];
-
-            if (
-                $token instanceof TBlankLine || $token instanceof AnOpeningStructure
-            ) {
-                return false;
-            }
-
-            if (! $token->is([AToken::SYNTHETIC, T_WHITESPACE])) {
-                break;
-            }
-        }
-
-        return true;
+        TBlankLine::appendTo($result);
     }
 
     /**

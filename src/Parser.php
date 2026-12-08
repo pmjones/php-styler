@@ -531,11 +531,7 @@ class Parser
 
     public function blankLine() : void
     {
-        if ($this->hasPrev(Token\TBlankLine::class)) {
-            return;
-        }
-
-        if ($this->hasPrev(Token\AnOpeningStructure::class)) {
+        if (! Token\TBlankLine::mayFollow($this->parsed)) {
             return;
         }
 

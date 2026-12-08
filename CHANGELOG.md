@@ -17,6 +17,12 @@
   is binary or postfix. `AnExpressionClosingBrace` now extends
   `AnOperandEnd`.
 
+- `TBlankLine::mayFollow()` tells whether a blank line may come after a
+  run of tokens (not after another blank line, nor after an opening brace
+  or colon); the parser and the token rules that add blank lines all ask
+  it, and token rules add one with `TBlankLine::appendTo()`. Line rules
+  make a blank line with `Line::blank()`.
+
 ### Renamed (potentially breaking for custom styles and library extenders)
 
 - `Rule\LineRule\NormalizeTrailingCommas` is now

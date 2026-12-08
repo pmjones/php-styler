@@ -4,8 +4,6 @@ declare(strict_types=1);
 namespace PhpStyler\Rule\LineRule;
 
 use PhpStyler\Line;
-use PhpStyler\Token\AToken;
-use PhpStyler\Token\TBlankLine;
 
 /**
  * Puts a blank line between two statements when the Splitter broke either
@@ -40,12 +38,7 @@ class InsertBlankLinesAroundSplits extends ALineRule
                 continue;
             }
 
-            array_splice(
-                $lines,
-                $i,
-                0,
-                [new Line([new TBlankLine(AToken::SYNTHETIC, "\n\n")])],
-            );
+            array_splice($lines, $i, 0, [Line::blank($above)]);
         }
 
         return array_values($lines);
