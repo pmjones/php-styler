@@ -6,6 +6,6 @@ namespace PhpStyler\Token;
 /**
  * Marker for nesting pushed by an import statement (use, use function, use const).
  */
-interface AUseNesting
+interface AUseNesting extends AStatementNesting
 {
 }

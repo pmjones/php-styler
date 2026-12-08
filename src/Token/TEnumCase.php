@@ -6,7 +6,7 @@ namespace PhpStyler\Token;
 use PhpStyler\Parser;
 use PhpToken;
 
-class TEnumCase extends AToken
+class TEnumCase extends AToken implements AStatementNesting
 {
     public const END_SEMICOLON = TEnumCaseEndSemicolon::class;
 

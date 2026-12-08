@@ -13,7 +13,7 @@ use PhpToken;
  *
  * Reference: https://www.php.net/const https://www.php.net/manual/en/language.oop5.constants.php
  */
-class TConst extends AToken
+class TConst extends AToken implements AStatementNesting
 {
     public static function parse(Parser $parser, PhpToken $source) : void
     {

@@ -1231,6 +1231,168 @@ class ParserBranchesTest extends TestCase
         ];
     }
 
+    /** @return array<string, array{0: string}> */
+    public static function provideClosingTagEndsTheStatement() : array
+    {
+        return [
+            'class-constant' => [
+                <<<'CODE'
+                <?php
+                class A { const B = 1 ?>
+                <?php }
+                CODE,
+            ],
+            'class-constants' => [
+                <<<'CODE'
+                <?php
+                class A { const B = 1, C = 2 ?>
+                <?php }
+                CODE,
+            ],
+            'trait-constant' => [
+                <<<'CODE'
+                <?php
+                trait T { const B = 1 ?>
+                <?php }
+                CODE,
+            ],
+            'interface-constant' => [
+                <<<'CODE'
+                <?php
+                interface I { const B = 1 ?>
+                <?php }
+                CODE,
+            ],
+            'enum-constant' => [
+                <<<'CODE'
+                <?php
+                enum E { const B = 1 ?>
+                <?php case A; }
+                CODE,
+            ],
+            'enum-case' => [
+                <<<'CODE'
+                <?php
+                enum E { case A ?>
+                <?php case B; }
+                CODE,
+            ],
+            'backed-enum-case' => [
+                <<<'CODE'
+                <?php
+                enum E: int { case A = 1 ?>
+                <?php case B = 2; }
+                CODE,
+            ],
+            'abstract-method' => [
+                <<<'CODE'
+                <?php
+                abstract class A { abstract public function f() ?>
+                <?php }
+                CODE,
+            ],
+            'interface-method' => [
+                <<<'CODE'
+                <?php
+                interface I { function f() ?>
+                <?php }
+                CODE,
+            ],
+            'interface-method-return-type' => [
+                <<<'CODE'
+                <?php
+                interface I { public function f(): string ?>
+                <?php }
+                CODE,
+            ],
+            'interface-magic-method' => [
+                <<<'CODE'
+                <?php
+                interface I { public function __toString(): string ?>
+                <?php }
+                CODE,
+            ],
+            'trait-abstract-method' => [
+                <<<'CODE'
+                <?php
+                trait T { abstract function f() ?>
+                <?php }
+                CODE,
+            ],
+            'trait-use' => [
+                <<<'CODE'
+                <?php
+                class A { use T ?>
+                <?php }
+                CODE,
+            ],
+            'enum-trait-use' => [
+                <<<'CODE'
+                <?php
+                enum E { use T ?>
+                <?php case A; }
+                CODE,
+            ],
+            'use-before-block' => [
+                <<<'CODE'
+                <?php
+                use Foo\Bar ?>
+                <?php { $b = (1); }
+                CODE,
+            ],
+            'use-function-before-block' => [
+                <<<'CODE'
+                <?php
+                use function Foo\bar ?>
+                <?php { $b = (1); }
+                CODE,
+            ],
+            'use-const-before-block' => [
+                <<<'CODE'
+                <?php
+                use const Foo\BAR ?>
+                <?php { $b = (1); }
+                CODE,
+            ],
+            'namespace-before-block' => [
+                <<<'CODE'
+                <?php
+                namespace Foo ?>
+                <?php { $b = (1); }
+                CODE,
+            ],
+            'interface-hook' => [
+                <<<'CODE'
+                <?php
+                interface I { public int $a { get ?>
+                <?php } }
+                CODE,
+            ],
+            'abstract-hook' => [
+                <<<'CODE'
+                <?php
+                abstract class A { abstract public int $a { get ?>
+                <?php } }
+                CODE,
+            ],
+            'abstract-set-hook' => [
+                <<<'CODE'
+                <?php
+                abstract class A { abstract public int $a { set ?>
+                <?php } }
+                CODE,
+            ],
+        ];
+    }
+
+    #[DataProvider('provideClosingTagEndsTheStatement')]
+    public function testClosingTagEndsTheStatement(string $code) : void
+    {
+        $parser = new Parser(new TestFormat());
+        $parser($code);
+        $this->assertSame([], $parser->listNesting());
+    }
+
     #[DataProvider('provideClosingTagBeforeContinuation')]
     public function testClosingTagBeforeContinuation(
         string $code,

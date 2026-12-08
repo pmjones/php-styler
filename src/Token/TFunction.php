@@ -13,7 +13,7 @@ use PhpToken;
  *
  * Reference: https://www.php.net/manual/en/language.functions.php functions
  */
-class TFunction extends AToken
+class TFunction extends AToken implements AStatementNesting
 {
     public const OPENING_BRACE = TFunctionOpeningBrace::class;
 
