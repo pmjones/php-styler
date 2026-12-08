@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace PhpStyler\Rule\TokenRule;
 
 use PhpStyler\Source;
+use PhpStyler\Token\APhpClosingTag;
 use PhpStyler\Token\AToken;
 use PhpStyler\Token\AUseGroupCloser;
 use PhpStyler\Token\AUseGroupOpener;
@@ -61,7 +62,9 @@ class ExpandGroupedImports extends ATokenRule
                     break;
                 }
 
-                if ($t instanceof TUseEndSemicolon) {
+                if (
+                    $t instanceof TUseEndSemicolon || $t instanceof APhpClosingTag
+                ) {
                     break; // normal import, not grouped
                 }
 

@@ -277,6 +277,27 @@ class ExpandGroupedImportsTest extends TestCase
 
                 EXPECT,
             ],
+            'import-ended-by-closing-tag-before-grouped-import' => [
+                <<<'CODE'
+                <?php
+                use Foo\Bar ?>
+                <p>html</p>
+                <?php
+                use Baz\{A, B};
+                new Bar(new A(new B()));
+                CODE,
+                <<<'EXPECT'
+                <?php
+                use Foo\Bar ?>
+                <p>html</p>
+                <?php
+                use Baz\A;
+                use Baz\B;
+
+                new Bar(new A(new B()));
+
+                EXPECT,
+            ],
             'per-item-const-in-group' => [
                 <<<'CODE'
                 <?php
