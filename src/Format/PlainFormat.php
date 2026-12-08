@@ -390,10 +390,14 @@ class PlainFormat extends AFormat
         ],
         Token\TDocCommentInList::class => [
             'lineBreakAfter' => true,
+            'blankLineBefore' => null,
+            'blankLineAfter' => null,
         ],
         Token\TDocCommentInStatement::class => [
             'lineBreakBefore' => true,
             'lineBreakAfter' => true,
+            'blankLineBefore' => null,
+            'blankLineAfter' => null,
         ],
         Token\TDocCommentLineBreak::class => [
             'spaceBefore' => true,

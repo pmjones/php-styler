@@ -3,14 +3,23 @@ declare(strict_types=1);
 
 namespace PhpStyler;
 
+use PhpStyler\Format\DeclarationFormat;
 use PhpStyler\Format\PlainFormat;
 use PhpStyler\Token\TCatchContinuationBrace;
 use PhpStyler\Token\TClassOpeningBrace;
+use PhpStyler\Token\TDocComment;
+use PhpStyler\Token\TDocCommentInList;
+use PhpStyler\Token\TDocCommentInStatement;
 use PhpStyler\Token\TDot;
+use PhpStyler\Token\TFunction;
+use PhpStyler\Token\TFunctionName;
 use PhpStyler\Token\TFunctionOpeningBrace;
 use PhpStyler\Token\TIfClosingBrace;
 use PhpStyler\Token\TIfOpeningBrace;
 use PhpStyler\Token\TReturnColon;
+use PhpStyler\Token\TSplit;
+use PhpStyler\Token\TSplitComma;
+use PhpStyler\Token\TSplitListComma;
 use PhpStyler\Token\TTrue;
 use PHPUnit\Framework\TestCase;
 
@@ -133,5 +142,104 @@ class FormatStyleTest extends TestCase
         $style = $parser->getStyle(TIfClosingBrace::class);
         $this->assertNull($style->blankLineAfter);
         $this->assertTrue($style->lineBreakAfter);
+    }
+
+    public function testStyleReachesSubclassesThatLeaveItsKeysUnset() : void
+    {
+        $format = new PlainFormat(styles: [
+            TDocComment::class => ['spaceAfter' => true],
+        ]);
+
+        $parser = new Parser($format);
+        $this->assertTrue($parser->getStyle(TDocComment::class)->spaceAfter);
+        $this->assertTrue($parser->getStyle(TDocCommentInList::class)->spaceAfter);
+
+        $this->assertTrue(
+            $parser->getStyle(TDocCommentInStatement::class)->spaceAfter,
+        );
+    }
+
+    public function testSubclassStyleOverridesItsParentKeyByKey() : void
+    {
+        $format = new PlainFormat(styles: [
+            TDocComment::class => ['spaceAfter' => true, 'spaceBefore' => true],
+            TDocCommentInStatement::class => ['spaceAfter' => false],
+        ]);
+
+        $parser = new Parser($format);
+        $style = $parser->getStyle(TDocCommentInStatement::class);
+        $this->assertFalse($style->spaceAfter);
+        $this->assertTrue($style->spaceBefore);
+        $this->assertTrue($style->lineBreakBefore);
+        $this->assertNull($style->blankLineBefore);
+        $this->assertNull($style->blankLineAfter);
+    }
+
+    public function testNearestClassWinsKeyByKey() : void
+    {
+        $format = new PlainFormat(styles: [
+            TSplit::class => ['spaceAfter' => true, 'spaceBefore' => true],
+            TSplitComma::class => ['spaceAfter' => false],
+        ]);
+
+        $parser = new Parser($format);
+        $style = $parser->getStyle(TSplitListComma::class);
+        $this->assertFalse($style->spaceAfter);
+        $this->assertTrue($style->spaceBefore);
+    }
+
+    public function testDocblockVariantsTakeNoBlankLinesFromTheirParent() : void
+    {
+        $parser = new Parser(new PlainFormat());
+
+        foreach ([
+            TDocCommentInList::class,
+            TDocCommentInStatement::class,
+        ] as $class) {
+            $style = $parser->getStyle($class);
+            $this->assertNull($style->blankLineBefore);
+            $this->assertNull($style->blankLineAfter);
+        }
+    }
+
+    public function testFunctionStylesReachMagicMethods() : void
+    {
+        $styler = new Styler(
+            new DeclarationFormat(styles: [
+                TFunction::class => ['case' => 'strtoupper'],
+                TFunctionName::class => ['spaceAfter' => true],
+            ]),
+        );
+
+        $code = <<<'CODE'
+        <?php
+        class A
+        {
+            public function __construct()
+            {
+            }
+
+            public function foo()
+            {
+            }
+        }
+        CODE;
+
+        $expect = <<<'EXPECT'
+        <?php
+        class A
+        {
+            public FUNCTION __construct ()
+            {
+            }
+
+            public FUNCTION foo ()
+            {
+            }
+        }
+
+        EXPECT;
+
+        $this->assertSame($expect, $styler($code));
     }
 }

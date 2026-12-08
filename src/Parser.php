@@ -191,6 +191,9 @@ class Parser
     }
 
     /**
+     * The style for a token class: the format's styles for each class it
+     * extends and then its own, the nearest taking precedence key by key.
+     *
      * @param class-string<AToken> $class
      */
     public function getStyle(string $class) : Style
@@ -199,7 +202,12 @@ class Parser
             return $this->styles[$class];
         }
 
-        $args = $this->format->styles[$class] ?? [];
+        $args = [];
+
+        foreach ([...array_reverse(class_parents($class)), $class] as $each) {
+            $args = array_merge($args, $this->format->styles[$each] ?? []);
+        }
+
         $style = new Style(...$args);
         $this->styles[$class] = $style;
         return $style;

@@ -111,6 +111,12 @@ Styles passed via the constructor are merged with the Format's defaults — your
 values override on a per-argument basis without discarding the rest of the
 token's style.
 
+A style on a token class also applies to the classes that extend it, argument
+by argument, unless a style on the nearer class sets the same argument. A
+style on `Token\TFunction`, for example, also reaches `Token\TMagicMethod`
+(the `function` keyword of a magic method). To keep an argument from reaching
+a subclass, set it to `null` in the subclass's style.
+
 #### Blank line denial around split lines
 
 When the Splitter breaks a long line into multiple lines, it inserts blank lines

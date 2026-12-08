@@ -73,14 +73,22 @@
 
 ### Changed (potentially breaking for custom styles)
 
+- A style set on a token class now applies to the classes that extend it,
+  key by key, except where a style on the nearer class sets the same key
+  (to `null`, if need be). A style on `TFunction` or `TFunctionName`, for
+  example, now reaches magic methods (`TMagicMethod`, `TMagicMethodName`)
+  as well. The built-in formats print as before.
+
 - An own-line docblock that leads an element of an array, argument or
   parameter list, or match is now a `TDocCommentInList`, with no blank line
-  before it; styles keyed on `TDocComment` no longer reach it.
+  before it. It extends `TDocComment`, so styles keyed on `TDocComment`
+  reach it only for the keys its own style leaves unset.
 
 - An own-line docblock inside a statement, as between the links of a
   chain or after an attribute, is now a `TDocCommentInStatement`, with a
-  line break but no blank line before it; styles keyed on `TDocComment` no
-  longer reach it.
+  line break but no blank line before it. It extends `TDocComment`, so
+  styles keyed on `TDocComment` reach it only for the keys its own style
+  leaves unset.
 
 - `blankLineBefore` applies to a token only where it starts a statement
   after the start of the code, the end of a statement, or a goto label:
