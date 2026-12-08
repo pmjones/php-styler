@@ -10,7 +10,10 @@ class TSemicolon extends AToken
 {
     public static function parse(Parser $parser, PhpToken $source) : void
     {
-        if ($parser->atNesting(ACaseNesting::class)) {
+        $owner = $parser->nestingStack->beneathTernary();
+
+        if ($owner?->token instanceof ACaseNesting) {
+            $parser->popTernaryNesting();
             $parser->parse($source, TCaseColon::class);
             return;
         }
@@ -19,8 +22,6 @@ class TSemicolon extends AToken
             $parser->parse($source, TClosingBraceless::class);
             return;
         }
-
-        $owner = $parser->nestingStack->beneathTernary();
 
         if ($owner?->token instanceof TConst || $owner?->endSemicolon !== null) {
             $parser->popTernaryNesting();

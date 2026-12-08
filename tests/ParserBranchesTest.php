@@ -1394,6 +1394,94 @@ class ParserBranchesTest extends TestCase
     }
 
     /** @return array<string, array{0: string}> */
+    public static function provideSemicolonEndsCaseLabelAfterExpression() : array
+    {
+        return [
+            'ternary' => [
+                <<<'CODE'
+                <?php
+                switch ($a) {
+                    case $b ? 1 : 2;
+                        echo 3;
+                }
+
+                $c = ($d);
+
+                CODE,
+            ],
+            'elvis' => [
+                <<<'CODE'
+                <?php
+                switch ($a) {
+                    case $b ?: 2;
+                        echo 3;
+                }
+
+                $c = ($d);
+
+                CODE,
+            ],
+            'nested-ternary' => [
+                <<<'CODE'
+                <?php
+                switch ($a) {
+                    case $b ? ($c ? 1 : 2) : 3;
+                        echo 3;
+                }
+
+                $c = ($d);
+
+                CODE,
+            ],
+            'arrow-function' => [
+                <<<'CODE'
+                <?php
+                switch ($a) {
+                    case fn () => 1;
+                        echo 3;
+                }
+
+                $c = ($d);
+
+                CODE,
+            ],
+            'ternary-before-case' => [
+                <<<'CODE'
+                <?php
+                switch ($a) {
+                    case $b ? 1 : 2;
+                    case 3:
+                        echo 3;
+                }
+
+                $c = ($d);
+
+                CODE,
+            ],
+            'ternary-alternative' => [
+                <<<'CODE'
+                <?php
+                switch ($a):
+                    case $b ? 1 : 2;
+                        echo 3;
+                endswitch;
+                $c = ($d);
+
+                CODE,
+            ],
+        ];
+    }
+
+    #[DataProvider('provideSemicolonEndsCaseLabelAfterExpression')]
+    public function testSemicolonEndsCaseLabelAfterExpression(string $code) : void
+    {
+        $styler = new Styler(
+            new TestFormat(rules: [RemoveTrailingBlankLines::class]),
+        );
+        $this->assertSame($code, $styler($code));
+    }
+
+    /** @return array<string, array{0: string}> */
     public static function provideClosingTagEndsCaseLabel() : array
     {
         return [
