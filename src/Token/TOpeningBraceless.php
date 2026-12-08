@@ -9,6 +9,7 @@ use PhpToken;
 class TOpeningBraceless extends AnOpeningStructure
 {
     protected const OPENING_BRACE_MAP = [
+        TDo::class => TDoOpeningBrace::class,
         TIf::class => TIfOpeningBrace::class,
         TElseif::class => TElseifOpeningBrace::class,
         TElse::class => TElseOpeningBrace::class,

@@ -107,8 +107,59 @@ class ParserBranchesTest extends TestCase
                 CODE,
                 <<<'EXPECT'
                 <?php
-                do $x ++;
-                while ($x < 10);
+                do {
+                    $x ++;
+                } while ($x < 10);
+
+                EXPECT,
+            ],
+            'do-while-braceless-in-braceless-while' => [
+                <<<'CODE'
+                <?php
+                while ($a) do $b++; while ($c);
+                $d = ($e);
+                CODE,
+                <<<'EXPECT'
+                <?php
+                while ($a) {
+                    do {
+                        $b ++;
+                    } while ($c);
+                }
+
+                $d = ($e);
+
+                EXPECT,
+            ],
+            'do-while-braceless-around-braceless-if' => [
+                <<<'CODE'
+                <?php
+                do if ($a) $b = 1; while ($c);
+                CODE,
+                <<<'EXPECT'
+                <?php
+                do {
+                    if ($a) {
+                        $b = 1;
+                    }
+                } while ($c);
+
+                EXPECT,
+            ],
+            'do-while-braceless-in-braceless-if-before-else' => [
+                <<<'CODE'
+                <?php
+                if ($a) do $b++; while ($c); else $d = 1;
+                CODE,
+                <<<'EXPECT'
+                <?php
+                if ($a) {
+                    do {
+                        $b ++;
+                    } while ($c);
+                } else {
+                    $d = 1;
+                }
 
                 EXPECT,
             ],

@@ -17,8 +17,14 @@ class TDo extends AToken
 {
     public const OPENING_BRACE = TDoOpeningBrace::class;
 
+    public const CLOSING_BRACELESS = TDoClosingBraceless::class;
+
     public static function parse(Parser $parser, PhpToken $source) : void
     {
         $parser->addNesting($source, self::class);
+
+        if (! $parser->source->peek()?->is('{')) {
+            $parser->parse($source, TOpeningBraceless::class);
+        }
     }
 }

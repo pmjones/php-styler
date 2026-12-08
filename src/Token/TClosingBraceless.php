@@ -25,6 +25,7 @@ class TClosingBraceless extends AToken
         // is unreachable via valid PHP source but is exercised by a
         // synthetic-stack test that manufactures a pathological nesting.
         $closingBraceless = match ($parser->getNesting()) {
+            TDo::class => TDoClosingBraceless::class,
             TIf::class => TIfClosingBraceless::class,
             TElse::class => TElseClosingBraceless::class,
             TElseif::class => TElseifClosingBraceless::class,
