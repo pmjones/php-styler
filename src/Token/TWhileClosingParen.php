@@ -12,14 +12,7 @@ class TWhileClosingParen extends AToken
     {
         $parser->closeNesting($source, self::class, TWhileOpeningParen::class);
 
-        if (
-            $parser->atNesting(TWhile::class) && $parser->source->peek()?->is(';')
-        ) {
-            // do-while: leave TWhile nesting for TDoWhileEndSemicolon to handle
-            return;
-        }
-
-        if (! $parser->source->peek()?->is(['{', ':', ';'])) {
+        if (! $parser->source->peek()?->is(['{', ':', ';', T_CLOSE_TAG])) {
             $parser->parse($source, TOpeningBraceless::class);
         }
     }

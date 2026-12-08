@@ -113,6 +113,57 @@ class ParserBranchesTest extends TestCase
 
                 EXPECT,
             ],
+            'do-while-ended-by-closing-tag' => [
+                <<<'CODE'
+                <?php
+                do { $a++; } while ($b) ?>
+                x
+                <?php $c = ($d);
+                CODE,
+                <<<'EXPECT'
+                <?php
+                do {
+                    $a ++;
+                } while ($b) ?>
+                x
+                <?php $c = ($d);
+
+                EXPECT,
+            ],
+            'braceless-do-while-ended-by-closing-tag-in-braceless-if' => [
+                <<<'CODE'
+                <?php
+                if ($a) do $b++; while ($c) ?>
+                x
+                <?php $d = ($e);
+                CODE,
+                <<<'EXPECT'
+                <?php
+                if ($a) {
+                    do {
+                        $b ++;
+                    } while ($c);
+                } ?>
+                x
+                <?php $d = ($e);
+
+                EXPECT,
+            ],
+            'while-ended-by-closing-tag' => [
+                <<<'CODE'
+                <?php
+                while ($a) ?>
+                x
+                <?php $b = ($c);
+                CODE,
+                <<<'EXPECT'
+                <?php
+                while ($a) ?>
+                x
+                <?php $b = ($c);
+
+                EXPECT,
+            ],
             'do-while-braceless-in-braceless-while' => [
                 <<<'CODE'
                 <?php

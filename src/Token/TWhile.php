@@ -14,7 +14,7 @@ use PhpToken;
  * Reference: https://www.php.net/manual/en/control-structures.while.php while,
  * https://www.php.net/manual/en/control-structures.do.while.php do..while
  */
-class TWhile extends AToken
+class TWhile extends AToken implements AStatementNesting
 {
     public const OPENING_BRACE = TWhileOpeningBrace::class;
 

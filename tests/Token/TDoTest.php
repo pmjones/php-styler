@@ -30,6 +30,28 @@ class TDoTest extends TTestCase
                     TDoWhileEndSemicolon::class,
                 ],
             ],
+            'ended-by-closing-tag' => [
+                '<?php do { } while ($foo) ?> x <?php $bar = ($baz);',
+                [
+                    TPhpOpeningTagInline::class,
+                    TDo::class,
+                    TDoOpeningBrace::class,
+                    TDoContinuationBrace::class,
+                    TWhile::class,
+                    TWhileOpeningParen::class,
+                    TVariable::class,
+                    TWhileClosingParen::class,
+                    TPhpClosingTagContinuation::class,
+                    TInlineHtml::class,
+                    TPhpOpeningTagContinuation::class,
+                    TVariable::class,
+                    TAssign::class,
+                    TExpressionOpeningParen::class,
+                    TVariable::class,
+                    TExpressionClosingParen::class,
+                    TSemicolon::class,
+                ],
+            ],
             'braceless' => [
                 <<<'CODE'
                 <?php
