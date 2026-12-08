@@ -23,6 +23,11 @@
   it, and token rules add one with `TBlankLine::appendTo()`. Line rules
   make a blank line with `Line::blank()`.
 
+- `Source::hasContentAhead()` tells whether anything but whitespace comes
+  after the current token: code, a comment, a tag, or inline HTML. Use it
+  to ask whether anything follows; `Source::peek()` passes over comments
+  and opening tags to find the next token of code.
+
 ### Renamed (potentially breaking for custom styles and library extenders)
 
 - `Rule\LineRule\NormalizeTrailingCommas` is now

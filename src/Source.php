@@ -107,6 +107,11 @@ class Source
         array_splice($this->tokens, $offset, $deleteCount, $tokens);
     }
 
+    /**
+     * The next token of code after the current one, or after $skip more,
+     * passing over whitespace, comments, and opening tags. To learn whether
+     * anything at all comes next, use hasContentAhead().
+     */
     public function peek(int $skip = 0) : ?PhpToken
     {
         $i = $this->offset + 1;
@@ -127,6 +132,15 @@ class Source
         }
 
         return null;
+    }
+
+    /**
+     * Whether anything but whitespace comes after the current token: code,
+     * a comment, a tag, or inline HTML.
+     */
+    public function hasContentAhead() : bool
+    {
+        return $this->findNextNonWhitespace() !== null;
     }
 
     public function findNextNonWhitespace(?int $from = null) : ?int
