@@ -1284,7 +1284,94 @@ class SplitterTest extends TestCase
 
                 EXPECT,
             ],
+            'grouped-import-splits-at-commas' => [
+                <<<'CODE'
+                <?php
+                use Foo\{Aaaaaaaaaaaaaa, Bbbbbbbbbbbbbbbb, Ccccccccccc};
+                CODE,
+                <<<'EXPECT'
+                <?php
 
+                use Foo\{
+                    Aaaaaaaaaaaaaa,
+                    Bbbbbbbbbbbbbbbb,
+                    Ccccccccccc,
+                };
+
+                EXPECT,
+            ],
+            'function-group-splits-at-commas' => [
+                <<<'CODE'
+                <?php
+                use function Foo\{aaaaaaaaaaaaaa, bbbbbbbbbbbbbbbb};
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                use function Foo\{
+                    aaaaaaaaaaaaaa,
+                    bbbbbbbbbbbbbbbb,
+                };
+
+                EXPECT,
+            ],
+            'const-group-splits-at-commas' => [
+                <<<'CODE'
+                <?php
+                use const Foo\{AAAAAAAAAAAAAAAA, BBBBBBBBBBBBBBBBB};
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                use const Foo\{
+                    AAAAAAAAAAAAAAAA,
+                    BBBBBBBBBBBBBBBBB,
+                };
+
+                EXPECT,
+            ],
+            'mixed-group-splits-at-commas' => [
+                <<<'CODE'
+                <?php
+                use Foo\{Aaaaaaaa, function bbbbbbbb, Cccccccc as D, const EEEEEEEE};
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                use Foo\{
+                    Aaaaaaaa,
+                    function bbbbbbbb,
+                    Cccccccc as D,
+                    const EEEEEEEE,
+                };
+
+                EXPECT,
+            ],
+            'unclosed-grouped-import-left-as-written' => [
+                <<<'CODE'
+                <?php
+                use Foo\{Bar, Baz
+                CODE,
+                <<<'EXPECT'
+                <?php
+                use Foo\{Bar, Baz
+
+                EXPECT,
+            ],
+            'short-grouped-import-joins' => [
+                <<<'CODE'
+                <?php
+                use Foo\{
+                    Bar,
+                    Baz,
+                };
+                CODE,
+                <<<'EXPECT'
+                <?php
+                use Foo\{Bar, Baz};
+
+                EXPECT,
+            ],
         ];
     }
 

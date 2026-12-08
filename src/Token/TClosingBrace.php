@@ -45,17 +45,15 @@ class TClosingBrace extends AToken
 
         $nesting = $parser->getNesting();
 
-        // use-import braces use add() instead of parse()
         $useClass = match ($nesting) {
-            TUse::class => TUseClosingBrace::class,
-            TUseFunction::class => TUseFunctionClosingBrace::class,
-            TUseConst::class => TUseConstClosingBrace::class,
+            TUseOpeningBrace::class => TUseClosingBrace::class,
+            TUseFunctionOpeningBrace::class => TUseFunctionClosingBrace::class,
+            TUseConstOpeningBrace::class => TUseConstClosingBrace::class,
             default => null,
         };
 
         if ($useClass) {
-            $parser->add($source, $useClass);
-
+            $parser->closeNesting($source, $useClass, $nesting);
             return;
         }
 

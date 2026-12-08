@@ -33,7 +33,6 @@ class TOpeningBrace extends AnOpeningStructure
             $parser->popNesting(TReturnColon::class);
         }
 
-        // use-import braces use add() instead of parse()
         $useClass = match ($parser->getNesting()) {
             TUse::class => TUseOpeningBrace::class,
             TUseFunction::class => TUseFunctionOpeningBrace::class,
@@ -42,7 +41,7 @@ class TOpeningBrace extends AnOpeningStructure
         };
 
         if ($useClass) {
-            $parser->add($source, $useClass);
+            $parser->addNesting($source, $useClass);
             return;
         }
 

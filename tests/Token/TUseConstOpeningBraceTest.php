@@ -25,7 +25,7 @@ class TUseConstOpeningBraceTest extends TTestCase
                     TNamespaceSeparator::class,
                     TUseConstOpeningBrace::class,
                     TConstName::class,
-                    TUseComma::class,
+                    TUseGroupComma::class,
                     TConstName::class,
                     TUseConstClosingBrace::class,
                     TUseEndSemicolon::class,

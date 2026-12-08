@@ -15,18 +15,17 @@ class TUseFunctionOpeningBraceTest extends TTestCase
             'basic' => [
                 <<<'CODE'
                 <?php
-                use Foo\{function bar, function baz};
+                use function Foo\{bar, baz};
                 CODE,
                 [
                     TPhpOpeningTag::class,
                     TUse::class,
-                    TUnqualifiedName::class,
-                    TNamespaceSeparator::class,
-                    TUseOpeningBrace::class,
                     TUseFunction::class,
                     TFunctionName::class,
-                    TUseComma::class,
-                    TUseFunction::class,
+                    TNamespaceSeparator::class,
+                    TUseFunctionOpeningBrace::class,
+                    TFunctionName::class,
+                    TUseGroupComma::class,
                     TFunctionName::class,
                     TUseFunctionClosingBrace::class,
                     TUseEndSemicolon::class,

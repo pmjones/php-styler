@@ -29,6 +29,11 @@ class TFunction extends AToken
             return;
         }
 
+        if ($parser->atNesting(TUseOpeningBrace::class)) {
+            $parser->add($source, TUseFunction::class);
+            return;
+        }
+
         $next = $parser->source->peek();
 
         if (

@@ -20,7 +20,12 @@ class TAs extends AToken
         $parseClass = match ($parser->getNesting()) {
             TForeachOpeningParen::class => TForeachAs::class,
 
-            TUse::class, TUseFunction::class, TUseConst::class => TUseAs::class,
+            TUse::class,
+            TUseFunction::class,
+            TUseConst::class,
+            TUseOpeningBrace::class,
+            TUseFunctionOpeningBrace::class,
+            TUseConstOpeningBrace::class => TUseAs::class,
 
             TUseTraitOpeningBrace::class => TUseTraitAs::class,
 

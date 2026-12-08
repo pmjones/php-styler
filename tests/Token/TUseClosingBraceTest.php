@@ -24,7 +24,7 @@ class TUseClosingBraceTest extends TTestCase
                     TNamespaceSeparator::class,
                     TUseOpeningBrace::class,
                     TUnqualifiedName::class,
-                    TUseComma::class,
+                    TUseGroupComma::class,
                     TUnqualifiedName::class,
                     TUseClosingBrace::class,
                     TUseEndSemicolon::class,

@@ -23,6 +23,11 @@ class TConst extends AToken
             return;
         }
 
+        if ($parser->atNesting(TUseOpeningBrace::class)) {
+            $parser->add($source, TUseConst::class);
+            return;
+        }
+
         $parser->addNesting($source, self::class);
         $parser->source->reclassifyNextConstName();
     }

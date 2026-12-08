@@ -27,6 +27,11 @@ class TComma extends AToken
             TUseVariablesOpeningParen::class => TUseVariablesComma::class,
             TDeclareDirectivesOpeningParen::class => TDeclareDirectivesComma::class,
             TUse::class, TUseFunction::class, TUseConst::class => TUseComma::class,
+
+            TUseOpeningBrace::class,
+            TUseFunctionOpeningBrace::class,
+            TUseConstOpeningBrace::class => TUseGroupComma::class,
+
             TConst::class => TConstComma::class,
             TUseTrait::class => TUseTraitComma::class,
             TUseTraitOpeningBrace::class => TInsteadofComma::class,

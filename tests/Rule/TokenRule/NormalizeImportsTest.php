@@ -890,6 +890,41 @@ class NormalizeImportsTest extends TestCase
 
                 EXPECT,
             ],
+            'group-kept-for-any-used-name' => [
+                <<<'CODE'
+                <?php
+                use Foo\{Bar, Baz};
+                use Qux\{Quux, Corge};
+
+                new Bar();
+                CODE,
+                <<<'EXPECT'
+                <?php
+                use Foo\{Bar, Baz};
+
+                new Bar();
+
+                EXPECT,
+            ],
+            'group-sorted-with-imports' => [
+                <<<'CODE'
+                <?php
+                use Zed\Thing;
+                use Foo\{Bar, Baz};
+
+                new Baz();
+                new Thing();
+                CODE,
+                <<<'EXPECT'
+                <?php
+                use Foo\{Bar, Baz};
+                use Zed\Thing;
+
+                new Baz();
+                new Thing();
+
+                EXPECT,
+            ],
         ];
     }
 
@@ -905,6 +940,26 @@ class NormalizeImportsTest extends TestCase
 
         $actual = $styler($code);
         $this->assertSame($expect, $actual);
+    }
+
+    public function testGroupWithAddedTrailingCommaIsSorted() : void
+    {
+        $styler = new Styler(
+            new TestFormat(rules: [
+                NormalizeTrailingCommas::class,
+                NormalizeImports::class,
+                RemoveTrailingBlankLines::class,
+            ]),
+        );
+
+        $actual = $styler(
+            "<?php\nuse Zed\\Thing;\nuse Foo\\{Bar, Baz};\n\nnew Baz();\nnew Thing();\n",
+        );
+
+        $this->assertSame(
+            "<?php\nuse Foo\\{Bar, Baz};\nuse Zed\\Thing;\n\nnew Baz();\nnew Thing();\n",
+            $actual,
+        );
     }
 
     /**

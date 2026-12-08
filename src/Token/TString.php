@@ -137,8 +137,17 @@ class TString extends AToken implements AType
         }
 
         $nestingAddClass = match ($parser->getNesting()) {
-            TUseFunction::class => TFunctionName::class,
-            TUseConst::class => TConstName::class,
+            TUseFunction::class,
+            TUseFunctionOpeningBrace::class => TFunctionName::class,
+
+            TUseConst::class, TUseConstOpeningBrace::class => TConstName::class,
+
+            TUseOpeningBrace::class => match (true) {
+                $prev instanceof TUseFunction => TFunctionName::class,
+                $prev instanceof TUseConst => TConstName::class,
+                default => TUnqualifiedName::class,
+            },
+
             TDeclareDirectivesOpeningParen::class => TDeclareDirective::class,
             default => null,
         };
@@ -191,7 +200,7 @@ class TString extends AToken implements AType
             return;
         }
 
-        if ($prev instanceof TUseComma || $prev instanceof TUseOpeningBrace) {
+        if ($prev instanceof TUseComma) {
             $parser->add($source, TUnqualifiedName::class);
             return;
         }

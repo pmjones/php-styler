@@ -117,6 +117,11 @@
   `Parser::getPrevParsed()` passes over it as it passes over the opening
   tag.
 
+- `AUseGroupOpener` is an abstract class that extends `ACommaListOpener`,
+  not an interface. The braces of an import group are now a nesting pair,
+  so the line splitter expands a long group one import to a line, as it
+  expands an array.
+
 ### Changed (potentially breaking for custom styles)
 
 - An empty body (`if ($a);`, `else;`, or a `for`, `foreach`, `if`,
@@ -155,6 +160,13 @@
   `TEnumCaseEndSemicolon`, `TPropertyHookGetSemicolon`, `TForSemicolon`,
   `TEchoEndSemicolon`, and so on), not a `TTernaryEndSemicolon`,
   `TElvisEndSemicolon`, or `TFnEndSemicolon`.
+
+- A comma inside an import group (`use Foo\{Bar, Baz}`) is now a
+  `TUseGroupComma`, which extends `ASplittableComma`; `TUseComma` keeps
+  the commas of `use Foo, Bar`. A `function` or `const` before one item of
+  a group no longer changes how the later items parse: in
+  `use Foo\{function bar, Baz}`, `Baz` is a `TUnqualifiedName` and the
+  group closes with a `TUseClosingBrace`.
 
 ### Changed (potentially breaking for custom formats)
 

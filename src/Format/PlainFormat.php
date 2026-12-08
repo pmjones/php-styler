@@ -1275,6 +1275,10 @@ class PlainFormat extends AFormat
             'spaceBefore' => false,
             'spaceAfter' => true,
         ],
+        Token\TUseGroupComma::class => [
+            'spaceBefore' => false,
+            'spaceAfter' => true,
+        ],
         Token\TUseTrait::class => [
             'spaceAfter' => true,
         ],

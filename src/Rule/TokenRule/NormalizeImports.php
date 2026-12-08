@@ -20,6 +20,7 @@ use PhpStyler\Token\TLineBreak;
 use PhpStyler\Token\TNamespaceSeparator;
 use PhpStyler\Token\TQualifiedName;
 use PhpStyler\Token\TSpace;
+use PhpStyler\Token\TSplit;
 use PhpStyler\Token\TUnknownString;
 use PhpStyler\Token\TUnqualifiedName;
 use PhpStyler\Token\TUse;
@@ -29,6 +30,7 @@ use PhpStyler\Token\TUseComma;
 use PhpStyler\Token\TUseConst;
 use PhpStyler\Token\TUseEndSemicolon;
 use PhpStyler\Token\TUseFunction;
+use PhpStyler\Token\TUseGroupComma;
 
 class NormalizeImports extends ATokenRule
 {
@@ -330,7 +332,7 @@ class NormalizeImports extends ATokenRule
         $aliasName = null;
 
         foreach ($statementTokens as $token) {
-            if ($token instanceof TUseComma) {
+            if ($token instanceof TUseComma || $token instanceof TUseGroupComma) {
                 $names[] = $aliasName ?? $localName;
                 $localName = null;
                 $aliasName = null;
@@ -382,6 +384,8 @@ class NormalizeImports extends ATokenRule
             || $token instanceof TUseAs
             || $token instanceof TUseAlias
             || $token instanceof TUseComma
+            || $token instanceof TUseGroupComma
+            || $token instanceof TSplit
             || $token instanceof AUseGroupOpener
             || $token instanceof AUseGroupCloser
             || $token instanceof TNamespaceSeparator

@@ -17,10 +17,10 @@ use PhpStyler\Token\TSpace;
 use PhpStyler\Token\TUse;
 use PhpStyler\Token\TUseAlias;
 use PhpStyler\Token\TUseAs;
-use PhpStyler\Token\TUseComma;
 use PhpStyler\Token\TUseConst;
 use PhpStyler\Token\TUseEndSemicolon;
 use PhpStyler\Token\TUseFunction;
+use PhpStyler\Token\TUseGroupComma;
 
 /**
  * @phpstan-type Segment array{
@@ -228,7 +228,7 @@ class ExpandGroupedImports extends ATokenRule
         for ($j = $from; $j < $to; $j ++) {
             $t = $tokens[$j];
 
-            if ($t instanceof TUseComma) {
+            if ($t instanceof TUseGroupComma) {
                 $this->flushSegment(
                     $segments,
                     $nameParts,
