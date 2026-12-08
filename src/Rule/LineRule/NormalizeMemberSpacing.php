@@ -36,7 +36,7 @@ class NormalizeMemberSpacing extends AMemberNormalizer
         $memberEndings = [];
 
         foreach ($this->memberLines($lines, $region) as $i) {
-            $lastToken = $lines[$i]->lastContentToken();
+            $lastToken = $lines[$i]->lastNonCommentToken();
 
             if ($lastToken instanceof AMemberClosing) {
                 $memberEndings[] = [
