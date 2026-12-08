@@ -161,6 +161,22 @@ class NormalizeImports extends ATokenRule
     }
 
     /**
+     * With no code left between an opening tag and a closing tag, the
+     * whitespace after the opening tag becomes a space, as the parser makes
+     * it.
+     *
+     * @param AToken[] $result
+     */
+    private function joinTags(array &$result) : void
+    {
+        $last = count($result) - 1;
+
+        if ($result[$last - 1]->is(T_OPEN_TAG)) {
+            $result[$last] = new TSpace(AToken::SYNTHETIC, ' ');
+        }
+    }
+
+    /**
      * @param AToken[] $remainingTokens
      * @return array<string, true>
      */
@@ -220,6 +236,8 @@ class NormalizeImports extends ATokenRule
         if ($statements === []) {
             if ($comments !== [] || $next?->style?->blankLineBefore === true) {
                 TBlankLine::appendTo($result);
+            } elseif ($next instanceof APhpClosingTag) {
+                $this->joinTags($result);
             }
 
             return;

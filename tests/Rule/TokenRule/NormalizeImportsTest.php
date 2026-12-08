@@ -790,7 +790,48 @@ class NormalizeImportsTest extends TestCase
                 <p>html</p>
                 CODE,
                 <<<'EXPECT'
+                <?php ?>
+                <p>html</p>
+                EXPECT,
+            ],
+            'unused-import-before-closing-tag' => [
+                <<<'CODE'
                 <?php
+                use Foo\Bar;
+                ?>
+                <p>html</p>
+                CODE,
+                <<<'EXPECT'
+                <?php ?>
+                <p>html</p>
+                EXPECT,
+            ],
+            'unused-import-after-blank-line-before-closing-tag' => [
+                <<<'CODE'
+                <?php
+
+                use Foo\Bar;
+                ?>
+                <p>html</p>
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                ?>
+                <p>html</p>
+                EXPECT,
+            ],
+            'unused-import-after-code-before-closing-tag' => [
+                <<<'CODE'
+                <?php
+                echo 1;
+                use Foo\Bar;
+                ?>
+                <p>html</p>
+                CODE,
+                <<<'EXPECT'
+                <?php
+                echo 1;
                 ?>
                 <p>html</p>
                 EXPECT,
