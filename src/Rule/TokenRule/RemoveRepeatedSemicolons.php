@@ -66,10 +66,7 @@ class RemoveRepeatedSemicolons extends ATokenRule
 
     /**
      * Whitespace-like tokens that can legitimately sit between two
-     * content tokens without bridging them. Uses an explicit whitelist
-     * rather than AToken::isIgnorable() so that synthesized content
-     * tokens (emitted by earlier token rules with id=SYNTHETIC) are
-     * tracked as content, not treated as gaps.
+     * content tokens without bridging them.
      */
     private function isGap(AToken $token) : bool
     {

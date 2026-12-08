@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace PhpStyler\Rule\TokenRule;
 
 use PhpStyler\Format\DeclarationFormat;
+use PhpStyler\Parser;
 use PhpStyler\Rule\LineRule\RemoveTrailingBlankLines;
 use PhpStyler\Styler;
 use PhpStyler\Token\AToken;
@@ -338,6 +339,20 @@ class ExpandGroupedImportsTest extends TestCase
      * brace is passed through unchanged instead of being consumed as an
      * expansion.
      */
+    public function testExpandedImportsAreCode() : void
+    {
+        $parser = new Parser(new DeclarationFormat());
+
+        $tokens = (new ExpandGroupedImports())
+            ->apply($parser('<?php use Foo\{Bar as B, function baz, const QUX};'));
+
+        foreach ($tokens as $token) {
+            if (trim($token->text) !== '' && ! $token->is(T_OPEN_TAG)) {
+                $this->assertFalse($token->isIgnorable(), $token->text);
+            }
+        }
+    }
+
     public function testMalformedGroupedUseMissingSemicolonPassesThrough() : void
     {
         // `use Foo\{Bar}` with the opening brace and closer but NO

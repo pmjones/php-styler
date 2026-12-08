@@ -146,32 +146,32 @@ class ExpandGroupedImports extends ATokenRule
                     $result[] = new TLineBreak(AToken::SYNTHETIC, '');
                 }
 
-                $result[] = new TUse(AToken::SYNTHETIC, 'use');
+                $result[] = new TUse(T_USE, 'use');
                 $result[] = new TSpace(AToken::SYNTHETIC, ' ');
 
                 $effectiveKeyword = $segment['keyword'] ?? $keyword;
 
                 if ($effectiveKeyword === TUseFunction::class) {
-                    $result[] = new TUseFunction(AToken::SYNTHETIC, 'function');
+                    $result[] = new TUseFunction(T_FUNCTION, 'function');
                     $result[] = new TSpace(AToken::SYNTHETIC, ' ');
                 } elseif ($effectiveKeyword === TUseConst::class) {
-                    $result[] = new TUseConst(AToken::SYNTHETIC, 'const');
+                    $result[] = new TUseConst(T_CONST, 'const');
                     $result[] = new TSpace(AToken::SYNTHETIC, ' ');
                 }
 
                 $result[] = new TQualifiedName(
-                    AToken::SYNTHETIC,
+                    T_NAME_QUALIFIED,
                     $prefix . '\\' . $segment['name'],
                 );
 
                 if ($segment['alias'] !== null) {
                     $result[] = new TSpace(AToken::SYNTHETIC, ' ');
-                    $result[] = new TUseAs(AToken::SYNTHETIC, 'as');
+                    $result[] = new TUseAs(T_AS, 'as');
                     $result[] = new TSpace(AToken::SYNTHETIC, ' ');
-                    $result[] = new TUseAlias(AToken::SYNTHETIC, $segment['alias']);
+                    $result[] = new TUseAlias(T_STRING, $segment['alias']);
                 }
 
-                $result[] = new TUseEndSemicolon(AToken::SYNTHETIC, ';');
+                $result[] = new TUseEndSemicolon(ord(';'), ';');
 
                 foreach ($trailing[$idx] ?? [] as $comment) {
                     $class = Source::lineBreakCommentClass($comment, false);

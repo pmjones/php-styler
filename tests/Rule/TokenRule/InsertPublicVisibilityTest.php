@@ -4,8 +4,10 @@ declare(strict_types=1);
 namespace PhpStyler\Rule\TokenRule;
 
 use PhpStyler\Format\DeclarationFormat;
+use PhpStyler\Parser;
 use PhpStyler\Rule\LineRule\RemoveTrailingBlankLines;
 use PhpStyler\Styler;
+use PhpStyler\Token\TPublic;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -207,5 +209,20 @@ class InsertPublicVisibilityTest extends TestCase
 
         $actual = $styler($code);
         $this->assertSame($expect, $actual);
+    }
+
+    public function testInsertedVisibilityIsCode() : void
+    {
+        $parser = new Parser(new DeclarationFormat());
+
+        $tokens = (new InsertPublicVisibility())
+            ->apply($parser('<?php class Foo { function bar() {} }'));
+
+        $public = array_values(
+            array_filter($tokens, fn ($token) => $token instanceof TPublic),
+        );
+
+        $this->assertCount(1, $public);
+        $this->assertFalse($public[0]->isIgnorable());
     }
 }

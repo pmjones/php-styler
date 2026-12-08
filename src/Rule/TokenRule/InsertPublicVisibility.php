@@ -75,7 +75,7 @@ class InsertPublicVisibility extends ATokenRule
                 && ($token instanceof TFunction || $token instanceof TConst)
                 && ! $hasVisibility
             ) {
-                $result[] = new TPublic(AToken::SYNTHETIC, 'public');
+                $result[] = new TPublic(T_PUBLIC, 'public');
                 $result[] = new TSpace(AToken::SYNTHETIC, ' ');
             }
 
