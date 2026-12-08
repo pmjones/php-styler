@@ -43,10 +43,7 @@ class TPhpOpeningTag extends AToken
         if (
             $class === TPhpOpeningTagInline::class
             && $trimmed !== $source->text
-            && (
-                $prev instanceof TPhpClosingTag
-                || $prev instanceof TPhpClosingTagContinuation
-            )
+            && $prev instanceof APhpClosingTag
         ) {
             $parser->add(
                 new PhpToken(

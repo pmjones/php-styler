@@ -745,8 +745,7 @@ class Line
             $next ++;
         }
 
-        return $this->tokens[$next] instanceof Token\TPhpClosingTag
-            || $this->tokens[$next] instanceof Token\TPhpClosingTagContinuation;
+        return $this->tokens[$next] instanceof Token\APhpClosingTag;
     }
 
     /**
@@ -849,8 +848,7 @@ class Line
 
             if (
                 $token instanceof TInlineHtml
-                || $token instanceof Token\TPhpClosingTag
-                || $token instanceof Token\TPhpClosingTagContinuation
+                || $token instanceof Token\APhpClosingTag
                 || $token instanceof Token\TPhpOpeningTagContinuation
             ) {
                 // advance column to position after last newline in HTML or a tag

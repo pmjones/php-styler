@@ -6,7 +6,7 @@ namespace PhpStyler\Token;
 use PhpStyler\Parser;
 use PhpToken;
 
-class TPhpClosingTag extends AToken
+class TPhpClosingTag extends APhpClosingTag
 {
     public static function parse(Parser $parser, PhpToken $source) : void
     {
