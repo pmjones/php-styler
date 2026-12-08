@@ -678,6 +678,7 @@ class Line
                 $token instanceof AComment
                 && $i < $lastIdx
                 && ! $this->endsAtClosingTag($i)
+                && ! $this->endsBeforeSemicolon($i)
             ) {
                 return true;
             }
@@ -713,6 +714,27 @@ class Line
         }
 
         return $breaks;
+    }
+
+    /**
+     * Whether the block comment at $index is followed by nothing but the
+     * semicolon that ends the statement, and comments.
+     */
+    private function endsBeforeSemicolon(int $index) : bool
+    {
+        if (! str_starts_with($this->tokens[$index]->text, '/*')) {
+            return false;
+        }
+
+        foreach (array_slice($this->tokens, $index + 1) as $token) {
+            if (
+                $token->isContent() && ! $token->isComment() && $token->text !== ';'
+            ) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     public function endsAtClosingTag(int $index) : bool

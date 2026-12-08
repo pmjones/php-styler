@@ -1293,6 +1293,94 @@ class SplitterTest extends TestCase
     {
         /** @php-styler-expansive */
         return [
+            'block-comment-before-semicolon-not-split' => [
+                <<<'CODE'
+                <?php
+                foo($a) /* c */;
+                CODE,
+                <<<'EXPECT'
+                <?php
+                foo($a) /* c */;
+
+                EXPECT,
+            ],
+            'block-comment-before-semicolon-after-array-not-split' => [
+                <<<'CODE'
+                <?php
+                $x = [1, 2] /* c */;
+                CODE,
+                <<<'EXPECT'
+                <?php
+                $x = [1, 2] /* c */;
+
+                EXPECT,
+            ],
+            'block-comments-before-semicolon-and-after-it-not-split' => [
+                <<<'CODE'
+                <?php
+                foo($a) /* c */ /* d */; /* e */
+                CODE,
+                <<<'EXPECT'
+                <?php
+                foo($a) /* c */ /* d */; /* e */
+
+                EXPECT,
+            ],
+            'docblock-before-semicolon-not-split' => [
+                <<<'CODE'
+                <?php
+                return foo($a) /** c */;
+                CODE,
+                <<<'EXPECT'
+                <?php
+                return foo($a) /** c */;
+
+                EXPECT,
+            ],
+            'block-comment-before-line-comment-before-semicolon-breaks' => [
+                <<<'CODE'
+                <?php
+                foo($a) /* c */ // d
+                ;
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                foo($a) /* c */ // d
+                    ;
+
+                EXPECT,
+            ],
+            'block-comment-mid-statement-breaks' => [
+                <<<'CODE'
+                <?php
+                foo($a) /* c */ + 1;
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                foo($a) /* c */
+                    + 1;
+
+                EXPECT,
+            ],
+            'block-comment-before-for-clause-semicolon-forces' => [
+                <<<'CODE'
+                <?php
+                for ($i = 0 /* c */; $i < 3; $i++) { }
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                for (
+                    $i = 0 /* c */;
+                    $i < 3;
+                    $i ++
+                ) {
+                }
+
+                EXPECT,
+            ],
             'comma-over-fluent' => [
                 <<<'CODE'
                 <?php
