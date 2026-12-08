@@ -32,19 +32,7 @@ class NormalizeMemberSpacing extends AMemberNormalizer
             return $lines;
         }
 
-        // Find member-ending line indices and types
-        $memberEndings = [];
-
-        foreach ($this->memberLines($lines, $region) as $i) {
-            $lastToken = $lines[$i]->lastNonCommentToken();
-
-            if ($lastToken instanceof AMemberClosing) {
-                $memberEndings[] = [
-                    'index' => $i,
-                    'type' => $lastToken->memberType(),
-                ];
-            }
-        }
+        $memberEndings = $this->memberEndings($lines, $region);
 
         if (count($memberEndings) <= 1) {
             return $lines;
@@ -55,11 +43,13 @@ class NormalizeMemberSpacing extends AMemberNormalizer
             $current = $memberEndings[$idx - 1];
             $next = $memberEndings[$idx];
 
-            if ($current['type'] !== $next['type']) {
+            $type = $current['closing']->memberType();
+
+            if ($type !== $next['closing']->memberType()) {
                 continue;
             }
 
-            $desired = $this->desiredBlanks($current['type']);
+            $desired = $this->desiredBlanks($type);
 
             // Count actual blank lines between the two member endings
             $actual = 0;

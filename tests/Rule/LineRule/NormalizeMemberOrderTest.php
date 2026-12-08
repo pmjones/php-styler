@@ -787,6 +787,52 @@ class NormalizeMemberOrderTest extends TestCase
 
                 EXPECT,
             ],
+            'members-ended-by-closing-tags' => [
+                <<<'CODE'
+                <?php
+                abstract class Foo
+                {
+                    public function f()
+                    {
+                    }
+                    /** doc */
+                    public $z ?>
+                <?php
+                    #[Attr]
+                    abstract public function g() ?>
+                <?php
+                    use T ?>
+                <?php
+                    const C = 1 ?>
+                <?php
+                    public static $s = 1 ?>
+                <?php
+                }
+                CODE,
+                <<<'EXPECT'
+                <?php
+                abstract class Foo
+                {
+                    use T ?>
+                <?php
+                    public const C = 1 ?>
+                <?php
+                    public static $s = 1 ?>
+                <?php
+                    /** doc */
+                    public $z ?>
+                <?php
+                    public function f()
+                    {
+                    }
+
+                    #[Attr]
+                    abstract public function g() ?>
+                <?php
+                }
+
+                EXPECT,
+            ],
         ];
     }
 

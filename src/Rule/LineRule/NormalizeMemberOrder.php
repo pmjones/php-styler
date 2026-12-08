@@ -37,20 +37,7 @@ class NormalizeMemberOrder extends AMemberNormalizer
             return $lines;
         }
 
-        // Find member-ending line indices
-        $memberEndings = [];
-
-        foreach ($this->memberLines($lines, $region) as $i) {
-            $lastToken = $lines[$i]->lastNonCommentToken();
-
-            if ($lastToken instanceof AMemberClosing) {
-                $memberEndings[] = [
-                    'index' => $i,
-                    'type' => $lastToken->memberType(),
-                    'closesStaticMember' => $lastToken->closesStaticMember,
-                ];
-            }
-        }
+        $memberEndings = $this->memberEndings($lines, $region);
 
         if (count($memberEndings) <= 1) {
             return $lines;
@@ -76,10 +63,10 @@ class NormalizeMemberOrder extends AMemberNormalizer
             $blocks[] = [
                 'lines' => $blockLines,
                 'group' => $this->memberGroup(
-                    $ending['type'],
-                    $ending['closesStaticMember'],
+                    $ending['closing']->memberType(),
+                    $ending['closing']->closesStaticMember,
                 ),
-                'typeOrder' => $this->typeOrder($ending['type']),
+                'typeOrder' => $this->typeOrder($ending['closing']->memberType()),
                 'originalIndex' => $seqNum,
             ];
 

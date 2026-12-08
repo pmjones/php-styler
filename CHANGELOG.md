@@ -52,6 +52,11 @@
   plain `TSemicolon`. `Parser::newToken()` makes a styled token without
   adding it.
 
+- `AMemberNormalizer::memberEndings()` gives the line each member of a
+  class body ends on and the token that closes it, taking a closing tag
+  as the statement end it stands in for; `NormalizeMemberOrder` and
+  `NormalizeMemberSpacing` both use it.
+
 ### Renamed (potentially breaking for custom styles and library extenders)
 
 - `Rule\LineRule\NormalizeTrailingCommas` is now

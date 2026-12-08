@@ -555,6 +555,37 @@ class NormalizeMemberSpacingTest extends TestCase
 
                 EXPECT,
             ],
+            'members-ended-by-closing-tags-count-their-blanks' => [
+                <<<'CODE'
+                <?php
+                abstract class A
+                {
+                    const A = 1 ?>
+                <?php
+
+                    const B = 2 ?>
+                <?php
+                    abstract public function f() ?>
+                <?php
+                    abstract public function g();
+                }
+                CODE,
+                <<<'EXPECT'
+                <?php
+                abstract class A
+                {
+                    public const A = 1 ?>
+                <?php
+                    public const B = 2 ?>
+                <?php
+                    abstract public function f() ?>
+                <?php
+
+                    abstract public function g();
+                }
+
+                EXPECT,
+            ],
             'member-ending-on-continuation-line-counts-its-blanks' => [
                 <<<'CODE'
                 <?php

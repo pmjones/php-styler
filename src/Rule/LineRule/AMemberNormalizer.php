@@ -7,6 +7,7 @@ use PhpStyler\Line;
 use PhpStyler\Token\AClassBodyClosing;
 use PhpStyler\Token\AClassBodyOpening;
 use PhpStyler\Token\AMemberClosing;
+use PhpStyler\Token\APhpClosingTag;
 
 abstract class AMemberNormalizer extends ALineRule
 {
@@ -101,6 +102,55 @@ abstract class AMemberNormalizer extends ALineRule
         }
 
         return $result;
+    }
+
+    /**
+     * Where each of the region's members ends: the index of its last line,
+     * and the token that closes it.
+     *
+     * @param Line[] $lines
+     * @param array{openIndex: int, closeIndex: int, memberIndent: int} $region
+     * @return list<array{index: int, closing: AMemberClosing}>
+     */
+    protected function memberEndings(array $lines, array $region) : array
+    {
+        $endings = [];
+
+        foreach ($this->memberLines($lines, $region) as $i) {
+            $closing = $this->memberClosing($lines[$i]);
+
+            if ($closing !== null) {
+                $endings[] = ['index' => $i, 'closing' => $closing];
+            }
+        }
+
+        return $endings;
+    }
+
+    /**
+     * The token that closes the member a line ends, if the line ends one:
+     * its last code before any opening tag, or the statement end that a
+     * closing tag there stands in for.
+     */
+    private function memberClosing(Line $line) : ?AMemberClosing
+    {
+        foreach (array_reverse($line->getTokens()) as $token) {
+            if (
+                ! $token->isContent()
+                || $token->isComment()
+                || $token->is(T_OPEN_TAG)
+            ) {
+                continue;
+            }
+
+            if ($token instanceof APhpClosingTag) {
+                $token = $token->statementEnd;
+            }
+
+            return $token instanceof AMemberClosing ? $token : null;
+        }
+
+        return null;
     }
 
     /**

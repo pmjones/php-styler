@@ -202,10 +202,9 @@ class ExpandPropertyDeclarationsTest extends TestCase
                 {
                     public static $a = 1;
 
-                    public $c = 3;
-
                     public static $b = 2 ?>
                 <?php
+                    public $c = 3;
                 }
 
                 EXPECT,
