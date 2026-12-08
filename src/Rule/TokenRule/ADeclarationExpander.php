@@ -152,9 +152,12 @@ abstract class ADeclarationExpander extends ATokenRule
     private function collectHead(array $result) : array
     {
         $start = count($result);
-        $bounds = [';', '{', '}'];
 
-        while ($start > 0 && ! in_array($result[$start - 1]->text, $bounds, true)) {
+        while (
+            $start > 0
+            && ! $result[$start - 1]->endsStatement()
+            && $result[$start - 1]->text !== '{'
+        ) {
             $start --;
         }
 
