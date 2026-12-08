@@ -65,22 +65,14 @@ class TPhpClosingTag extends AToken
     private static function continuesBracelessBody(Parser $parser) : bool
     {
         $nesting = $parser->listNesting();
-        $continuation = $parser->source->peek()?->is([T_ELSE, T_ELSEIF]) === true;
+        $next = $parser->source->peek();
 
         for (
             $i = count($nesting) - 1;
             $i > 0 && $nesting[$i] === TOpeningBraceless::class;
             $i -= 2
         ) {
-            $owner = $nesting[$i - 1];
-
-            if (
-                $owner === TDo::class
-                || (
-                    $continuation
-                    && ($owner === TIf::class || $owner === TElseif::class)
-                )
-            ) {
+            if ($nesting[$i - 1]::isContinuedBy($next)) {
                 return true;
             }
         }

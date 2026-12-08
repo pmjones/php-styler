@@ -13,15 +13,16 @@ use PhpToken;
  *
  * Reference: https://www.php.net/manual/en/control-structures.if.php if
  */
-class TIf extends AToken
+class TIf extends AToken implements ABracelessOwner
 {
     public const OPENING_BRACE = TIfOpeningBrace::class;
 
     public const CLOSING_BRACE = TIfClosingBrace::class;
 
-    public const CLOSING_BRACELESS = TIfClosingBraceless::class;
-
-    public const CONTINUATION_BRACELESS = TIfContinuationBraceless::class;
+    public static function isContinuedBy(?PhpToken $next) : bool
+    {
+        return $next?->is([T_ELSE, T_ELSEIF]) === true;
+    }
 
     public static function parse(Parser $parser, PhpToken $source) : void
     {

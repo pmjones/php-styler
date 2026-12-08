@@ -90,16 +90,7 @@ class TClosingBrace extends AToken
 
         $nesting = $parser->getNesting();
 
-        $next = $parser->source->peek();
-
-        $continues = match ($nesting) {
-            TDo::class, TTry::class => true,
-            TIf::class, TElseif::class => $next?->is([T_ELSE, T_ELSEIF]) === true,
-            TCatch::class => $next?->is([T_CATCH, T_FINALLY]) === true,
-            default => false,
-        };
-
-        if ($continues) {
+        if ($parser->nestingStack->isContinuedBy($parser->source->peek())) {
             $parser->parse($source, TContinuationBrace::class);
             return;
         }

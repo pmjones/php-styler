@@ -13,15 +13,16 @@ use PhpToken;
  *
  * Reference: https://www.php.net/manual/en/control-structures.elseif.php elseif
  */
-class TElseif extends AToken
+class TElseif extends AToken implements ABracelessOwner
 {
     public const OPENING_BRACE = TElseifOpeningBrace::class;
 
     public const CLOSING_BRACE = TElseifClosingBrace::class;
 
-    public const CLOSING_BRACELESS = TElseifClosingBraceless::class;
-
-    public const CONTINUATION_BRACELESS = TElseifContinuationBraceless::class;
+    public static function isContinuedBy(?PhpToken $next) : bool
+    {
+        return $next?->is([T_ELSE, T_ELSEIF]) === true;
+    }
 
     public static function parse(Parser $parser, PhpToken $source) : void
     {

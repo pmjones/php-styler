@@ -10,6 +10,7 @@ use PhpStyler\Token\ATernaryNesting;
 use PhpStyler\Token\AToken;
 use PhpStyler\Token\TFn;
 use PhpStyler\Token\TYield;
+use PhpToken;
 
 class NestingStack
 {
@@ -87,21 +88,12 @@ class NestingStack
     }
 
     /**
-     * @return ?class-string<AToken>
+     * Whether $next goes on with the structure at the top.
      */
-    public function getClosingBraceless() : ?string
+    public function isContinuedBy(?PhpToken $next) : bool
     {
         $nesting = end($this->nesting);
-        return $nesting !== false ? $nesting->closingBraceless : null;
-    }
-
-    /**
-     * @return ?class-string<AToken>
-     */
-    public function getContinuationBraceless() : ?string
-    {
-        $nesting = end($this->nesting);
-        return $nesting !== false ? $nesting->continuationBraceless : null;
+        return $nesting !== false && $nesting->token::isContinuedBy($next);
     }
 
     public function getArgCount() : int
@@ -118,11 +110,10 @@ class NestingStack
     }
 
     /**
-     * @return array<int, class-string>
+     * @return array<int, class-string<AToken>>
      */
     public function listAll() : array
     {
-        /** @var array<int, class-string> */
         return array_map(fn (Nesting $n) => $n->class, $this->nesting);
     }
 

@@ -13,7 +13,7 @@ class TMatchClosingParen extends AToken
         $parser->closeNesting($source, self::class, TMatchOpeningParen::class);
 
         // PHP normally requires `{` after `match (...)`; the braceless
-        // path handles malformed input so it fails loudly later rather
+        // path handles malformed input so it fails loudly rather
         // than producing silently-broken output.
         if (! $parser->source->peek()?->is(['{', ':'])) {
             $parser->parse($source, TOpeningBraceless::class);

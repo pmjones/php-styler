@@ -308,10 +308,6 @@ class PlainFormat extends AFormat
         Token\TConstantName::class => [
             'spaceAfter' => true,
         ],
-        Token\TContinuationBraceless::class => [
-            'spaceAfter' => true,
-            'blankLineBefore' => false,
-        ],
         Token\TCurlyClose::class => [
             'spaceBefore' => false,
             'spaceAfter' => false,
@@ -459,12 +455,6 @@ class PlainFormat extends AFormat
             'blankLineBefore' => false,
             'blankLineAfter' => true,
         ],
-        Token\TElseClosingBraceless::class => [
-            'spaceBefore' => false,
-            'spaceAfter' => true,
-            'blankLineBefore' => false,
-            'lineBreakAfter' => true,
-        ],
         Token\TElseColon::class => [
             'spaceBefore' => false,
             'spaceAfter' => true,
@@ -484,12 +474,6 @@ class PlainFormat extends AFormat
             'blankLineBefore' => false,
             'blankLineAfter' => true,
         ],
-        Token\TElseifClosingBraceless::class => [
-            'spaceBefore' => false,
-            'spaceAfter' => true,
-            'blankLineBefore' => false,
-            'lineBreakAfter' => true,
-        ],
         Token\TElseifClosingParen::class => [
             'spaceBefore' => false,
             'spaceAfter' => true,
@@ -502,10 +486,6 @@ class PlainFormat extends AFormat
         ],
         Token\TElseifContinuationBrace::class => [
             'spaceBefore' => true,
-            'spaceAfter' => true,
-            'blankLineBefore' => false,
-        ],
-        Token\TElseifContinuationBraceless::class => [
             'spaceAfter' => true,
             'blankLineBefore' => false,
         ],
@@ -650,12 +630,6 @@ class PlainFormat extends AFormat
             'blankLineBefore' => false,
             'blankLineAfter' => true,
         ],
-        Token\TForClosingBraceless::class => [
-            'spaceBefore' => false,
-            'spaceAfter' => true,
-            'blankLineBefore' => false,
-            'lineBreakAfter' => true,
-        ],
         Token\TForClosingParen::class => [
             'spaceBefore' => false,
             'spaceAfter' => true,
@@ -695,12 +669,6 @@ class PlainFormat extends AFormat
             'spaceAfter' => true,
             'blankLineBefore' => false,
             'blankLineAfter' => true,
-        ],
-        Token\TForeachClosingBraceless::class => [
-            'spaceBefore' => false,
-            'spaceAfter' => true,
-            'blankLineBefore' => false,
-            'lineBreakAfter' => true,
         ],
         Token\TForeachClosingParen::class => [
             'spaceBefore' => false,
@@ -802,12 +770,6 @@ class PlainFormat extends AFormat
             'blankLineBefore' => false,
             'blankLineAfter' => true,
         ],
-        Token\TIfClosingBraceless::class => [
-            'spaceBefore' => false,
-            'spaceAfter' => true,
-            'blankLineBefore' => false,
-            'lineBreakAfter' => true,
-        ],
         Token\TIfClosingParen::class => [
             'spaceBefore' => false,
             'spaceAfter' => true,
@@ -820,10 +782,6 @@ class PlainFormat extends AFormat
         ],
         Token\TIfContinuationBrace::class => [
             'spaceBefore' => true,
-            'spaceAfter' => true,
-            'blankLineBefore' => false,
-        ],
-        Token\TIfContinuationBraceless::class => [
             'spaceAfter' => true,
             'blankLineBefore' => false,
         ],
@@ -1339,12 +1297,6 @@ class PlainFormat extends AFormat
             'spaceAfter' => true,
             'blankLineBefore' => false,
             'blankLineAfter' => true,
-        ],
-        Token\TWhileClosingBraceless::class => [
-            'spaceBefore' => false,
-            'spaceAfter' => true,
-            'blankLineBefore' => false,
-            'lineBreakAfter' => true,
         ],
         Token\TWhileClosingParen::class => [
             'spaceBefore' => false,

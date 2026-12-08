@@ -13,13 +13,11 @@ use PhpToken;
  *
  * Reference: https://www.php.net/manual/en/control-structures.for.php for
  */
-class TFor extends AToken
+class TFor extends AToken implements ABracelessOwner
 {
     public const OPENING_BRACE = TForOpeningBrace::class;
 
     public const CLOSING_BRACE = TForClosingBrace::class;
-
-    public const CLOSING_BRACELESS = TForClosingBraceless::class;
 
     public const END_SEMICOLON = TForEndSemicolon::class;
 

@@ -13,13 +13,11 @@ use PhpToken;
  *
  * Reference: https://www.php.net/manual/en/control-structures.declare.php declare
  */
-class TDeclare extends AToken
+class TDeclare extends AToken implements ABracelessOwner
 {
     public const OPENING_BRACE = TDeclareOpeningBrace::class;
 
     public const CLOSING_BRACE = TDeclareClosingBrace::class;
-
-    public const CLOSING_BRACELESS = TDeclareClosingBraceless::class;
 
     public const END_SEMICOLON = TDeclareEndSemicolon::class;
 

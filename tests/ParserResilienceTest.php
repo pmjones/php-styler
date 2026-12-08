@@ -22,7 +22,7 @@ class ParserResilienceTest extends TestCase
         $styler = new Styler(new DeclarationFormat());
 
         $this->expectException(Exception::class);
-        $this->expectExceptionMessage('Unknown closing braceless');
+        $this->expectExceptionMessage('Unknown kind of opening braceless');
 
         $styler("<?php\nswitch (\$x) echo 1;\n");
     }
@@ -32,7 +32,7 @@ class ParserResilienceTest extends TestCase
         $styler = new Styler(new DeclarationFormat());
 
         $this->expectException(Exception::class);
-        $this->expectExceptionMessage('Unknown kind of closing braceless');
+        $this->expectExceptionMessage('Unknown kind of opening braceless');
 
         $styler("<?php\n\$y = match (\$x) 1;\n");
     }

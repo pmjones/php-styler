@@ -21,14 +21,17 @@ abstract class AToken extends PhpToken
     /** @var ?class-string<AToken&AStatementEnd> */
     public const END_SEMICOLON = null;
 
-    /** @var ?class-string<self> */
-    public const CLOSING_BRACELESS = null;
-
-    /** @var ?class-string<self> */
-    public const CONTINUATION_BRACELESS = null;
-
     /** @var ?int */
     public const EXPAND_PRIORITY = null;
+
+    /**
+     * Whether the code after this structure's closing brace goes on with
+     * it, as an `else` goes on with an `if`.
+     */
+    public static function isContinuedBy(?PhpToken $next) : bool
+    {
+        return false;
+    }
 
     public static function parse(Parser $parser, PhpToken $source) : void
     {

@@ -33,6 +33,11 @@
   statement in its place, calls its `close()` from the new `AStatementEnd`
   interface, which closes the statement's nesting and prints nothing.
 
+- `AToken::isContinuedBy()` tells whether the code after a structure's
+  closing brace goes on with it (`else` after `if`, `catch` after `try`,
+  `while` after `do`), and the `ABracelessOwner` marker names the
+  structures whose body may go without braces.
+
 ### Renamed (potentially breaking for custom styles and library extenders)
 
 - `Rule\LineRule\NormalizeTrailingCommas` is now
@@ -51,6 +56,17 @@
 
 - `AStatementNesting`; a closing tag now ends whatever statement a
   semicolon would, through `Parser::statementEnd()`
+
+- The classes that closed a braceless body by owner: `TContinuationBraceless`,
+  `TIfContinuationBraceless`, `TElseifContinuationBraceless`, and the
+  `T*ClosingBraceless` for `declare`, `do`, `else`, `elseif`, `for`,
+  `foreach`, `if` and `while`, with their styles. A braceless body now ends
+  through `TClosingBrace`, as a braced one does.
+
+- The `CLOSING_BRACELESS` and `CONTINUATION_BRACELESS` token constants,
+  their `Nesting` properties and `NestingStack` getters, and
+  `Parser::continuesBracelessIf()`; implement `ABracelessOwner` and
+  `isContinuedBy()` instead.
 
 ### Changed (potentially breaking for library extenders)
 

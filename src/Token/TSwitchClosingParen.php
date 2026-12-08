@@ -13,7 +13,7 @@ class TSwitchClosingParen extends AToken
         $parser->closeNesting($source, self::class, TSwitchOpeningParen::class);
 
         // PHP normally requires `{` or `:` after `switch (...)`; the
-        // braceless path handles malformed input so it fails loudly later
+        // braceless path handles malformed input so it fails loudly
         // rather than producing silently-broken output.
         if (! $parser->source->peek()?->is(['{', ':'])) {
             $parser->parse($source, TOpeningBraceless::class);

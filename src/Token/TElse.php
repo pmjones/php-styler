@@ -13,13 +13,11 @@ use PhpToken;
  *
  * Reference: https://www.php.net/manual/en/control-structures.else.php else
  */
-class TElse extends AToken
+class TElse extends AToken implements ABracelessOwner
 {
     public const OPENING_BRACE = TElseOpeningBrace::class;
 
     public const CLOSING_BRACE = TElseClosingBrace::class;
-
-    public const CLOSING_BRACELESS = TElseClosingBraceless::class;
 
     public static function parse(Parser $parser, PhpToken $source) : void
     {

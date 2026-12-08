@@ -790,7 +790,7 @@ class Parser
     }
 
     /**
-     * @return array<int, class-string>
+     * @return array<int, class-string<AToken>>
      */
     public function listNesting() : array
     {
@@ -800,17 +800,6 @@ class Parser
     public function inEncapsedString() : bool
     {
         return $this->nestingStack->inEncapsedString();
-    }
-
-    public function continuesBracelessIf() : bool
-    {
-        $braceless = Token\TOpeningBraceless::class;
-
-        return $this->source->peek()?->is([T_ELSE, T_ELSEIF]) === true
-            && (
-                $this->atNesting($braceless, Token\TIf::class)
-                || $this->atNesting($braceless, Token\TElseif::class)
-            );
     }
 
     /**
@@ -836,28 +825,8 @@ class Parser
     public function endBracelessBody(PhpToken $source) : void
     {
         $this->parseTakenComment();
-        $isContinuation = $this->continuesBracelessIf();
-        $this->popNesting(Token\TOpeningBraceless::class);
-
-        $braceless = $isContinuation
-            ? $this->nestingStack->getContinuationBraceless()
-            : $this->nestingStack->getClosingBraceless();
-
-        // Enforces the invariant that a braceless body always lands on a
-        // nesting with a concrete closing or continuation class; reached
-        // only when the caller fed malformed source (e.g. `switch (...)
-        // echo 1;`). Pinned by ParserResilienceTest.
-        if ($braceless === null) {
-            throw Exception::fromParser(
-                ($isContinuation ? "Unknown continuation" : "Unknown closing")
-                    . " braceless on line {$source->line}"
-                    . " at position {$source->pos}",
-                $this,
-                $source,
-            );
-        }
-
-        $this->parse($source, $braceless);
+        $brace = new PhpToken($source->id, '}', $source->line, $source->pos);
+        $this->parse($brace, Token\TClosingBrace::class);
     }
 
     /**

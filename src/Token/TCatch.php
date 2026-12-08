@@ -19,6 +19,11 @@ class TCatch extends AToken
 
     public const CLOSING_BRACE = TCatchClosingBrace::class;
 
+    public static function isContinuedBy(?PhpToken $next) : bool
+    {
+        return $next?->is([T_CATCH, T_FINALLY]) === true;
+    }
+
     public static function parse(Parser $parser, PhpToken $source) : void
     {
         $parser->addNesting($source, self::class);

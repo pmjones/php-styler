@@ -13,11 +13,14 @@ use PhpToken;
  *
  * Reference: https://www.php.net/manual/en/control-structures.do.while.php do..while
  */
-class TDo extends AToken
+class TDo extends AToken implements ABracelessOwner
 {
     public const OPENING_BRACE = TDoOpeningBrace::class;
 
-    public const CLOSING_BRACELESS = TDoClosingBraceless::class;
+    public static function isContinuedBy(?PhpToken $next) : bool
+    {
+        return true;
+    }
 
     public static function parse(Parser $parser, PhpToken $source) : void
     {

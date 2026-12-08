@@ -13,13 +13,11 @@ use PhpToken;
  *
  * Reference: https://www.php.net/manual/en/control-structures.foreach.php for
  */
-class TForeach extends AToken
+class TForeach extends AToken implements ABracelessOwner
 {
     public const OPENING_BRACE = TForeachOpeningBrace::class;
 
     public const CLOSING_BRACE = TForeachClosingBrace::class;
-
-    public const CLOSING_BRACELESS = TForeachClosingBraceless::class;
 
     public const END_SEMICOLON = TForeachEndSemicolon::class;
 
