@@ -21,7 +21,6 @@ class Check extends ACommand
 
     public function __invoke(CheckOptions $options) : int
     {
-        $this->failure = [];
         $this->errors = [];
         $start = hrtime(true);
 
@@ -69,8 +68,6 @@ class Check extends ACommand
 
         echo '.' . PHP_EOL;
         $failed = count($this->failure);
-
-        /** @phpstan-ignore-next-line */
         $phrase = $failed === 1 ? 'file appears' : 'files appear';
         echo "{$failed} {$phrase} to need styling." . PHP_EOL;
         $this->reportErrors();
@@ -87,6 +84,7 @@ class Check extends ACommand
         Cache $cache,
     ) : array
     {
+        $this->failure = [];
         $files = [];
 
         foreach ($config->files as $file) {

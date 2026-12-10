@@ -46,6 +46,31 @@ class CheckTest extends CommandTestCase
         $this->assertStringContainsString('1 file appears to need styling', $out);
     }
 
+    public function testRerunForgetsEarlierFailures() : void
+    {
+        mkdir($this->tmpDir . '/src');
+        $configFile = $this->writeConfig($this->tmpDir . '/src');
+        $file = $this->tmpDir . '/src/a.php';
+        file_put_contents($file, "<?php if(\$x){echo 1;}");
+
+        $cmd = new Check();
+        $options = new CheckOptions(configFile: $configFile, workers: null);
+
+        ob_start();
+        $first = $cmd($options);
+        ob_end_clean();
+
+        file_put_contents($file, "<?php\necho 1;\n");
+
+        ob_start();
+        $exit = $cmd($options);
+        $out = (string) ob_get_clean();
+
+        $this->assertSame(1, $first);
+        $this->assertSame(0, $exit);
+        $this->assertStringContainsString('0 files appear to need styling', $out);
+    }
+
     public function testReportsErrorsForInvalidFiles() : void
     {
         mkdir($this->tmpDir . '/src');
