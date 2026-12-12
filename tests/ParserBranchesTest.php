@@ -674,6 +674,35 @@ class ParserBranchesTest extends TestCase
 
                 EXPECT,
             ],
+            'multi-attribute-keeps-name-of-native-function' => [
+                <<<'CODE'
+                <?php
+                #[Foo, Assert(1)]
+                function foo() {}
+                CODE,
+                <<<'EXPECT'
+                <?php
+                #[Foo]
+                #[Assert(1)]
+                function foo()
+                {
+                }
+
+                EXPECT,
+            ],
+            'multi-inline-attribute-keeps-name-of-native-function' => [
+                <<<'CODE'
+                <?php
+                function foo(#[Foo, Count(1)] $bar) {}
+                CODE,
+                <<<'EXPECT'
+                <?php
+                function foo(#[Foo] #[Count(1)] $bar)
+                {
+                }
+
+                EXPECT,
+            ],
             'trailing-inline-comment-doc' => [
                 <<<'CODE'
                 <?php

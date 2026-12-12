@@ -173,6 +173,12 @@
   `use Foo\{function bar, Baz}`, `Baz` is a `TUnqualifiedName` and the
   group closes with a `TUseClosingBrace`.
 
+- In an attribute group split apart (`#[Foo, Bar]` to `#[Foo] #[Bar]`),
+  each name after the first is now a `TUnqualifiedName`, as the first one
+  is, not a `TUnknownString` or, before arguments, a `TFunctionCallName`.
+  The name of a native function there keeps its case: `#[Foo, Assert(1)]`
+  no longer prints `#[assert(1)]`.
+
 ### Changed (potentially breaking for custom formats)
 
 - Blank lines around split statements now come from the

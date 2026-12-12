@@ -18,8 +18,8 @@ class TAttributeComma extends AToken
         }
 
         // expand: close current attribute group, open new one
-        $closer = new PhpToken(AToken::SYNTHETIC, ']');
-        $opener = new PhpToken(AToken::SYNTHETIC, '#[');
+        $closer = new PhpToken(ord(']'), ']');
+        $opener = new PhpToken(T_ATTRIBUTE, '#[');
 
         if ($parser->atNesting(TInlineAttribute::class)) {
             $parser->parse($closer, TInlineAttributeClosingBracket::class);
