@@ -703,6 +703,58 @@ class ParserBranchesTest extends TestCase
 
                 EXPECT,
             ],
+            'multi-attribute-trailing-comma-before-line-comment' => [
+                <<<'CODE'
+                <?php
+                #[A, // c
+                ]
+                function foo() {}
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                #[A // c
+                    ]
+                function foo()
+                {
+                }
+
+                EXPECT,
+            ],
+            'multi-attribute-trailing-comma-before-block-comment' => [
+                <<<'CODE'
+                <?php
+                #[A, /* c */]
+                function foo() {}
+                CODE,
+                <<<'EXPECT'
+                <?php
+                #[A /* c */]
+                function foo()
+                {
+                }
+
+                EXPECT,
+            ],
+            'multi-inline-attribute-trailing-comma-before-line-comment' => [
+                <<<'CODE'
+                <?php
+                function foo(#[A, // c
+                ] $bar) {}
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                function foo(
+                    #[A // c
+                        ]
+                    $bar
+                )
+                {
+                }
+
+                EXPECT,
+            ],
             'trailing-inline-comment-doc' => [
                 <<<'CODE'
                 <?php
