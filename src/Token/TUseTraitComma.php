@@ -27,11 +27,13 @@ class TUseTraitComma extends AToken
             }
         }
 
+        $name = $parser->source->findNextNonIgnorable($offset + 1);
+
         // expand: close current trait use, open new one
         $closer = new PhpToken(ord(';'), ';');
         $parser->parse($closer, TUseTraitEndSemicolon::class);
 
         $opener = new PhpToken(T_USE, 'use');
-        $parser->addNesting($opener, TUseTrait::class);
+        $parser->source->splice($name ?? $sourceCount, 0, [$opener]);
     }
 }

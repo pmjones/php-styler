@@ -1000,6 +1000,64 @@ class ParserBranchesTest extends TestCase
 
                 EXPECT,
             ],
+            'multi-trait-use-comment-after-comma' => [
+                <<<'CODE'
+                <?php
+                class C {
+                    use A, // c
+                        B;
+                }
+                CODE,
+                <<<'EXPECT'
+                <?php
+                class C
+                {
+                    use A; // c
+
+                    use B;
+                }
+
+                EXPECT,
+            ],
+            'multi-trait-use-own-line-comment-goes-between' => [
+                <<<'CODE'
+                <?php
+                class C {
+                    use A,
+                        // c
+                        B;
+                }
+                CODE,
+                <<<'EXPECT'
+                <?php
+                class C
+                {
+                    use A;
+
+                    // c
+                    use B;
+                }
+
+                EXPECT,
+            ],
+            'multi-trait-use-mid-line-comment-goes-between' => [
+                <<<'CODE'
+                <?php
+                class C {
+                    use A, /* c */ B;
+                }
+                CODE,
+                <<<'EXPECT'
+                <?php
+                class C
+                {
+                    use A;
+
+                    /* c */ use B;
+                }
+
+                EXPECT,
+            ],
             'trailing-inline-comment-doc' => [
                 <<<'CODE'
                 <?php
