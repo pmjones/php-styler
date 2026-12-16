@@ -54,7 +54,7 @@ class DebugTest extends CommandTestCase
         $out = (string) ob_get_clean();
 
         $this->assertSame(1, $exit);
-        $this->assertStringContainsString("  3 > :\n", $out);
+        $this->assertStringContainsString('  3 > :' . PHP_EOL, $out);
         $this->assertStringNotContainsString('Current token:', $out);
     }
 
@@ -80,8 +80,8 @@ class DebugTest extends CommandTestCase
         $method->invoke($cmd, '/some/file.php', "<?php\necho 1;\n:\necho 2;\n", $e);
         $out = (string) ob_get_clean();
 
-        $this->assertStringContainsString("  3 > :\n", $out);
-        $this->assertStringContainsString("Current token:\n    \":\" (:)", $out);
+        $this->assertStringContainsString('  3 > :' . PHP_EOL, $out);
+        $this->assertStringContainsString('Current token:' . PHP_EOL . '    ":" (:)', $out);
         $this->assertStringContainsString('Source text before error:', $out);
         $this->assertStringContainsString('Source text after error:', $out);
     }
