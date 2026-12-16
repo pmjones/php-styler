@@ -703,6 +703,251 @@ class ParserBranchesTest extends TestCase
 
                 EXPECT,
             ],
+            'multi-attribute-comment-after-comma-stays-on-its-line' => [
+                <<<'CODE'
+                <?php
+                #[A, // c
+                    B]
+                function foo() {}
+                CODE,
+                <<<'EXPECT'
+                <?php
+                #[A] // c
+                #[B]
+                function foo()
+                {
+                }
+
+                EXPECT,
+            ],
+            'multi-attribute-comments-after-each-comma' => [
+                <<<'CODE'
+                <?php
+                #[A, // c
+                    B, // d
+                    C]
+                function foo() {}
+                CODE,
+                <<<'EXPECT'
+                <?php
+                #[A] // c
+                #[B] // d
+                #[C]
+                function foo()
+                {
+                }
+
+                EXPECT,
+            ],
+            'multi-attribute-block-comment-ending-line-after-comma' => [
+                <<<'CODE'
+                <?php
+                #[A, /* c */
+                    B]
+                function foo() {}
+                CODE,
+                <<<'EXPECT'
+                <?php
+                #[A] /* c */
+                #[B]
+                function foo()
+                {
+                }
+
+                EXPECT,
+            ],
+            'multi-inline-attribute-comment-after-comma-stays-on-its-line' => [
+                <<<'CODE'
+                <?php
+                function foo(#[A, // c
+                    B] $bar) {}
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                function foo(
+                    #[A] // c
+                    #[B]
+                    $bar
+                )
+                {
+                }
+
+                EXPECT,
+            ],
+            'multi-inline-attribute-block-comment-ending-line-after-comma' => [
+                <<<'CODE'
+                <?php
+                function foo(#[A, /* c */
+                    B] $bar) {}
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                function foo(
+                    #[A] /* c */
+                    #[B]
+                    $bar
+                )
+                {
+                }
+
+                EXPECT,
+            ],
+            'multi-attribute-own-line-comment-goes-between' => [
+                <<<'CODE'
+                <?php
+                #[A,
+                    // c
+                    B]
+                function foo() {}
+                CODE,
+                <<<'EXPECT'
+                <?php
+                #[A]
+                // c
+                #[B]
+                function foo()
+                {
+                }
+
+                EXPECT,
+            ],
+            'multi-attribute-own-line-docblock-goes-between' => [
+                <<<'CODE'
+                <?php
+                #[A,
+                    /** d */
+                    B]
+                function foo() {}
+                CODE,
+                <<<'EXPECT'
+                <?php
+                #[A]
+                /** d */
+                #[B]
+                function foo()
+                {
+                }
+
+                EXPECT,
+            ],
+            'multi-attribute-comment-after-comma-and-own-line' => [
+                <<<'CODE'
+                <?php
+                #[A, // c
+                    // d
+                    B]
+                function foo() {}
+                CODE,
+                <<<'EXPECT'
+                <?php
+                #[A] // c
+                // d
+                #[B]
+                function foo()
+                {
+                }
+
+                EXPECT,
+            ],
+            'multi-attribute-own-line-comment-keeps-blank-lines' => [
+                <<<'CODE'
+                <?php
+                #[A,
+
+                    // c
+
+                    B]
+                function foo() {}
+                CODE,
+                <<<'EXPECT'
+                <?php
+                #[A]
+
+                // c
+
+                #[B]
+                function foo()
+                {
+                }
+
+                EXPECT,
+            ],
+            'multi-attribute-mid-line-comment-goes-between' => [
+                <<<'CODE'
+                <?php
+                #[A, /* c */ B]
+                function foo() {}
+                CODE,
+                <<<'EXPECT'
+                <?php
+                #[A]
+                /* c */ #[B]
+                function foo()
+                {
+                }
+
+                EXPECT,
+            ],
+            'multi-inline-attribute-own-line-comment-goes-between' => [
+                <<<'CODE'
+                <?php
+                function foo(#[A,
+                    // c
+                    B] $bar) {}
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                function foo(
+                    #[A]
+                    // c
+                    #[B] $bar
+                )
+                {
+                }
+
+                EXPECT,
+            ],
+            'multi-inline-attribute-comment-after-comma-and-own-line' => [
+                <<<'CODE'
+                <?php
+                function foo(#[A, // c
+                    // d
+                    B] $bar) {}
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                function foo(
+                    #[A] // c
+                    // d
+                    #[B] $bar
+                )
+                {
+                }
+
+                EXPECT,
+            ],
+            'multi-inline-attribute-mid-line-comment-goes-between' => [
+                <<<'CODE'
+                <?php
+                function foo(#[A, /* c */ B] $bar) {}
+                CODE,
+                <<<'EXPECT'
+                <?php
+
+                function foo(
+                    #[A] /* c */
+                    #[B]
+                    $bar
+                )
+                {
+                }
+
+                EXPECT,
+            ],
             'multi-attribute-trailing-comma-before-line-comment' => [
                 <<<'CODE'
                 <?php
