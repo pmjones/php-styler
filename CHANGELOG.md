@@ -2,7 +2,21 @@
 
 ## Unreleased
 
+### Changed (potentially breaking for everyone)
+
+- The styler refuses code that the running PHP cannot parse. It throws an
+  `Exception` with PHP's own message and line (for example, "PHP 8.4
+  cannot parse this code: syntax error, unexpected end of file on line
+  3"), and the commands report the file as failed and leave it as it is.
+  Before, the styler styled such code as best it could, which could print
+  odd or unstable output. Because the check uses the grammar of the PHP
+  that runs the styler, run it with a PHP at least as new as the syntax
+  the code uses (8.4 for property hooks, for example).
+
 ### Added
+
+- `Linter` checks code with PHP's own parser and throws an `Exception`
+  when PHP cannot parse it; `Styler` runs it before parsing.
 
 - `annotationScopes` format setting: a line in the scope of a tool's
   annotation is never split, and no brace is moved off it. Each annotation

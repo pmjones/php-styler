@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace PhpStyler\Rule\TokenRule;
 
 use PhpStyler\Rule\LineRule\RemoveTrailingBlankLines;
+use PhpStyler\SkipsNewerSyntax;
 use PhpStyler\Styler;
 use PhpStyler\TestFormat;
 use PhpStyler\Token\TNull;
@@ -13,6 +14,8 @@ use PHPUnit\Framework\TestCase;
 
 class NormalizeTypeOrderTest extends TestCase
 {
+    use SkipsNewerSyntax;
+
     /** @return array<string, array{0: string, 1: string}> */
     public static function provide() : array
     {
@@ -506,6 +509,8 @@ class NormalizeTypeOrderTest extends TestCase
     #[DataProvider('provide')]
     public function test(string $code, string $expect) : void
     {
+        $this->skipIfNewerSyntax($code);
+
         $styler = new Styler(
             new TestFormat(rules: [
                 InsertPublicVisibility::class,

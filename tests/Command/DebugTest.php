@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace PhpStyler\Command;
 
+use PhpStyler\Exception;
+
 class DebugTest extends CommandTestCase
 {
     public function testReturnsZeroForValidSource() : void
@@ -35,7 +37,7 @@ class DebugTest extends CommandTestCase
 
         $this->assertSame(1, $exit);
         $this->assertStringContainsString('Styling error', $out);
-        $this->assertStringContainsString('Unknown kind of colon', $out);
+        $this->assertStringContainsString('cannot parse this code', $out);
     }
 
     public function testRendersSourceContextAroundError() : void
@@ -52,9 +54,36 @@ class DebugTest extends CommandTestCase
         $out = (string) ob_get_clean();
 
         $this->assertSame(1, $exit);
-        $this->assertStringContainsString('Current token:', $out);
+        $this->assertStringContainsString("  3 > :\n", $out);
+        $this->assertStringNotContainsString('Current token:', $out);
+    }
+
+    public function testRendersParserDiagnostics() : void
+    {
+        $cmd = new Debug();
+
+        $e = new Exception(
+            'Unknown kind of colon',
+            debug: [
+                'line' => 3,
+                'pos' => 14,
+                'currentTokenText' => ':',
+                'currentTokenName' => ':',
+                'recentSourceText' => "echo 1;\n",
+                'upcomingSourceText' => "\necho 2;",
+            ],
+        );
+
+        $method = new \ReflectionMethod($cmd, 'renderError');
+
+        ob_start();
+        $method->invoke($cmd, '/some/file.php', "<?php\necho 1;\n:\necho 2;\n", $e);
+        $out = (string) ob_get_clean();
+
+        $this->assertStringContainsString("  3 > :\n", $out);
+        $this->assertStringContainsString("Current token:\n    \":\" (:)", $out);
         $this->assertStringContainsString('Source text before error:', $out);
-        $this->assertMatchesRegularExpression('/\d+\s+>\s/', $out);
+        $this->assertStringContainsString('Source text after error:', $out);
     }
 
     public function testRenderErrorWithEmptyDebugReturnsEarly() : void

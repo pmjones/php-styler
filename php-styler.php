@@ -14,6 +14,8 @@ return new Config(
         __DIR__ . '/tests/ExamplesTest.php',
         __DIR__ . '/tests/FilesTest.php',
         __DIR__ . '/tests/FormatStyleTest.php',
+        __DIR__ . '/tests/LinterTest.php',
+        __DIR__ . '/tests/SkipsNewerSyntax.php',
         __DIR__ . '/tests/SourceTest.php',
         __DIR__ . '/tests/SplitterTest.php',
         __DIR__ . '/tests/StylerTest.php',

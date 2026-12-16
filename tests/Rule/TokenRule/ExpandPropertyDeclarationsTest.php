@@ -5,12 +5,15 @@ namespace PhpStyler\Rule\TokenRule;
 
 use PhpStyler\Format\DeclarationFormat;
 use PhpStyler\Rule\LineRule\RemoveTrailingBlankLines;
+use PhpStyler\SkipsNewerSyntax;
 use PhpStyler\Styler;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class ExpandPropertyDeclarationsTest extends TestCase
 {
+    use SkipsNewerSyntax;
+
     /** @return array<string, array{0: string, 1: string}> */
     public static function provide() : array
     {
@@ -256,6 +259,8 @@ class ExpandPropertyDeclarationsTest extends TestCase
     #[DataProvider('provide')]
     public function test(string $code, string $expect) : void
     {
+        $this->skipIfNewerSyntax($code);
+
         $styler = new Styler(
             new DeclarationFormat(rules: [
                 ExpandPropertyDeclarations::class,

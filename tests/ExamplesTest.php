@@ -13,6 +13,8 @@ use PHPUnit\Framework\TestCase;
 
 class ExamplesTest extends TestCase
 {
+    use SkipsNewerSyntax;
+
     /** @return array<string, array{string}> */
     public static function provideExample() : array
     {
@@ -48,6 +50,7 @@ class ExamplesTest extends TestCase
     public function testExample(string $sourceFile) : void
     {
         $source = (string) file_get_contents($sourceFile);
+        $this->skipIfNewerSyntax($source);
         $actual = ($this->styler)($source);
         $this->assertSame($source, $actual);
     }

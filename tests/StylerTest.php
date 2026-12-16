@@ -18,6 +18,8 @@ use PHPUnit\Framework\TestCase;
 
 class StylerTest extends TestCase
 {
+    use SkipsNewerSyntax;
+
     /** @return array<string, array{0: string, 1: string}> */
     public static function provide() : array
     {
@@ -3767,6 +3769,7 @@ class StylerTest extends TestCase
     #[DataProvider('provide')]
     public function test(string $code, string $expect) : void
     {
+        $this->skipIfNewerSyntax($code);
         $actual = ($this->styler)($code);
         $this->assertSame($expect, $actual);
     }

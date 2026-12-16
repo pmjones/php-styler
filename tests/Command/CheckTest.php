@@ -86,7 +86,7 @@ class CheckTest extends CommandTestCase
 
         $this->assertSame(1, $exit);
         $this->assertStringContainsString('1 file failed', $out);
-        $this->assertStringContainsString('Unknown kind of colon', $out);
+        $this->assertStringContainsString('cannot parse this code', $out);
     }
 
     public function testSkipsCachedFiles() : void

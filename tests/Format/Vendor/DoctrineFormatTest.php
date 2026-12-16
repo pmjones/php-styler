@@ -3,12 +3,15 @@ declare(strict_types=1);
 
 namespace PhpStyler\Format\Vendor;
 
+use PhpStyler\SkipsNewerSyntax;
 use PhpStyler\Styler;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class DoctrineFormatTest extends TestCase
 {
+    use SkipsNewerSyntax;
+
     private Styler $styler;
 
     protected function setUp() : void
@@ -19,6 +22,7 @@ class DoctrineFormatTest extends TestCase
     #[DataProvider('provide')]
     public function test(string $code, string $expect) : void
     {
+        $this->skipIfNewerSyntax($code);
         $actual = ($this->styler)($code);
         $this->assertSame($expect, $actual);
     }

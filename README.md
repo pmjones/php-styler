@@ -48,24 +48,27 @@ PHP-Styler has no dependencies beyond PHP 8.1 itself (plus
 
 PHP-Styler uses a multi-stage pipeline to reformat PHP code:
 
-1. The *Parser* tokenizes PHP source code using PHP's built-in `PhpToken`
+1. The *Linter* checks the code with PHP's own parser, and refuses code
+   that the running PHP cannot parse.
+
+2. The *Parser* tokenizes PHP source code using PHP's built-in `PhpToken`
    lexer, then maps each token to a context-specific `AToken` subclass and
    applies *Styles* (spacing, line breaks, casing) from the *Format*.
 
-2. *Token Rules* transform the token stream — reordering modifiers, expanding
+3. *Token Rules* transform the token stream — reordering modifiers, expanding
    imports, adding braces to control structures, normalizing trailing commas,
    etc.
 
-3. The *Assembler* converts the styled token stream into a list of *Line*
+4. The *Assembler* converts the styled token stream into a list of *Line*
    objects, tracking indentation depth.
 
-4. The *Splitter* checks each line against the configured maximum line length,
+5. The *Splitter* checks each line against the configured maximum line length,
    splitting lines that are too long by applying split points in priority
    order.
 
-5. *Line Rules* make final adjustments (e.g., removing trailing blank lines).
+6. *Line Rules* make final adjustments (e.g., removing trailing blank lines).
 
-6. The lines are rendered back to text with the configured end-of-line string
+7. The lines are rendered back to text with the configured end-of-line string
    and indentation.
 
 ### Styling Examples

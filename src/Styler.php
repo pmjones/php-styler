@@ -13,6 +13,8 @@ use PhpStyler\Token\TPhpClosingTag;
 
 class Styler
 {
+    private Linter $linter;
+
     private Parser $parser;
 
     private Assembler $assembler;
@@ -37,6 +39,7 @@ class Styler
             $format->indentTab,
         );
 
+        $this->linter = new Linter();
         $this->parser = new Parser($format);
         $this->assembler = new Assembler($lineFactory);
         $this->splitter = new Splitter($lineFactory, $format->annotationScopes);
@@ -56,6 +59,7 @@ class Styler
 
     public function __invoke(string $code) : string
     {
+        ($this->linter)($code);
         $tokens = $this->parse($code);
         $tokens = $this->applyTokenRules($tokens);
         $lines = $this->assemble($tokens);

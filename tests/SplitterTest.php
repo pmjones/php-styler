@@ -1347,17 +1347,6 @@ class SplitterTest extends TestCase
 
                 EXPECT,
             ],
-            'unclosed-grouped-import-left-as-written' => [
-                <<<'CODE'
-                <?php
-                use Foo\{Bar, Baz
-                CODE,
-                <<<'EXPECT'
-                <?php
-                use Foo\{Bar, Baz
-
-                EXPECT,
-            ],
             'short-grouped-import-joins' => [
                 <<<'CODE'
                 <?php

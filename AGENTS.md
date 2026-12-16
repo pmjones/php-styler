@@ -24,14 +24,15 @@ PHP code formatter that parses source into custom token objects, applies transfo
 
 ### Pipeline
 
-`Styler::__invoke(string $code): string` runs 6 stages:
+`Styler::__invoke(string $code): string` runs 7 stages:
 
-1. **Parse** (`Parser`) — tokenizes PHP into `AToken` objects, tracking nesting and paren depth. The Parser also handles modifier ordering and missing-visibility insertion directly during tokenization (via `handleModifier()`, `atClassBody()`, `hasPrevVisibility()`), and always adds control structure braces. Token classes can detect abstract property hooks via nesting (`atNesting()`) and parsed-token inspection (`hasPrev()`, `getParsedAt()`), and reorder hook tokens at the closing brace (`swapParsedAt()`).
-2. **TokenRules** — `TokenRule` implementations transform the token array (e.g., `NormalizeImports`, `NormalizeTypeOrder`)
-3. **Assemble** (`Assembler`) — groups tokens into `Line` objects by indent level
-4. **Split** (`Splitter`) — enforces line-length limits via prioritized split points; runs `normalizeIndents` twice (before and after expansion). Every pass that breaks a line asks `Line::mayBreakAt()` first, which refuses to break a source line in the scope of a tool's annotation (the format's `annotationScopes`, matched by `Docblock::coversSameLine()` / `coversNextLine()`)
-5. **LineRules** — `LineRule` implementations transform lines (e.g., `MergeParenBrace`, `NormalizeMemberSpacing`)
-6. **Render** — each `Line` renders its tokens to string with indentation
+1. **Lint** (`Linter`) — refuses code that the running PHP cannot parse (PHP's own parser, via `PhpToken::tokenize()` with `TOKEN_PARSE`), throwing an `Exception` with PHP's message and line; every later stage only sees valid PHP
+2. **Parse** (`Parser`) — tokenizes PHP into `AToken` objects, tracking nesting and paren depth. The Parser also handles modifier ordering and missing-visibility insertion directly during tokenization (via `handleModifier()`, `atClassBody()`, `hasPrevVisibility()`), and always adds control structure braces. Token classes can detect abstract property hooks via nesting (`atNesting()`) and parsed-token inspection (`hasPrev()`, `getParsedAt()`), and reorder hook tokens at the closing brace (`swapParsedAt()`).
+3. **TokenRules** — `TokenRule` implementations transform the token array (e.g., `NormalizeImports`, `NormalizeTypeOrder`)
+4. **Assemble** (`Assembler`) — groups tokens into `Line` objects by indent level
+5. **Split** (`Splitter`) — enforces line-length limits via prioritized split points; runs `normalizeIndents` twice (before and after expansion). Every pass that breaks a line asks `Line::mayBreakAt()` first, which refuses to break a source line in the scope of a tool's annotation (the format's `annotationScopes`, matched by `Docblock::coversSameLine()` / `coversNextLine()`)
+6. **LineRules** — `LineRule` implementations transform lines (e.g., `MergeParenBrace`, `NormalizeMemberSpacing`)
+7. **Render** — each `Line` renders its tokens to string with indentation
 
 ### Key Directories
 
@@ -64,7 +65,8 @@ PHP code formatter that parses source into custom token objects, applies transfo
 - `tests/Token/` — data-driven token parsing tests extending `TTestCase`; plus `T*DefensiveTest.php` standalone tests that manufacture pathological parser state to exercise invariant-violation paths.
 - `tests/Rule/` — rule-specific tests with custom format; several include "resilience" tests that feed hand-built malformed token streams to verify rules don't crash on corrupt input from upstream rules.
 - `tests/Format/` — format-level tests, including vendor format tests in `tests/Format/Vendor/` (Doctrine, Percs30, Symfony).
-- `tests/ParserInvariantsTest.php` and `tests/ParserResilienceTest.php` — parser safety nets: the first synthesizes pathological stack states; the second feeds invalid PHP that PHP itself rejects, verifying the styler fails loud with a diagnosable message rather than producing silently-wrong output.
+- `tests/ParserInvariantsTest.php` and `tests/ParserResilienceTest.php` — parser safety nets: the first synthesizes pathological stack states; the second feeds invalid PHP straight to the `Parser` (the `Styler` refuses it at the `Linter`), verifying the parser fails loud with a diagnosable message rather than producing silently-wrong output.
+- The `Linter` uses the running PHP's grammar, so a test whose code needs newer syntax than PHP 8.1 calls `skipIfNewerSyntax()` from `tests/SkipsNewerSyntax.php`; PHP 8.4 runs every case.
 
 ## Working in This Codebase
 

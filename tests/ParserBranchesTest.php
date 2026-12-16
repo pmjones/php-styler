@@ -9,6 +9,8 @@ use PHPUnit\Framework\TestCase;
 
 class ParserBranchesTest extends TestCase
 {
+    use SkipsNewerSyntax;
+
     /** @return array<string, array{0: string, 1: string}> */
     public static function provide() : array
     {
@@ -176,23 +178,6 @@ class ParserBranchesTest extends TestCase
                     $b = 1;
                 } ?>
                 <?php $c = ($d);
-
-                EXPECT,
-            ],
-            'closing-tag-before-html-keeps-the-html-in-invalid-do-while' => [
-                <<<'CODE'
-                <?php
-                do $a++ ?>
-
-                <?php while ($b);
-                CODE,
-                <<<'EXPECT'
-                <?php
-                do {
-                    $a ++;
-                } ?>
-
-                <?php while ($b);
 
                 EXPECT,
             ],
@@ -482,22 +467,6 @@ class ParserBranchesTest extends TestCase
                     }
                 } else {
                     $d = ($e);
-                }
-
-                EXPECT,
-            ],
-            'nested-braceless-outer-function-def' => [
-                <<<'CODE'
-                <?php
-                if ($a) function foo() { echo 1; }
-                CODE,
-                <<<'EXPECT'
-                <?php
-                if ($a) {
-                    function foo()
-                    {
-                        echo 1;
-                    }
                 }
 
                 EXPECT,
@@ -1674,6 +1643,7 @@ class ParserBranchesTest extends TestCase
     #[DataProvider('provide')]
     public function test(string $code, string $expect) : void
     {
+        $this->skipIfNewerSyntax($code);
         $styler = new Styler(
             new TestFormat(rules: [RemoveTrailingBlankLines::class]),
         );
@@ -2365,6 +2335,26 @@ class ParserBranchesTest extends TestCase
             ];
         }
 
+        return $cases;
+    }
+
+    #[DataProvider('provideClosingTagEndsStatement')]
+    public function testClosingTagEndsStatement(string $template) : void
+    {
+        $styler = new Styler(
+            new TestFormat(rules: [RemoveTrailingBlankLines::class]),
+        );
+        $semicolon = $styler(str_replace('{end}', '; ?>', $template));
+        $this->assertSame(1, substr_count($semicolon, '; ?>'));
+        $expect = str_replace('; ?>', ' ?>', $semicolon);
+        $this->assertSame($expect, $styler(str_replace('{end}', ' ?>', $template)));
+    }
+
+    /** @return array<string, array{0: string}> */
+    public static function provideClosingTagEndsMember() : array
+    {
+        $cases = [];
+
         $members = [
             'abstract class A' => [
                 'const B = 1, C = 2',
@@ -2396,7 +2386,7 @@ class ParserBranchesTest extends TestCase
             foreach ($list as $member) {
                 $close = str_contains($member, '{') ? ' }' : '';
                 $cases["{$declaration} {$member}"] = [
-                    "<?php\n{$declaration}\n{\n    {$member}{end}\n<?php{$close}\n}\n\n\$c = (\$d);\n",
+                    "<?php\n{$declaration}\n{\n    {$member}{end}{$close}\n}\n\n\$c = (\$d);\n",
                 ];
             }
         }
@@ -2404,16 +2394,19 @@ class ParserBranchesTest extends TestCase
         return $cases;
     }
 
-    #[DataProvider('provideClosingTagEndsStatement')]
-    public function testClosingTagEndsStatement(string $template) : void
+    #[DataProvider('provideClosingTagEndsMember')]
+    public function testClosingTagEndsMember(string $template) : void
     {
+        $this->skipIfNewerSyntax(str_replace('{end}', ';', $template));
         $styler = new Styler(
             new TestFormat(rules: [RemoveTrailingBlankLines::class]),
         );
-        $semicolon = $styler(str_replace('{end}', '; ?>', $template));
-        $this->assertSame(1, substr_count($semicolon, '; ?>'));
-        $expect = str_replace('; ?>', ' ?>', $semicolon);
-        $this->assertSame($expect, $styler(str_replace('{end}', ' ?>', $template)));
+        $tagged = $styler(str_replace('{end}', " ?>\n<?php", $template));
+        $this->assertSame(1, substr_count($tagged, " ?>\n<?php"));
+        $this->assertSame(
+            $styler(str_replace('{end}', ';', $template)),
+            $styler(str_replace(" ?>\n<?php", ';', $tagged)),
+        );
     }
 
     #[DataProvider('provideClosingTagBeforeContinuation')]
