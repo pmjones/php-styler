@@ -158,7 +158,22 @@ return new Config(
 
 Rules passed via the constructor are merged with the Format's existing rules.
 If a rule class already exists in the Format's defaults, the passed arguments
-replace its arguments.
+replace its arguments; otherwise the rule runs after the Format's own rules. To
+run a rule first, as `ConvertLongTypeNames` needs, put it at the front of the
+Format's `rules` property instead:
+
+```php
+use PhpStyler\Format\DeclarationFormat;
+use PhpStyler\Rule\TokenRule;
+
+$format = new DeclarationFormat();
+$format->rules = [TokenRule\ConvertLongTypeNames::class => []] + $format->rules;
+
+return new Config(
+    files: new Files(__DIR__ . '/src'),
+    format: $format,
+);
+```
 
 Available rules:
 
@@ -166,6 +181,7 @@ Available rules:
 |---|---|
 | `CollapseEmptyBody` | Collapse empty method/function bodies to `{}` on one line |
 | `ConvertFromYodaConditions` | Convert `null === $x` to `$x === null` |
+| `ConvertLongTypeNames` | Convert `integer`, `double`, `real`, and `boolean` in types to `int`, `float`, and `bool`; PHP reads them as class names, so this changes what the code means; run it first |
 | `ConvertToShortArraySyntax` | Convert `array()` to `[]` |
 | `ConvertToShortListSyntax` | Convert `list()` to `[]` |
 | `ConvertToYodaConditions` | Convert `$x === null` to `null === $x` |

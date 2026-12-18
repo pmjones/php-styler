@@ -13,7 +13,28 @@
   that runs the styler, run it with a PHP at least as new as the syntax
   the code uses (8.4 for property hooks, for example).
 
+- `integer`, `double`, `real`, and `boolean` stay as written in type
+  declarations. PHP reads them there as class names, not as `int`,
+  `float`, and `bool`, but every format printed them as the scalar types,
+  which changed what the code means: a parameter typed with an imported
+  `Integer` class came out as `int`, and its import was dropped as unused.
+  To keep converting them, add the new `ConvertLongTypeNames` rule ahead
+  of the format's other rules (see Added).
+
 ### Added
+
+- `ConvertLongTypeNames` token rule, in no format by default: prints
+  `integer`, `double`, `real`, and `boolean` in a type declaration as
+  `int`, `float`, `float`, and `bool`, except where only a class may go
+  (a `catch` type or a member of an intersection type). It changes what
+  the code means, so add it only when those words never name a class in
+  your code. List it before `NormalizeImports` and `NormalizeTypeOrder`,
+  or the output changes again on the next run:
+
+  ```php
+  $format = new DeclarationFormat();
+  $format->rules = [ConvertLongTypeNames::class => []] + $format->rules;
+  ```
 
 - `Linter` checks code with PHP's own parser and throws an `Exception`
   when PHP cannot parse it; `Styler` runs it before parsing.

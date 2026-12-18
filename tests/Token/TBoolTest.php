@@ -36,7 +36,7 @@ class TBoolTest extends TTestCase
                     TFunction::class,
                     TFunctionName::class,
                     TParamsOpeningParen::class,
-                    TBool::class,
+                    TUnqualifiedName::class,
                     TVariable::class,
                     TParamsClosingParen::class,
                     TFunctionOpeningBrace::class,

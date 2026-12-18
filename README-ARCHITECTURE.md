@@ -337,9 +337,9 @@ applies them in declared order.
 
 - *Source normalization:* RemoveBom, ExpandGroupedImports,
   ExpandPropertyDeclarations, ExpandConstDeclarations
-- *Syntax conversion:* ConvertVarToPublic, InsertPublicVisibility,
-  NormalizeModifierOrder, ConvertToShortArraySyntax, ConvertToShortListSyntax,
-  RemovePhpClosingTag, RemoveRepeatedSemicolons
+- *Syntax conversion:* ConvertLongTypeNames, ConvertVarToPublic,
+  InsertPublicVisibility, NormalizeModifierOrder, ConvertToShortArraySyntax,
+  ConvertToShortListSyntax, RemovePhpClosingTag, RemoveRepeatedSemicolons
 - *Paren manipulation:* RemoveLanguageConstructParens,
   RemoveEmptyAnonymousClassParens, RemoveEmptyAttributeParens, InsertNewParens
 - *Existing:* NormalizeImports, NormalizeTypeOrder, MergeParenBracket,

@@ -3,6 +3,10 @@ declare(strict_types=1);
 
 namespace PhpStyler\Token;
 
+use PhpStyler\Format\DeclarationFormat;
+use PhpStyler\Styler;
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class TStringTest extends TTestCase
 {
     /**
@@ -174,5 +178,41 @@ class TStringTest extends TTestCase
                 ],
             ],
         ];
+    }
+
+    /** @return array<string, array{0: string}> */
+    public static function provideScalarAliasName() : array
+    {
+        return [
+            'integer' => ['Integer'],
+            'double' => ['Double'],
+            'real' => ['Real'],
+            'boolean' => ['Boolean'],
+        ];
+    }
+
+    #[DataProvider('provideScalarAliasName')]
+    public function testScalarAliasNameStaysAClassName(string $name) : void
+    {
+        $code = <<<CODE
+        <?php
+        namespace Foo;
+
+        use Bar\\{$name};
+
+        class Baz
+        {
+            public {$name} \$a;
+
+            public function qux({$name} \$b) : ?{$name}
+            {
+                return \$b;
+            }
+        }
+
+        CODE;
+
+        $styler = new Styler(new DeclarationFormat());
+        $this->assertSame($code, $styler($code));
     }
 }

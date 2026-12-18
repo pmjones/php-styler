@@ -52,19 +52,6 @@ class TString extends AToken implements AType
             default => null,
         };
 
-        if (
-            $prev instanceof ATypeOpener
-            || $prev instanceof ATypeContinuation
-            || $prev instanceof AModifier
-        ) {
-            $parseClass ??= match ($text) {
-                'integer' => TInt::class,
-                'double', 'real' => TFloat::class,
-                'boolean' => TBool::class,
-                default => null,
-            };
-        }
-
         if ($parseClass) {
             $parser->parse($source, $parseClass);
             return;

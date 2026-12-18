@@ -337,8 +337,6 @@ These normalizations are always applied regardless of format:
 - Empty parentheses are removed from anonymous classes and attributes
 - Leading backslashes are removed from imports
 - `!=` is always used instead of `<>`
-- Long type names are converted to short (`boolean` to `bool`, `integer` to
-  `int`, `double` to `float`)
 - Native function names are lowercased
 
 ### Default Line Length
