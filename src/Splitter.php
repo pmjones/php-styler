@@ -91,7 +91,7 @@ class Splitter
 
             foreach ($this->splitLine($line, count($pendingClosers)) as $piece) {
                 $first = $piece->firstContentToken();
-                $at = $was[$first?->splObjectId()] ?? $indent;
+                $at = $was[$first?->splObjectId() ?? -1] ?? $indent;
                 $shift = $this->shiftOf(end($open) ?: null, $before, $after);
                 $piece->indent += $at - $start + $shift;
                 $level = $piece->indent;
@@ -817,7 +817,7 @@ class Splitter
 
             for ($i = $index; $i <= $last; $i ++) {
                 foreach ($lines[$i]->getTokens() as $token) {
-                    $closerId = $token->closingToken?->splObjectId();
+                    $closerId = $token->closingToken?->splObjectId() ?? -1;
                     $last = max($last, $tokenLineMap[$closerId] ?? $i);
                 }
             }
