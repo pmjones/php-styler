@@ -2,260 +2,115 @@
 
 ## 0.23.0
 
-- **Styled a corpus of real-world code.** Ran the Declaration, PER-CS 3.0,
-  Doctrine, and Symfony formats over 149,454 unique PHP files from
-  open-source projects and fixed what that turned up: crashes, output PHP
-  could not parse, output that changed again on a second run, and changes
-  in meaning. The styler now refuses code that PHP cannot parse (see
-  below) instead of styling it as best it can.
-
-- **Parsing.** DNF types, `static` in nullable and union types, by-reference
-  parameters after literal types, `instanceof static`, property hooks on
-  promoted parameters and in anonymous classes, anonymous-class arguments,
-  interfaces and trait uses, closures that return by reference,
-  first-class callables, keywords used as names, goto labels, heredocs,
-  and explicit interpolation all parse and print correctly.
-
-- **Closing tags and templates.** A closing tag ends whatever statement a
-  semicolon would, including braceless bodies, case labels, `do`-`while`
-  and `declare`; HTML at the end of a file is left as written.
-
-- **Comments.** Comments stay where they were written: after a comma in an
-  attribute group or trait use, inside import groups and with imports
-  dropped as unused, in empty bodies, beside Yoda operands, and before a
-  closing tag.
-
-- **Line splitting.** Lines that a later pass leaves over the limit are
-  split again; the pieces of a split statement indent from the bracket
-  each one starts in; nothing inside a string is split; a line that a
-  tool's annotation covers (PHPStan, PHPUnit coverage, PHPCS) is kept
-  whole; and a long grouped import splits one import to a line.
-
-- **Blank lines.** Blank lines around a split statement go only between
-  statements, and none go right inside brackets, between a header and its
-  brace, or before a docblock inside a list or a statement.
-
-- **PHP 8.5 and 8.6.** CI now tests PHP 8.1 through 8.6 on Linux and
-  Windows, and fails on any deprecation; styling on PHP 8.5 no longer
-  prints a deprecation notice for a `null` array key in the line splitter.
+- Styled 149,454 real-world PHP files in the Declaration, PER-CS 3.0,
+  Doctrine, and Symfony formats, and fixed the crashes, invalid or unstable
+  output, and changes in meaning that turned up.
+- Parsing fixes: DNF types, `static` in nullable and union types,
+  by-reference parameters after literal types, `instanceof static`,
+  property hooks on promoted parameters and in anonymous classes,
+  anonymous-class arguments, interfaces, and trait uses, closures that
+  return by reference, first-class callables, keywords used as names, goto
+  labels, heredocs, and explicit interpolation.
+- A closing tag ends whatever statement a semicolon would; HTML at the end
+  of a file is left as written.
+- Comments stay where they were written, including in attribute groups,
+  trait uses, import groups, empty bodies, and Yoda conditions.
+- Lines left over the limit are split again, split pieces indent from
+  their bracket, strings are never split, lines a tool's annotation covers
+  stay whole, and long grouped imports split one import to a line.
+- Blank lines around a split statement go only between statements.
+- CI tests PHP 8.1 through 8.6 and fails on any deprecation.
 
 ### Changed (potentially breaking for everyone)
 
-- The styler refuses code that the running PHP cannot parse. It throws an
-  `Exception` with PHP's own message and line (for example, "PHP 8.4
-  cannot parse this code: syntax error, unexpected end of file on line
-  3"), and the commands report the file as failed and leave it as it is.
-  Before, the styler styled such code as best it could, which could print
-  odd or unstable output. Because the check uses the grammar of the PHP
-  that runs the styler, run it with a PHP at least as new as the syntax
-  the code uses (8.4 for property hooks, for example).
-
-- `integer`, `double`, `real`, and `boolean` stay as written in type
-  declarations. PHP reads them there as class names, not as `int`,
-  `float`, and `bool`, but every format printed them as the scalar types,
-  which changed what the code means: a parameter typed with an imported
-  `Integer` class came out as `int`, and its import was dropped as unused.
-  To keep converting them, add the new `ConvertLongTypeNames` rule ahead
-  of the format's other rules (see Added).
+- The styler refuses code that the running PHP cannot parse, reporting
+  PHP's message and line and leaving the file as it is. Run it on a PHP at
+  least as new as the syntax your code uses.
+- `integer`, `double`, `real`, and `boolean` in types stay as written, as
+  PHP reads them as class names; to convert them, use
+  `ConvertLongTypeNames`.
 
 ### Added
 
-- `ConvertLongTypeNames` token rule, in no format by default: prints
-  `integer`, `double`, `real`, and `boolean` in a type declaration as
-  `int`, `float`, `float`, and `bool`, except where only a class may go
-  (a `catch` type or a member of an intersection type). It changes what
-  the code means, so add it only when those words never name a class in
-  your code. List it before `NormalizeImports` and `NormalizeTypeOrder`,
-  or the output changes again on the next run:
+- `ConvertLongTypeNames` rule, in no format: converts `integer`,
+  `double`, `real`, and `boolean` in types to `int`, `float`, and `bool`.
+  It changes what the code means. List it first:
 
   ```php
-  $format = new DeclarationFormat();
   $format->rules = [ConvertLongTypeNames::class => []] + $format->rules;
   ```
 
-- `Linter` checks code with PHP's own parser and throws an `Exception`
-  when PHP cannot parse it; `Styler` runs it before parsing.
-
-- `annotationScopes` format setting: a line in the scope of a tool's
-  annotation is never split, and no brace is moved off it. Each annotation
-  maps to `'same_line'` (the line it ends) and/or `'next_line'` (the line
-  after it, when it stands alone). Defaults cover the PHPStan, PHPUnit
-  coverage and PHPCS ignores; pass `annotationScopes` to a format's
-  constructor to add or change one, or map one to `[]` to turn it off.
-
-- `Parser::followsOperand()` and the `AnOperandEnd` marker interface tell
-  whether the last token ends an operand, which decides whether a `[` or
-  `(` after it indexes or calls, and whether a sign, `++`, or `--` after it
-  is binary or postfix. `AnExpressionClosingBrace` now extends
-  `AnOperandEnd`.
-
-- `TBlankLine::mayFollow()` tells whether a blank line may come after a
-  run of tokens (not after another blank line, nor after an opening brace
-  or colon); the parser and the token rules that add blank lines all ask
-  it, and token rules add one with `TBlankLine::appendTo()`. Line rules
-  make a blank line with `Line::blank()`.
-
-- `Source::hasContentAhead()` tells whether anything but whitespace comes
-  after the current token: code, a comment, a tag, or inline HTML. Use it
-  to ask whether anything follows; `Source::peek()` passes over comments
-  and opening tags to find the next token of code.
-
-- `Parser::statementEnd()` names the token that ends the statement at the
-  current nesting. A semicolon parses it; a closing tag, which ends the
-  statement in its place, calls its `close()` from the new `AStatementEnd`
-  interface, which closes the statement's nesting and prints nothing.
-
-- `AToken::isContinuedBy()` tells whether the code after a structure's
-  closing brace goes on with it (`else` after `if`, `catch` after `try`,
-  `while` after `do`), and the `ABracelessOwner` marker names the
-  structures whose body may go without braces.
-
-- `Parser::closeBody()` and `Parser::closeStatementBody()` close a braced
-  body for a closing-brace token; the second also ends the braceless body
-  the statement makes up, if any.
-
-- `Parser::beginBody()` decides, after a control structure's header,
-  whether its body gets braces.
-
-- `APhpClosingTag` is the base of `TPhpClosingTag` and
-  `TPhpClosingTagContinuation`. Its `$statementEnd` holds the end token of
-  the statement the tag ends, as a semicolon there would have parsed, and
-  `RemovePhpClosingTag` puts that token in the tag's place instead of a
-  plain `TSemicolon`. `Parser::newToken()` makes a styled token without
-  adding it.
-
-- `AMemberNormalizer::memberEndings()` gives the line each member of a
-  class body ends on and the token that closes it, taking a closing tag
-  as the statement end it stands in for; `NormalizeMemberOrder` and
-  `NormalizeMemberSpacing` both use it.
+- `annotationScopes` format setting: lines a tool's annotation covers
+  (PHPStan, PHPUnit coverage, and PHPCS by default) are never split.
+- `Linter`, which `Styler` runs before parsing.
+- For extenders: `Parser::followsOperand()`, `statementEnd()`,
+  `closeBody()`, `closeStatementBody()`, `beginBody()`, and `newToken()`;
+  `Source::hasContentAhead()`; `AToken::isContinuedBy()`;
+  `TBlankLine::mayFollow()` and `appendTo()`; `Line::blank()`;
+  `AMemberNormalizer::memberEndings()`; and `AnOperandEnd`,
+  `AStatementEnd`, `ABracelessOwner`, and `APhpClosingTag`.
 
 ### Renamed (potentially breaking for custom styles and library extenders)
 
 - `Rule\LineRule\NormalizeTrailingCommas` is now
-  `Rule\TokenRule\NormalizeTrailingCommas`; rename it in custom `rules`.
-
+  `Rule\TokenRule\NormalizeTrailingCommas`.
 - `TAnonymousOpeningBrace` and `TAnonymousClosingBrace` are now
-  `TAnonymousClassOpeningBrace` and `TAnonymousClassClosingBrace`; closures
-  use the new `TAnonymousFunctionOpeningBrace` and
-  `TAnonymousFunctionClosingBrace`. Re-key custom styles.
+  `TAnonymousClassOpeningBrace` and `TAnonymousClassClosingBrace`;
+  closures use the new `TAnonymousFunctionOpeningBrace` and
+  `TAnonymousFunctionClosingBrace`.
 
 ### Removed (potentially breaking for library extenders)
 
-- `Parser::isPrevStaticPropertyAccess()`; use `Parser::followsChainLink()`
-
-- `Line::$wasSplit`; use `Line::source()`
-
-- `AStatementNesting`; a closing tag now ends whatever statement a
-  semicolon would, through `Parser::statementEnd()`
-
-- The classes that closed a braceless body by owner: `TContinuationBraceless`,
-  `TIfContinuationBraceless`, `TElseifContinuationBraceless`, and the
-  `T*ClosingBraceless` for `declare`, `do`, `else`, `elseif`, `for`,
-  `foreach`, `if` and `while`, with their styles. A braceless body now ends
-  through `TClosingBrace`, as a braced one does.
-
-- The `CLOSING_BRACELESS` and `CONTINUATION_BRACELESS` token constants,
-  their `Nesting` properties and `NestingStack` getters, and
+- `Parser::isPrevStaticPropertyAccess()`; use `Parser::followsChainLink()`.
+- `Line::$wasSplit`; use `Line::source()`.
+- `AStatementNesting`; use `Parser::statementEnd()`.
+- The `*ContinuationBraceless` and `*ClosingBraceless` token classes, the
+  `CLOSING_BRACELESS` and `CONTINUATION_BRACELESS` constants and their
+  `Nesting` and `NestingStack` accessors, and
   `Parser::continuesBracelessIf()`; implement `ABracelessOwner` and
-  `isContinuedBy()` instead.
+  `isContinuedBy()`.
 
 ### Changed (potentially breaking for library extenders)
 
-- A token's `END_SEMICOLON` must name a class that implements
-  `AStatementEnd`; move the nesting work of its `parse()` into `close()`.
-
-- `Line::collectExpansionPairs()`: each pair is now `[$openerPos,
-  $closerPos]`, without the opener's `int $argCount`; pass the opener to
-  the new `Line::isExpandedInside()` instead
-
-- `Line::slice()` takes a fourth argument, `bool $isExpanded`, which
-  sets the new line's `isExpanded` (it was always `false`)
-
-- `ASplittable::ELEMENT_BRACKET` is now 400 (was 180); the new
-  `ASplittable::DEFERRED` ranks splits inside `->{...}` and `::{...}` after
-  those outside.
-
-- `AMemberNormalizer` now implements `apply()`; subclasses implement
-  `normalizeRegion(array $lines, array $region)` instead.
-
-- A `TPhpOpeningTagContinuation` that starts its own line no longer ends
-  in its line break; a `TLineBreak` follows it, as one follows a
-  `TPhpOpeningTag`.
-
-- `AToken::isOpener()` is false for a bracket inside a string, and
-  `Line::getTopLevelTokens()` leaves out every token inside a string; the
-  `Assembler` marks those tokens with the new `AToken::$interpolated`.
-
-- `TImplementsComma` extends `AToken`, not `ASplittableComma`, so the
-  splitter no longer breaks a line at it as a list comma; it adds its own
-  split point, except in an anonymous class.
-
-- A `TInlineHtml` that holds only a byte-order mark is ignorable, so
-  `Parser::getPrevParsed()` passes over it as it passes over the opening
-  tag.
-
-- `AUseGroupOpener` is an abstract class that extends `ACommaListOpener`,
-  not an interface. The braces of an import group are now a nesting pair,
-  so the line splitter expands a long group one import to a line, as it
-  expands an array.
+- `END_SEMICOLON` must name an `AStatementEnd`; move its nesting work into
+  `close()`.
+- `Line::collectExpansionPairs()` pairs no longer carry `$argCount`; use
+  `Line::isExpandedInside()`.
+- `Line::slice()` takes a fourth argument, `bool $isExpanded`.
+- `ASplittable::ELEMENT_BRACKET` is now 400 (was 180); added
+  `ASplittable::DEFERRED`.
+- `AMemberNormalizer` subclasses implement `normalizeRegion()`, not
+  `apply()`.
+- A `TPhpOpeningTagContinuation` on its own line is followed by a
+  `TLineBreak` instead of ending in one.
+- Brackets inside strings are not openers, and
+  `Line::getTopLevelTokens()` skips tokens inside strings
+  (`AToken::$interpolated`).
+- `TImplementsComma` extends `AToken`, not `ASplittableComma`.
+- A `TInlineHtml` holding only a byte-order mark is ignorable.
+- `AUseGroupOpener` is an abstract class extending `ACommaListOpener`.
 
 ### Changed (potentially breaking for custom styles)
 
-- An empty body (`if ($a);`, `else;`, or a `for`, `foreach`, `if`,
-  `elseif`, or `else` that a closing tag ends) no longer gets braces, as
-  an empty `while`, `for`, `foreach`, or `declare` body already did. Its
-  semicolon is the new `TIfEndSemicolon`, `TElseifEndSemicolon`, or
-  `TElseEndSemicolon`. An empty body that an `else`, `elseif`, or a `do`'s
-  `while` goes on from keeps its braces.
-
-- A style set on a token class now applies to the classes that extend it,
-  key by key, except where a style on the nearer class sets the same key
-  (to `null`, if need be). A style on `TFunction` or `TFunctionName`, for
-  example, now reaches magic methods (`TMagicMethod`, `TMagicMethodName`)
-  as well. The built-in formats print as before.
-
-- An own-line docblock that leads an element of an array, argument or
-  parameter list, or match is now a `TDocCommentInList`, with no blank line
-  before it. It extends `TDocComment`, so styles keyed on `TDocComment`
-  reach it only for the keys its own style leaves unset.
-
-- An own-line docblock inside a statement, as between the links of a
-  chain or after an attribute, is now a `TDocCommentInStatement`, with a
-  line break but no blank line before it. It extends `TDocComment`, so
-  styles keyed on `TDocComment` reach it only for the keys its own style
-  leaves unset.
-
-- `blankLineBefore` applies to a token only where it starts a statement
-  after the start of the code, the end of a statement, or a goto label:
-  not where it goes on with an expression (`$x = yield $y`,
-  `$a ?? throw new E()`), nor first in a block after a comment. Comments
+- An empty body (`if ($a);`, `else;`) no longer gets braces unless an
+  `else`, `elseif`, or `while` follows; its semicolon is the new
+  `TIfEndSemicolon`, `TElseifEndSemicolon`, or `TElseEndSemicolon`.
+- A style on a token class now applies to its subclasses, key by key;
+  the built-in formats print as before.
+- Own-line docblocks in lists are `TDocCommentInList`, and inside
+  statements `TDocCommentInStatement`, with no blank line before.
+- `blankLineBefore` applies only where a token starts a statement; comments
   still take it anywhere.
-
-- After a ternary or arrow function, the semicolon that ends a property,
-  enum case, property hook, `for` clause, `echo`, or `static` declaration
-  is now that statement's own (`TPropertyEndSemicolon`,
-  `TEnumCaseEndSemicolon`, `TPropertyHookGetSemicolon`, `TForSemicolon`,
-  `TEchoEndSemicolon`, and so on), not a `TTernaryEndSemicolon`,
-  `TElvisEndSemicolon`, or `TFnEndSemicolon`.
-
-- A comma inside an import group (`use Foo\{Bar, Baz}`) is now a
-  `TUseGroupComma`, which extends `ASplittableComma`; `TUseComma` keeps
-  the commas of `use Foo, Bar`. A `function` or `const` before one item of
-  a group no longer changes how the later items parse: in
-  `use Foo\{function bar, Baz}`, `Baz` is a `TUnqualifiedName` and the
-  group closes with a `TUseClosingBrace`.
-
-- In an attribute group split apart (`#[Foo, Bar]` to `#[Foo] #[Bar]`),
-  each name after the first is now a `TUnqualifiedName`, as the first one
-  is, not a `TUnknownString` or, before arguments, a `TFunctionCallName`.
-  The name of a native function there keeps its case: `#[Foo, Assert(1)]`
-  no longer prints `#[assert(1)]`.
+- After a ternary or arrow function, a statement ends with its own
+  semicolon class (`TPropertyEndSemicolon` and so on), not
+  `TTernaryEndSemicolon`, `TElvisEndSemicolon`, or `TFnEndSemicolon`.
+- Commas in import groups are `TUseGroupComma`.
+- Names after the first in a split attribute group are `TUnqualifiedName`.
 
 ### Changed (potentially breaking for custom formats)
 
-- Blank lines around split statements now come from the
-  `InsertBlankLinesAroundSplits` line rule, not the Splitter; a custom
-  format that overrides `$rules` must list it to keep them.
+- Blank lines around split statements come from the
+  `InsertBlankLinesAroundSplits` line rule; a custom `$rules` must list it.
 
 ## 0.22.0
 
