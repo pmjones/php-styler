@@ -1,6 +1,39 @@
 # Change Log
 
-## Unreleased
+## 0.23.0
+
+- **Styled a corpus of real-world code.** Ran the Declaration, PER-CS 3.0,
+  Doctrine, and Symfony formats over 149,454 unique PHP files from
+  open-source projects and fixed what that turned up: crashes, output PHP
+  could not parse, output that changed again on a second run, and changes
+  in meaning. The styler now refuses code that PHP cannot parse (see
+  below) instead of styling it as best it can.
+
+- **Parsing.** DNF types, `static` in nullable and union types, by-reference
+  parameters after literal types, `instanceof static`, property hooks on
+  promoted parameters and in anonymous classes, anonymous-class arguments,
+  interfaces and trait uses, closures that return by reference,
+  first-class callables, keywords used as names, goto labels, heredocs,
+  and explicit interpolation all parse and print correctly.
+
+- **Closing tags and templates.** A closing tag ends whatever statement a
+  semicolon would, including braceless bodies, case labels, `do`-`while`
+  and `declare`; HTML at the end of a file is left as written.
+
+- **Comments.** Comments stay where they were written: after a comma in an
+  attribute group or trait use, inside import groups and with imports
+  dropped as unused, in empty bodies, beside Yoda operands, and before a
+  closing tag.
+
+- **Line splitting.** Lines that a later pass leaves over the limit are
+  split again; the pieces of a split statement indent from the bracket
+  each one starts in; nothing inside a string is split; a line that a
+  tool's annotation covers (PHPStan, PHPUnit coverage, PHPCS) is kept
+  whole; and a long grouped import splits one import to a line.
+
+- **Blank lines.** Blank lines around a split statement go only between
+  statements, and none go right inside brackets, between a header and its
+  brace, or before a docblock inside a list or a statement.
 
 ### Changed (potentially breaking for everyone)
 
