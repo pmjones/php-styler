@@ -53,7 +53,7 @@ PHP code formatter that parses source into custom token objects, applies transfo
 - 4-space indentation, LF line endings
 - PHPStan level max (covers `src/` and `tests/`, excludes `tests/Examples/`)
 - The project formats its own source code with its own tool
-- CI runs on Linux and Windows, PHP 8.1 through 8.4 (`.github/workflows/ci.yml`)
+- CI runs on Linux and Windows, PHP 8.1 through 8.6 (`.github/workflows/ci.yml`)
 
 ## Testing
 

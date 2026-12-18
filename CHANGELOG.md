@@ -35,6 +35,10 @@
   statements, and none go right inside brackets, between a header and its
   brace, or before a docblock inside a list or a statement.
 
+- **PHP 8.5 and 8.6.** CI now tests PHP 8.1 through 8.6 on Linux and
+  Windows, and styling on PHP 8.5 no longer prints a deprecation notice
+  for a `null` array key in the line splitter.
+
 ### Changed (potentially breaking for everyone)
 
 - The styler refuses code that the running PHP cannot parse. It throws an
