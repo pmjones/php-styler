@@ -57,7 +57,7 @@ PHP code formatter that parses source into custom token objects, applies transfo
 
 ## Testing
 
-- PHPUnit 11, config in `phpunit.xml`, bootstrap in `phpunit.php`
+- PHPUnit 11, config in `phpunit.xml`, bootstrap in `phpunit.php`; `failOnDeprecation` is on, so a deprecation on any PHP version fails the suite
 - Test namespace: `PhpStyler\` maps to `tests/` via autoload-dev
 - Line coverage is at 100% and should stay there — the campaign behind the surviving `@codeCoverageIgnore` markers preferred real tests over annotations where possible; see `tests/Token/T*DefensiveTest.php`, `tests/ParserInvariantsTest.php`, and `tests/ParserResilienceTest.php` for the synthetic-state and invalid-input patterns used to exercise defensive branches.
 - `tests/TestCase.php` — base class with a `$styler` (DeclarationFormat, rules limited to `RemoveTrailingBlankLines`) and `assertPrint()` helper
